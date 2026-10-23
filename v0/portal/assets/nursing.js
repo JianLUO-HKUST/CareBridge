@@ -2,7 +2,7 @@
 const NursingUI = (() => {
  const categories={activity:'活动',health:'健康观察',sleep:'睡眠',social:'社交',mood_signal:'情绪与参与',care_delivery:'照护记录',context:'环境情境'};
  const stages={saved:'原文已保存',extracting:'AI整理中',draft_ready:'待护工确认',extraction_failed:'整理待完成',confirmed:'已写入记忆'};
- const originLabel=o=>({llm:'AI草稿',llm_edited:'AI草稿经护工调整',manual:'人工整理'}[o] || '待整理');
+ const originLabel=o=>({llm:'AI草稿',llm_edited:'AI草稿经护工调整',manual:'人工整理',plantcog:'园艺确认结果'}[o] || '待整理');
  const cache=new Map(), fetching=new Set(), dirty=new Set(), editing=new Map(), errors=new Map();
  let timer, composeDraft=null, saving=false, lastRoute=null;
  const q=()=>`?as_of=${encodeURIComponent(S.day)}`;
@@ -55,6 +55,7 @@ const NursingUI = (() => {
  async function navigate(row){cache.set(row.observation_id,row);S.day=row.observed_at.slice(0,10);const url=new URL(location.href);url.searchParams.set('as_of',S.day);url.hash='review/'+row.observation_id;history.pushState(null,'',url);await load();window.scrollTo(0,0);fetchRow(row.observation_id);}
  async function create(generate){
   const form=$('#nursing-compose');if(saving || !form.reportValidity())return;
+  Object.assign(composeDraft,Object.fromEntries(new FormData(form)));
   const payload={...composeDraft, observed_at:composeDraft.observed_at+':00+08:00',generate_draft:generate};
   saving=true;form.querySelector('fieldset').disabled=true;
   try{const row=await send('/api/v0/nursing/intakes',payload);composeDraft=null;await navigate(row);}
@@ -89,7 +90,7 @@ const NursingUI = (() => {
    try{const result=await send(endpoint(id)+'/'+action,{revision:row.revision});cache.set(id,result);S.modules=null;await load();if(action==='confirm')toast('护工确认已保存，照护记忆已更新');}
    catch(err){const box=$('#review-error');if(box)box.textContent=err.message;else toast(err.message);b.disabled=false;}
   }
-  if(b.dataset.memoryEvent){const event=S.memory.events.find(x=>x.memory_id===b.dataset.memoryEvent);detail('照护记忆与原始证据',block('已确认观察',esc(event.predicate+'：'+event.value))+block('原文证据',esc(event.source_excerpt))+event.sources.map(source=>block('完整原始记录',esc(source.note))+block('确认来源',`${esc(source.caregiver_label)} · ${dateTime(source.confirmed_at)}<br>${originLabel(source.draft_origin)+'，护工已确认'}<br>观察发生于 ${dateTime(source.observed_at)}`)).join(''));}
+  if(b.dataset.memoryEvent){const event=S.memory.events.find(x=>x.memory_id===b.dataset.memoryEvent);detail('照护记忆与原始证据',block('已确认观察',esc(event.predicate+'：'+event.value))+block('原文证据',esc(event.source_excerpt))+event.sources.map(source=>block(source.module==='plantcog'?'原模块确认摘要与参与记录':'完整原始记录',esc(source.note))+block('确认来源',`${esc(source.caregiver_label)} · ${dateTime(source.confirmed_at)}<br>${originLabel(source.draft_origin)+'，护工已确认'}<br>观察发生于 ${dateTime(source.observed_at)}`)).join(''));}
  });
  return {list,compose,review,mount,memory};
 })();

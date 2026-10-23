@@ -438,3 +438,4 @@ a.record-card, .interactive-record { display: block; }
   .capture-card { padding: 15px 12px; gap: 10px; }
   .capture-card small { font-size: 9px; }
 }
+.loop-panel{margin:18px 0 27px}.loop-plan{margin-top:20px}.loop-task{padding:18px 0;border-top:1px solid var(--line)}.loop-task h3{margin:7px 0}.loop-task p{font-size:13px;line-height:1.9}.loop-task .task-reason{font-size:11px;color:var(--muted);margin-top:8px}.loop-task .text-button{font-size:11px;color:var(--primary);margin:8px 0;display:flex;align-items:center;gap:5px}.loop-task .text-button .icon{width:13px;height:13px}.loop-task .button{margin-top:13px}.loop-plan>.section-head{align-items:flex-start;gap:10px}.loop-plan>.section-head h3{font-size:14px}.loop-plan .nursing-form{margin-top:10px}.loop-panel>.nursing-form{padding:15px;background:var(--primary-soft);border-radius:var(--r-md)}.loop-panel>.nursing-form>label{margin-top:0}

@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import manage
 from nursing import NursingService, WorkflowError, latest_day
+from care_loop import CareLoop
 
 ROOT = Path(__file__).resolve().parent
 DATA = manage.WORKSPACE / 'integration-fixtures/shared-mock-v2.1/source'
@@ -73,6 +74,7 @@ class PortalData:
 def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1', nursing_service=None):
     data = PortalData()
     nursing = nursing_service or NursingService()
+    loop = CareLoop(nursing, data.master, health_port, garden_port)
     upstream = {'health_plan': f'http://127.0.0.1:{health_port}', 'plantcog': f'http://127.0.0.1:{garden_port}'}
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -85,14 +87,14 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                     ready = response.status == 200 and bool(json.load(response).get('ok'))
             except (OSError, ValueError):
                 pass
-            modules.append({'module': key, 'title': title, 'status': 'ready' if ready else 'unavailable', 'integration_status': 'independent_workspace'})
+            modules.append({'module': key, 'title': title, 'status': 'ready' if ready else 'unavailable', 'integration_status': 'reviewed_loop_connected'})
         db = nursing.db
         counts = None
         if db.exists():
             with closing(sqlite3.connect(db.as_uri() + '?mode=ro', uri=True)) as conn:
                 counts = {t: conn.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0] for t in ['residents', 'intakes', 'events', 'facts']}
         modules += [{'module': 'carememory', 'title': '照护记忆', 'status': 'ready' if counts else 'unavailable', 'integration_status': 'reviewed_nursing_connected', 'counts': counts}, {'module': 'rhythm_hand_heal', 'title': '节奏手愈', 'status': 'mock_history', 'integration_status': 'not_connected'}]
-        return {'modules': modules, 'cross_module_loop_connected': False}
+        return {'modules': modules, 'cross_module_loop_connected': all(m['status']=='ready' for m in modules[:3])}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -192,11 +194,39 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
             day = query.get('as_of', ['2026-08-28'])[0]
             try:
                 if path.startswith('/api/v0/'):
+                    if path == '/api/v0/loop' or path.startswith('/api/v0/loop/'):
+                        data.valid_day(day)
+                        parts=path.strip('/').split('/')
+                        if self.command in {'GET','HEAD'}:
+                            if path=='/api/v0/loop': return self.json(200,loop.state(day))
+                            if len(parts)==5 and parts[3]=='activities':
+                                result=loop.activity(parts[4])
+                                if result['created_at'][:10]>day: return self.json(404,{'error':'此日期还没有该活动'})
+                                return self.json(200,result)
+                            return self.json(404,{'error':'未找到该闭环记录'})
+                        if self.command!='POST': return self.json(405,{'error':'不支持此操作'})
+                        payload=self.read_payload()
+                        if path=='/api/v0/loop/plans': return self.json(202,loop.generate(day,payload))
+                        if len(parts)==6:
+                            _,_,_,kind,record_id,action=parts
+                            if kind=='plans':
+                                record=loop.plan(record_id)
+                                if record['plan_date']!=day: raise WorkflowError('计划日期不匹配',409)
+                                if action=='edit': return self.json(200,loop.edit(record_id,payload))
+                                if action=='approve': return self.json(200,loop.approve(record_id,payload))
+                                if action=='launch': return self.json(200,loop.launch(record_id,payload))
+                            if kind=='activities':
+                                record=loop.activity(record_id)
+                                if record['created_at'][:10]>day: raise WorkflowError('此日期还没有该活动',404)
+                                if action=='responses': return self.json(200,loop.responses(record_id,payload))
+                                if action=='confirm': return self.json(200,loop.confirm_activity(record_id,payload))
+                                if action=='sync': return self.json(200,loop.sync(record_id))
+                        return self.json(404,{'error':'不支持此操作'})
                     if path.startswith('/api/v0/nursing') or path == '/api/v0/memory':
                         return self.nursing_route(path, day)
                     if self.command not in {'GET', 'HEAD'}:
                         return self.json(405, {'error': '此接口仅供历史浏览'})
-                    if path == '/api/v0/health': return self.json(200, {'ok': True, 'phase': 3, 'nursing_memory_connected': True, 'cross_module_loop_connected': False})
+                    if path == '/api/v0/health': return self.json(200, {'ok': True, 'phase': 4, 'nursing_memory_connected': True, 'cross_module_loop_connected': module_status()['cross_module_loop_connected']})
                     if path == '/api/v0/overview':
                         overview = data.overview(day)
                         notes = nursing.list(day)
@@ -241,6 +271,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
 
     server = ThreadingHTTPServer((host, port), Handler)
     server.nursing = nursing
+    server.care_loop = loop
     close = server.server_close
     def server_close():
         close()

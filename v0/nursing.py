@@ -335,6 +335,16 @@ class NursingService:
                     continue
                 sources = []
                 for obs_id in event['source_observation_ids']:
+                    linked = store.execute('SELECT 1 FROM v0_nursing WHERE observation_id=?',(obs_id,)).fetchone()
+                    if not linked:
+                        exists = store.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='v0_activity_memory'").fetchone()
+                        imported = store.execute('SELECT a.*,i.note FROM v0_activity_memory a JOIN intakes i USING(observation_id) WHERE observation_id=?',(obs_id,)).fetchone() if exists else None
+                        if imported:
+                            sources.append({'observation_id':obs_id,'source_ref':imported['source_ref'],'note':imported['note'],
+                                            'observed_at':imported['occurred_at'],'caregiver_label':imported['actor'],
+                                            'confirmed_at':imported['confirmed_at'],'draft_origin':'plantcog','module':'plantcog',
+                                            'activity_id':imported['activity_id']})
+                        continue
                     row = self._row(store, obs_id)
                     if row['stage'] != 'confirmed':
                         continue

@@ -16,6 +16,7 @@ from pathlib import Path
 import manage
 from portal_server import create_server
 from nursing import NursingService
+from runtime_adapters import adapt_modules
 
 HERE = Path(__file__).resolve().parent
 WORKSPACE = HERE.parent
@@ -68,8 +69,10 @@ def find_node():
     raise RuntimeError('未找到Node.js，请先安装或配置Node.js运行环境')
 
 
-def prepare_modules(lock):
-    modules = HERE / 'runtime/modules'
+def prepare_modules(lock, modules=None):
+    modules = Path(modules or HERE / 'runtime/modules').resolve()
+    if not modules.is_relative_to((HERE / 'runtime').resolve()):
+        raise RuntimeError('模块运行副本必须位于独立运行目录')
     for key in ('health_plan', 'plantcog'):
         entry = lock['repositories'][key]
         source = manage.workspace_path(entry['path'])
@@ -86,7 +89,7 @@ def prepare_modules(lock):
     needle = "await loadDay('live', calendarInfo.today);"
     if app.count(needle) != 1:
         raise RuntimeError('健康计划初始化代码已变化，需重新核对适配')
-    replacement = "const requested = new URLSearchParams(location.search).get('carebridge_date');\n      await loadDay(calendarInfo.mockDates.includes(requested) ? 'mock' : 'live', calendarInfo.mockDates.includes(requested) ? requested : calendarInfo.today);\n      state.page = 'plans';"
+    replacement = "const query = new URLSearchParams(location.search); const requested = query.get('carebridge_date'); const live = query.get('carebridge_mode') === 'live';\n      await loadDay(live ? 'live' : calendarInfo.mockDates.includes(requested) ? 'mock' : 'live', live ? requested || calendarInfo.today : calendarInfo.mockDates.includes(requested) ? requested : calendarInfo.today);\n      state.page = 'plans';"
     (health / 'app.js').write_text(app.replace(needle, replacement), encoding='utf-8')
     shared = WORKSPACE / 'integration-fixtures/shared-mock-v2.1/source'
     for rel in ('01_core_profile/resident_master.json', '04_carememory/profiles.json', '05_health_plan/health_plan_snapshots.json', '07_garden_care/downstream_interface_exports.json'):
@@ -103,6 +106,7 @@ def prepare_modules(lock):
     if 'app.listen(PORT, () =>' not in code:
         raise RuntimeError('园艺服务启动方式变化，需重新核对')
     index.write_text(code.replace('app.listen(PORT, () =>', "app.listen(PORT, '127.0.0.1', () =>"), encoding='utf-8')
+    adapt_modules(modules)
     return modules
 
 
@@ -158,6 +162,9 @@ def main():
             log = (log_dir / f'{key}.log').open('a', encoding='utf-8')
             logs.append(log)
             child_env = {**env, 'PORT': str(port), 'HEALTH_PLAN_DATA_FILE': str(state_dir / 'state.json')}
+            if key == 'health_plan':
+                model_config = manage.read_json(HERE / 'config/nursing-model.json')
+                child_env.update(OPENAI_API_KEY=os.environ.get(model_config['api_key_environment'], ''), OPENAI_BASE_URL=model_config['base_url'], OPENAI_MODEL=model_config['model'])
             child = subprocess.Popen([node, script], cwd=modules / key, env=child_env, stdout=log, stderr=log, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
             children.append(child)
             owned.add(child)
@@ -165,7 +172,7 @@ def main():
             wait_ready(f'http://127.0.0.1:{port}{endpoint}', child)
         server = create_server(args.port, args.port + 1, args.port + 2, nursing_service=nursing)
         url = f'http://127.0.0.1:{args.port}/'
-        manage.write_json(HERE / 'runtime/launch-status.json', {'portal_url': url, 'module_pids': [c.pid for c in children], 'cross_module_loop_connected': False, 'mode': 'historical_synthetic_replay'})
+        manage.write_json(HERE / 'runtime/launch-status.json', {'portal_url': url, 'module_pids': [c.pid for c in children], 'cross_module_loop_connected': True, 'mode': 'synthetic_reviewed_loop_and_history'})
         print(f'CareBridge V0 已启动：{url}', flush=True)
         print('保留这个窗口。按 Ctrl+C 或关闭窗口后重新启动；后台模块由当前进程管理。', flush=True)
         if not args.no_browser: webbrowser.open(url)

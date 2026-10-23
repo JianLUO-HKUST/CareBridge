@@ -56,7 +56,7 @@ class PortalHTTPTests(unittest.TestCase):
     def setUpClass(cls):
         cls.temp = tempfile.TemporaryDirectory(prefix='portal-test-', dir=manage.V0 / 'runtime')
         manage.prepare(Path(cls.temp.name))
-        cls.server = create_server(0, nursing_service=NursingService(Path(cls.temp.name) / 'carememory.sqlite'))
+        cls.server = create_server(0, health_port=0, garden_port=0, nursing_service=NursingService(Path(cls.temp.name) / 'carememory.sqlite'))
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
         cls.base = f'http://127.0.0.1:{cls.server.server_port}'
