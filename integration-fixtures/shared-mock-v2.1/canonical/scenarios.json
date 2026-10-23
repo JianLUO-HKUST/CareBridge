@@ -1,0 +1,35 @@
+{
+  "default_as_of": "2026-08-28",
+  "timezone": "Asia/Shanghai",
+  "mode": "historical_synthetic_replay",
+  "date_range": {
+    "start": "2026-06-01",
+    "end": "2026-08-30"
+  },
+  "scenarios": [
+    {
+      "date": "2026-08-18",
+      "phase": "stable",
+      "health_plan_snapshot_index": 0
+    },
+    {
+      "date": "2026-08-23",
+      "phase": "low_participation",
+      "health_plan_snapshot_index": 1
+    },
+    {
+      "date": "2026-08-28",
+      "phase": "recovering",
+      "health_plan_snapshot_index": 2
+    },
+    {
+      "date": "2026-08-30",
+      "phase": "pending_review_demo",
+      "pending_draft_ids": [
+        "D-INTAKE-2026-08-30-01",
+        "D-INTAKE-2026-08-30-02"
+      ]
+    }
+  ],
+  "as_of_rule": "Filter all observations, events, training sessions and pattern evidence to <= selected as_of; never shift historical timestamps to today."
+}

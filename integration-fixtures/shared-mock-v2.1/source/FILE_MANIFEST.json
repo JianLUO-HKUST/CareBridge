@@ -1,0 +1,222 @@
+[
+  {
+    "path": "00_DATA_DICTIONARY.json",
+    "bytes": 6452,
+    "sha256": "1b996323ab44ff089d0f80ca73960ff5ae880beaded08e25c1cb1aa412ce60db"
+  },
+  {
+    "path": "00_MODULE_MAPPING.md",
+    "bytes": 3370,
+    "sha256": "10b89bf2882e40c8e4d0ce0242b1f2a6c98f7de687556ce15a694afc33c947bf"
+  },
+  {
+    "path": "01_core_profile/resident_master.json",
+    "bytes": 5008,
+    "sha256": "774c76891f95d614c7a33283956de9a774a55b644c06a66eb99f0ac1e2aea317"
+  },
+  {
+    "path": "02_longitudinal/activities.csv",
+    "bytes": 16272,
+    "sha256": "a011fb7ab627f79ffece0ba940b3ac65ac61acc37966119420bd9709d859a1ed"
+  },
+  {
+    "path": "02_longitudinal/adl_daily.csv",
+    "bytes": 17191,
+    "sha256": "fb1b0c3e650aba0aae04c6a91ad0cb2df88ce18715dc694acb4910a3d5bfa325"
+  },
+  {
+    "path": "02_longitudinal/care_incidents.json",
+    "bytes": 468,
+    "sha256": "506337bc31daeb0f2f8328f135fee042e4a914b04742bc8aa8653e6be017f9e6"
+  },
+  {
+    "path": "02_longitudinal/daily_health_summary.csv",
+    "bytes": 20112,
+    "sha256": "8f801a4407ff60dffc49bfd8c8f2e81385f67eed7722f447b7885bb3921e9ac7"
+  },
+  {
+    "path": "02_longitudinal/daily_health_summary.jsonl",
+    "bytes": 84688,
+    "sha256": "72e275882c8916bd5a930990f36b8b6e61a7662b296cf4457c7d7e11b728595e"
+  },
+  {
+    "path": "02_longitudinal/family_interactions.csv",
+    "bytes": 2185,
+    "sha256": "bc00154d1d8e46cea8e035491773bbda4009a4bf9dcb236616b7e98faf4e3b52"
+  },
+  {
+    "path": "02_longitudinal/meals.csv",
+    "bytes": 41135,
+    "sha256": "f72cb4a72766b5e9b739559d3104c492a92e5f523b82685dce3191b88a1e2f08"
+  },
+  {
+    "path": "02_longitudinal/medication_administration.csv",
+    "bytes": 19986,
+    "sha256": "c6ce8a1795c7177b818b4590d2bd614dfe8d615650c295caa4b364b55c07a411"
+  },
+  {
+    "path": "02_longitudinal/night_repositioning.csv",
+    "bytes": 82878,
+    "sha256": "2b783db84fcb1f6396d8117a24c87f496669389810b1bd0c797e070f55bd1837"
+  },
+  {
+    "path": "02_longitudinal/unified_event_log.jsonl",
+    "bytes": 485728,
+    "sha256": "7747126a1078b6033b27b3ea22c0878e2b658c7ee3d792f691f8b92ba6a05113"
+  },
+  {
+    "path": "02_longitudinal/vitals.csv",
+    "bytes": 21521,
+    "sha256": "4bd94d34fc700f6d0fb6a9626ef7304ad6724f73e29c306b1209cfd7cd6b8e44"
+  },
+  {
+    "path": "03_situated_ui_intake/ai_structured_drafts.jsonl",
+    "bytes": 154476,
+    "sha256": "88e17166b99cd74271745745e5b5b50e5763e51f350d803ab009ac677f6bf265"
+  },
+  {
+    "path": "03_situated_ui_intake/night_reposition_form_schema.json",
+    "bytes": 1350,
+    "sha256": "9b03a03e82c92e626663175caee05702e3880b4d8e2306617fe94a66d70144ca"
+  },
+  {
+    "path": "03_situated_ui_intake/raw_multimodal_intakes.jsonl",
+    "bytes": 123039,
+    "sha256": "bafebca9998c1ee819b6afd7e5aa74def7ef5bcc3b4c28c3ccb4a920284baf27"
+  },
+  {
+    "path": "04_carememory/ground_truth.json",
+    "bytes": 2339,
+    "sha256": "8db3ce38d6b2509a2576fe949581a409a6a96b0c7cbe8b267b6ededc1863d4c4"
+  },
+  {
+    "path": "04_carememory/observations.jsonl",
+    "bytes": 10864,
+    "sha256": "3ccb411b73a1f535a1a55b01369fc80d474ab02741c3b4b795874cf6eba8d440"
+  },
+  {
+    "path": "04_carememory/profiles.json",
+    "bytes": 1560,
+    "sha256": "e3064420c3f88070db957f107f87991c41005b74c28def94cd9ab14eaafeb825"
+  },
+  {
+    "path": "05_health_plan/health_plan_2026-08-18.json",
+    "bytes": 5924,
+    "sha256": "baa43a6722055b80f2124deeeafcd7db870d5cbcbc93fb6a0617c82a0e7d80b9"
+  },
+  {
+    "path": "05_health_plan/health_plan_2026-08-23.json",
+    "bytes": 6335,
+    "sha256": "c750e0d401f1a346229ea9561503e83b94e683b610e2e9ebf88b3b0f1247c4b9"
+  },
+  {
+    "path": "05_health_plan/health_plan_2026-08-28.json",
+    "bytes": 6193,
+    "sha256": "220f0aed8a911344dd314d5f5b05bc20e8104bd1fc89d90848994f1d78b55df6"
+  },
+  {
+    "path": "05_health_plan/health_plan_snapshots.json",
+    "bytes": 19464,
+    "sha256": "05368e5644d1a6d9efff402456cd8d98af405b4a784dea3b8f6b3661b3009885"
+  },
+  {
+    "path": "06_rhythm_hand_heal/rhythm_hand_heal_io_records.jsonl",
+    "bytes": 22315,
+    "sha256": "1bfd0775c4d19fd23528ec5e0e8377ba6a74f8b4cedb073e28818afa19eecdef"
+  },
+  {
+    "path": "06_rhythm_hand_heal/rhythm_hand_heal_sessions.json",
+    "bytes": 27738,
+    "sha256": "945aa8db9d28ccff3b0cdc3a2bb8d3db7f369677cae0d03e28b34412a18cfeff"
+  },
+  {
+    "path": "07_garden_care/CONTRACT_ALIGNMENT.md",
+    "bytes": 931,
+    "sha256": "279501bf25a525b5960a2f39d660c7106ceb605d7f30036acef23a3df236b5ea"
+  },
+  {
+    "path": "07_garden_care/activity_records.jsonl",
+    "bytes": 5537,
+    "sha256": "9afae1593d17363fb8e44740c7100bf0dda86a10e024bea7092ef45c3d57e291"
+  },
+  {
+    "path": "07_garden_care/downstream_interface_exports.json",
+    "bytes": 8570,
+    "sha256": "b0c030e1d45fe5ccd530cd2027cf7e2b1b83f9dde889a983ddb62811bd7bbe5c"
+  },
+  {
+    "path": "07_garden_care/garden_activity_sessions.csv",
+    "bytes": 3570,
+    "sha256": "56cadd637e27946303a1a1f1fb90fab5bcd830887e9403dbdf5bd4f60daf06d0"
+  },
+  {
+    "path": "07_garden_care/garden_context_and_policy.json",
+    "bytes": 3514,
+    "sha256": "04c9e747d9d4ef52596971ad5e3dcfc6c718e6851280060cffd2c67939092627"
+  },
+  {
+    "path": "07_garden_care/garden_sessions.json",
+    "bytes": 88451,
+    "sha256": "982bd0016275a25d235af1d2e4bf4e62d5d3039878e487efbcf63e2ca36944ad"
+  },
+  {
+    "path": "07_garden_care/handover_items.jsonl",
+    "bytes": 4731,
+    "sha256": "70c9626d0fba92e755576d81f99bfe1a60e3c5c139030266f7479787d8acf64c"
+  },
+  {
+    "path": "07_garden_care/next_session_hooks.jsonl",
+    "bytes": 3066,
+    "sha256": "cfc2bcf1c4c12529b3f124045fbeaf58464a2dd356446516c5a25b6e6b6c6b05"
+  },
+  {
+    "path": "07_garden_care/pattern_summaries.json",
+    "bytes": 2282,
+    "sha256": "d6cc62a7dfd70acf505c6bbaef819ab9f9de75a0e2061b1eb3f10846d452858a"
+  },
+  {
+    "path": "07_garden_care/scaffolding_traces.jsonl",
+    "bytes": 3898,
+    "sha256": "cc45645236e3d704fb54ac32bec186bd3db0a96f9534a5ab4dd8d1797fa539af"
+  },
+  {
+    "path": "07_garden_care/short_term_tasks.jsonl",
+    "bytes": 3844,
+    "sha256": "331f060fdb671b03530afcf5bb4ed48fa86604442d5905e15286c9b3d78f0536"
+  },
+  {
+    "path": "07_garden_care/social_interactions.jsonl",
+    "bytes": 389,
+    "sha256": "0675fa1102583ab5dfab1057adfd509459fcee6381e765680e3d67df8b9114dd"
+  },
+  {
+    "path": "08_analytics_qa/qa_ground_truth_and_join_keys.json",
+    "bytes": 4725,
+    "sha256": "fd6eaaa7aa5e3dcddcc4677983e4f8b656ab575398638529a93cc987729b3fd3"
+  },
+  {
+    "path": "08_analytics_qa/rolling_7day_trends.csv",
+    "bytes": 3395,
+    "sha256": "5eba9dc15a0d20b91a9f60f4f622798c63a1a2e2c0a04be17028114c3f6d24bd"
+  },
+  {
+    "path": "08_analytics_qa/weekly_summary.csv",
+    "bytes": 1123,
+    "sha256": "2ce7086c888b663144de7daab10a48e02f2fd8f428e8b301aa1043a4aa1787b8"
+  },
+  {
+    "path": "README.md",
+    "bytes": 4285,
+    "sha256": "38a1d456649f84c22286dc4dd476481ac6528738742759e713dceabaa9dabf07"
+  },
+  {
+    "path": "VALIDATION_REPORT.md",
+    "bytes": 1124,
+    "sha256": "c1b3719ea0a4844b334ef17276ad856c1051717b529c57e1c53031d64ff7ee35"
+  },
+  {
+    "path": "Wang_Grandma_Mock_Dataset_Final_v2.1.xlsx",
+    "bytes": 100622,
+    "sha256": "8bee7a63f13c161d31bed2618d4011dae24308ef437ceaca1428c38db25eeca7"
+  }
+]

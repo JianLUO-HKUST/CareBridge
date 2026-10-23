@@ -1,0 +1,22 @@
+{
+  "checks": [
+    "mock server startup and health",
+    "unconfirmed session absent from care-plan export and routing returns 409",
+    "confirmed five-block session exported; repeated task routing reuses task ID"
+  ],
+  "observations": [
+    {
+      "kind": "created_at_clock_delta_seconds",
+      "value": -28800
+    },
+    {
+      "kind": "latest_plant_export_in_health",
+      "result": "rejected",
+      "error": "Cannot read properties of undefined (reading 'split')"
+    }
+  ],
+  "externalModelsCalled": false,
+  "session_id": "GA_20261023_003",
+  "contract_version": "0.4",
+  "passed": true
+}

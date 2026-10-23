@@ -1,0 +1,118 @@
+{
+  "module": "garden_care",
+  "version": "0.2-guided-activity-aligned",
+  "dataset_version": "2.1.0",
+  "synthetic": true,
+  "participant_context": {
+    "elder_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+    "display_name": "王奶奶",
+    "caregiver_id": "2e11a5d0-7f3d-48a2-9f55-1ca1f1c6a003",
+    "interaction_preferences": {
+      "preferred_language": "粤语优先，普通话可交流",
+      "preferred_activity_length_min": 15,
+      "preferred_support_level": "light_prompting"
+    },
+    "activity_constraints": {
+      "mobility_support": "seated_or_walker_with_caregiver_nearby",
+      "vision_support": "large_text_and_close_view",
+      "hearing_support": "quiet_face_to_face",
+      "safety_notes": [
+        "优先坐姿完成园艺操作",
+        "避免误食植物",
+        "涉及剪刀等工具时需护工在场"
+      ]
+    },
+    "note": "仅向园艺模块提供活动所需的最小支持信息；王奶奶日常粤语优先、普通话可交流，不传入完整医疗档案。"
+  },
+  "plant_catalog": [
+    {
+      "plant_id": "P-MINT-01",
+      "plant_name": "薄荷",
+      "plant_location": "2号楼公共活动区·窗边植物角",
+      "available_actions": [
+        "observe",
+        "touch_leaf",
+        "smell_leaf",
+        "check_soil",
+        "water",
+        "wipe_leaf",
+        "take_photo",
+        "place_marker"
+      ],
+      "safety_constraints": [
+        "避免误食",
+        "涉及剪刀等工具时需护工在场"
+      ]
+    },
+    {
+      "plant_id": "P-JASMINE-01",
+      "plant_name": "茉莉花",
+      "plant_location": "2号楼公共活动区·窗边植物角",
+      "available_actions": [
+        "observe",
+        "touch_leaf",
+        "smell_leaf",
+        "check_soil",
+        "water",
+        "wipe_leaf",
+        "take_photo",
+        "place_marker"
+      ],
+      "safety_constraints": [
+        "避免误食",
+        "涉及剪刀等工具时需护工在场"
+      ]
+    }
+  ],
+  "activity_template": {
+    "template_id": "guided_garden_session_v1",
+    "available_blocks": [
+      "observe",
+      "recall",
+      "sense",
+      "decide",
+      "act",
+      "predict",
+      "social",
+      "reflect_and_continue"
+    ],
+    "selection_rule": "每次只选3–6个活动块；根据植物状态、上次记录、长者参与情况和可用时间组合。"
+  },
+  "scaffolding_policy": {
+    "prompt_levels": [
+      {
+        "level": 0,
+        "name": "open_prompt",
+        "example": "你看到了什么变化？"
+      },
+      {
+        "level": 1,
+        "name": "focused_cue",
+        "example": "可以看看上次我们注意的那片叶子。"
+      },
+      {
+        "level": 2,
+        "name": "choice_support",
+        "example": "你觉得是变化了一点、差不多，还是不确定？"
+      },
+      {
+        "level": 3,
+        "name": "caregiver_assist",
+        "example": "护工协助对比照片或完成安全操作，但不替长者下结论。"
+      }
+    ],
+    "ai_allowed_tasks": [
+      "前后照片对比",
+      "生成逐级提示",
+      "根据上下文推荐本次活动块",
+      "整理活动过程为候选记录",
+      "生成下次接续提示"
+    ],
+    "ai_not_allowed_tasks": [
+      "替长者完成园艺决定",
+      "未经确认写入正式事实",
+      "根据单次行为生成医学或认知诊断"
+    ]
+  },
+  "design_shift": "Observe → Recall → Sense → Decide → Act → Predict/Revisit；AI/护工提供脚手架，但长者保留决定权。"
+}

@@ -1,0 +1,43 @@
+{
+  "tests_run": 104,
+  "failures": [
+    {
+      "test": "test_start_query_and_resume_agent_run (test_demo_service.AgentWebApiTests.test_start_query_and_resume_agent_run)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\luoji\\Documents\\ChatGPT\\CareBridge\\tmp\\integration-audit-2026-10-23\\carememory-mvp\\tests\\test_demo_service.py\", line 397, in test_start_query_and_resume_agent_run\n    self.assertEqual(started[\"status\"], \"awaiting_approval\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'completed' != 'awaiting_approval'\n- completed\n+ awaiting_approval\n\n"
+    },
+    {
+      "test": "test_agent_write_waits_for_approval_then_creates_once (test_demo_service.DemoServiceSqliteTests.test_agent_write_waits_for_approval_then_creates_once)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\luoji\\Documents\\ChatGPT\\CareBridge\\tmp\\integration-audit-2026-10-23\\carememory-mvp\\tests\\test_demo_service.py\", line 257, in test_agent_write_waits_for_approval_then_creates_once\n    self.assertEqual(run[\"status\"], \"awaiting_approval\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'completed' != 'awaiting_approval'\n- completed\n+ awaiting_approval\n\n"
+    },
+    {
+      "test": "test_ask_reads_store_trends (test_demo_service.DemoServiceSqliteTests.test_ask_reads_store_trends)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\luoji\\Documents\\ChatGPT\\CareBridge\\tmp\\integration-audit-2026-10-23\\carememory-mvp\\tests\\test_demo_service.py\", line 310, in test_ask_reads_store_trends\n    self.assertIn(\"活动参与下降\", answer[\"answer_text\"] + str(answer.get(\"claims\") or {}))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '活动参与下降' not found in '当前证据不足或回答未通过安全校验，无法给出可靠答复。{}'\n"
+    },
+    {
+      "test": "test_init_does_not_overwrite_live_residents (test_demo_service.DemoServiceSqliteTests.test_init_does_not_overwrite_live_residents)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\luoji\\Documents\\ChatGPT\\CareBridge\\tmp\\integration-audit-2026-10-23\\carememory-mvp\\tests\\test_demo_service.py\", line 357, in test_init_does_not_overwrite_live_residents\n    self.assertIn(\"可独立缓慢行走\", detail[\"profile\"][\"mobility\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '可独立缓慢行走' not found in '自己能慢慢走，走廊尽头那一段容易喘，提醒她中间靠一下就好。'\n"
+    }
+  ],
+  "errors": [
+    {
+      "test": "test_agent_rejected_write_does_not_create_task (test_demo_service.DemoServiceSqliteTests.test_agent_rejected_write_does_not_create_task)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\luoji\\Documents\\ChatGPT\\CareBridge\\tmp\\integration-audit-2026-10-23\\carememory-mvp\\tests\\test_demo_service.py\", line 289, in test_agent_rejected_write_does_not_create_task\n    rejected = session.resume_agent_run(\n        run[\"run_id\"],\n        {\"approved\": False, \"decided_by\": \"shift-lead\", \"note\": \"证据暂不足\"},\n    )\n  File \"C:\\Users\\luoji\\Documents\\ChatGPT\\CareBridge\\tmp\\integration-audit-2026-10-23\\carememory-mvp\\src\\carememory\\demo_service.py\", line 212, in resume_agent_run\n    result = self._care_agent().resume(run_id, ApprovalDecision.model_validate(payload))\n  File \"C:\\Users\\luoji\\Documents\\ChatGPT\\CareBridge\\tmp\\integration-audit-2026-10-23\\carememory-mvp\\src\\carememory\\agent\\runtime.py\", line 93, in resume\n    raise ValueError(f\"run is not awaiting approval: {run['status']}\")\nValueError: run is not awaiting approval: completed\n"
+    },
+    {
+      "test": "test_accepts_only_evidence_grounded_events (test_llm_extractor.DeepSeekExtractorTests.test_accepts_only_evidence_grounded_events)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\luoji\\Documents\\ChatGPT\\CareBridge\\tmp\\integration-audit-2026-10-23\\carememory-mvp\\tests\\test_llm_extractor.py\", line 49, in test_accepts_only_evidence_grounded_events\n    mention = resolve_mentions_local(raw, PROFILES)[0][0]\n              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^\nIndexError: list index out of range\n"
+    },
+    {
+      "test": "test_daily_states_are_signal_ledgers_not_indices (test_pipeline.PipelineTests.test_daily_states_are_signal_ledgers_not_indices)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\luoji\\Documents\\ChatGPT\\CareBridge\\tmp\\integration-audit-2026-10-23\\carememory-mvp\\tests\\test_pipeline.py\", line 34, in test_daily_states_are_signal_ledgers_not_indices\n    wang_down = next(\n        state\n        for state in self.states\n        if state[\"resident_id\"] == RESIDENT_WANG and state[\"date\"] == \"2026-08-22\"\n    )\nStopIteration\n"
+    },
+    {
+      "test": "test_event_daily_state_evidence_roundtrip (test_store.StoreTests.test_event_daily_state_evidence_roundtrip)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\luoji\\Documents\\ChatGPT\\CareBridge\\tmp\\integration-audit-2026-10-23\\carememory-mvp\\tests\\test_store.py\", line 88, in test_event_daily_state_evidence_roundtrip\n    wang = loaded_states[daily_state_biz_id(RESIDENT_WANG, \"2026-08-22\")]\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nKeyError: '71081cdd-04f8-5525-a7e1-296443e75f17'\n"
+    }
+  ],
+  "skipped": 0,
+  "passed": false,
+  "external_network": "blocked",
+  "python": "3.13.12"
+}

@@ -1,0 +1,17 @@
+{
+  "scope": "shared_mock_replay_only",
+  "basis": "User-designated team dataset v2.1",
+  "canonical_resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+  "full_name": "王桂芳",
+  "aliases": {
+    "carememory.resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+    "health_plan.id": 1001,
+    "plantcog.elder_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+    "rhythm_hand_heal.user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21"
+  },
+  "excluded_upstream_fixture": {
+    "carememory_resident_id": "956cb40b-f537-52ea-afbf-78ecd114a1d8",
+    "reason": "Different synthetic resident 王秀兰; do not merge or rename."
+  },
+  "live_service_mappings_applied": false
+}

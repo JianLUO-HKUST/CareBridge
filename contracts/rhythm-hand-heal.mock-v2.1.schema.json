@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rhythm Hand Heal shared mock v2.1 record",
+  "description": "Based on user-designated team dataset, not audited runtime API. Preserve exact six input and six output fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["session_id", "started_at", "input", "output", "care_context", "synthetic"],
+  "properties": {
+    "session_id": {"type": "string", "minLength": 1},
+    "started_at": {"type": "string", "format": "date-time"},
+    "synthetic": {"const": true},
+    "care_context": {"type": "object"},
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["user_id", "user_age", "cognitive_level", "motor_ability", "difficulty_level", "target_duration"],
+      "properties": {
+        "user_id": {"type": "string", "format": "uuid"},
+        "user_age": {"type": "integer", "minimum": 0},
+        "cognitive_level": {"type": "string"},
+        "motor_ability": {"type": "string"},
+        "difficulty_level": {"type": "string"},
+        "target_duration": {"type": "number", "description": "Preserve source unit; actual runtime unit requires confirmation."}
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["training_duration_s", "left_hand_accuracy", "right_hand_accuracy", "overall_accuracy", "async_task_accuracy", "average_rhythm_deviation_ms"],
+      "properties": {
+        "training_duration_s": {"type": "number", "minimum": 0, "description": "seconds"},
+        "left_hand_accuracy": {"type": "number", "minimum": 0, "maximum": 1},
+        "right_hand_accuracy": {"type": "number", "minimum": 0, "maximum": 1},
+        "overall_accuracy": {"type": "number", "minimum": 0, "maximum": 1},
+        "async_task_accuracy": {"type": "number", "minimum": 0, "maximum": 1},
+        "average_rhythm_deviation_ms": {"type": "number", "description": "milliseconds; signed/absolute definition not established by mock field alone."}
+      }
+    }
+  }
+}

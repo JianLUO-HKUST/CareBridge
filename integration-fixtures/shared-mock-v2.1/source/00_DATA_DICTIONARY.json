@@ -1,0 +1,191 @@
+{
+  "dataset_name": "王奶奶养老院多模态纵向 Mock 数据集",
+  "version": "2.1.0",
+  "canonical_resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+  "files": [
+    {
+      "path": "01_core_profile/resident_master.json",
+      "grain": "1 resident",
+      "purpose": "统一用户画像、健康背景、个人常态、偏好、照护计划"
+    },
+    {
+      "path": "02_longitudinal/daily_health_summary.csv",
+      "grain": "1 row / day",
+      "rows": 91,
+      "purpose": "每日健康/活动/睡眠/进食/社交/情绪汇总"
+    },
+    {
+      "path": "02_longitudinal/vitals.csv",
+      "grain": "2 rows / day",
+      "rows": 182,
+      "purpose": "早晚生命体征"
+    },
+    {
+      "path": "02_longitudinal/meals.csv",
+      "grain": "1 row / meal",
+      "rows": 273,
+      "purpose": "三餐摄入与协助"
+    },
+    {
+      "path": "02_longitudinal/night_repositioning.csv",
+      "grain": "4 scheduled rows / night",
+      "rows": 364,
+      "purpose": "夜间体位/翻身记录完整性与皮肤观察"
+    },
+    {
+      "path": "02_longitudinal/medication_administration.csv",
+      "grain": "1 row / administration",
+      "rows": 104,
+      "purpose": "Mock服药记录字段测试"
+    },
+    {
+      "path": "02_longitudinal/activities.csv",
+      "grain": "1 main activity / day",
+      "rows": 91,
+      "purpose": "活动类型、地点、时长、参与和疲劳"
+    },
+    {
+      "path": "02_longitudinal/adl_daily.csv",
+      "grain": "1 row / day",
+      "rows": 91,
+      "purpose": "ADL支持情况"
+    },
+    {
+      "path": "02_longitudinal/family_interactions.csv",
+      "grain": "1 row / interaction",
+      "rows": 12,
+      "purpose": "家属联系及老人反应"
+    },
+    {
+      "path": "02_longitudinal/unified_event_log.jsonl",
+      "grain": "1 row / event",
+      "rows": 1075,
+      "purpose": "跨模块统一事件流"
+    },
+    {
+      "path": "03_situated_ui_intake/raw_multimodal_intakes.jsonl",
+      "grain": "2 inputs / day",
+      "rows": 182,
+      "purpose": "文本/语音转写/纸表照片描述等非结构化原始输入"
+    },
+    {
+      "path": "03_situated_ui_intake/ai_structured_drafts.jsonl",
+      "grain": "1 AI draft / intake",
+      "rows": 182,
+      "purpose": "AI抽取草稿、置信度、人审编辑、确认状态"
+    },
+    {
+      "path": "04_carememory/profiles.json",
+      "grain": "1 resident",
+      "rows": 1,
+      "purpose": "按CareMemory契约的种子画像"
+    },
+    {
+      "path": "04_carememory/observations.jsonl",
+      "grain": "1 caregiver note / day",
+      "rows": 30,
+      "purpose": "按CareMemory契约的8月护工原文"
+    },
+    {
+      "path": "04_carememory/ground_truth.json",
+      "grain": "evaluation labels",
+      "purpose": "CareMemory隐藏评测趋势/禁推断项"
+    },
+    {
+      "path": "05_health_plan/health_plan_snapshots.json",
+      "grain": "3 scenario snapshots",
+      "rows": 3,
+      "purpose": "稳定/低谷/恢复三阶段健康计划输入输出"
+    },
+    {
+      "path": "06_rhythm_hand_heal/rhythm_hand_heal_sessions.json",
+      "grain": "1 session / training",
+      "rows": 39,
+      "purpose": "严格映射节奏手愈接口的逐次训练输入输出"
+    },
+    {
+      "path": "08_analytics_qa/weekly_summary.csv",
+      "grain": "1 row / week",
+      "rows": 13,
+      "purpose": "周级趋势概览"
+    },
+    {
+      "path": "08_analytics_qa/rolling_7day_trends.csv",
+      "grain": "1 row / day",
+      "rows": 91,
+      "purpose": "7日滚动趋势"
+    },
+    {
+      "path": "08_analytics_qa/qa_ground_truth_and_join_keys.json",
+      "grain": "QA contract",
+      "purpose": "跨模块join规则和预期断言"
+    },
+    {
+      "path": "07_garden_care/garden_context_and_policy.json",
+      "grain": "module context",
+      "purpose": "园艺参与最小上下文、植物目录、活动块和脚手架政策"
+    },
+    {
+      "path": "07_garden_care/garden_sessions.json",
+      "grain": "1 full guided session / activity",
+      "rows": 9,
+      "purpose": "Guided Garden Activity 完整输入、interaction trace 与输出"
+    },
+    {
+      "path": "07_garden_care/garden_activity_sessions.csv",
+      "grain": "1 row / garden activity",
+      "rows": 9,
+      "purpose": "园艺活动扁平总览，便于Excel/快速联调"
+    },
+    {
+      "path": "07_garden_care/activity_records.jsonl",
+      "grain": "1 activity record / session",
+      "rows": 9,
+      "purpose": "经确认的活动事实、参与、长者决定与实际动作"
+    },
+    {
+      "path": "07_garden_care/scaffolding_traces.jsonl",
+      "grain": "1 trace / session",
+      "rows": 9,
+      "purpose": "每个活动块所需提示支持，不作为诊断"
+    },
+    {
+      "path": "07_garden_care/next_session_hooks.jsonl",
+      "grain": "1 continuation hook / session",
+      "rows": 9,
+      "purpose": "上次预测、下次复看目标和开场提示"
+    },
+    {
+      "path": "07_garden_care/short_term_tasks.jsonl",
+      "grain": "1 caregiver task / follow-up",
+      "rows": 9,
+      "purpose": "路由到护工工作安排的园艺短期任务"
+    },
+    {
+      "path": "07_garden_care/pattern_summaries.json",
+      "grain": "cross-session patterns",
+      "rows": 3,
+      "purpose": "跨多次活动聚合后的模式候选/人工确认结果"
+    },
+    {
+      "path": "07_garden_care/handover_items.jsonl",
+      "grain": "1 handover item / session",
+      "rows": 9,
+      "purpose": "院内交接/护工报告条目"
+    },
+    {
+      "path": "07_garden_care/downstream_interface_exports.json",
+      "grain": "module routing export",
+      "purpose": "给计划共创、护工工作安排、院内交接的下游接口对象"
+    }
+  ],
+  "conventions": {
+    "timezone": "+08:00",
+    "dates": "ISO-8601",
+    "synthetic_flag": "所有数据均为合成演示",
+    "missing_values": "CSV为空；JSON为null",
+    "interpretation_rule": "可观察事实、AI解释、人工确认分层保存；不得把缺记录等同于未执行护理",
+    "garden_routing": "园艺单次活动先记录发生了什么；AI候选需确认；跨次模式经人工确认后才进入care plan；第一阶段不自动进入家属总结。",
+    "localization": "实验语境贴近广东广州：王奶奶长期生活在广州，日常粤语优先、普通话可交流；文化偏好以粤曲/经典粤剧选段为主，避免将地域特征刻板化。"
+  }
+}

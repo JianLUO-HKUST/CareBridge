@@ -1,0 +1,522 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CareBridge Rhythm Hand Heal reserved interface",
+    "version": "0.1.0-proposal",
+    "description": "平台侧拟议契约，2026-10-23。所有路由尚未实现；并非Rhythm-Hand-Heal仓库现有API。"
+  },
+  "x-implementation-status": "reserved",
+  "paths": {
+    "/api/v0/modules/rhythm-hand-heal": {
+      "get": {
+        "x-implementation-status": "reserved",
+        "operationId": "getRhythmModuleStatus",
+        "responses": {
+          "200": {
+            "description": "模块状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleStatus"
+                },
+                "example": {
+                  "module": "rhythm-hand-heal",
+                  "available": false,
+                  "status": "not_connected",
+                  "capabilities": [],
+                  "reason": "source_repository_empty"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/training/launches": {
+      "post": {
+        "x-implementation-status": "reserved",
+        "operationId": "createTrainingLaunch",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "同键同内容返回已有结果；同键不同内容409。"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LaunchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "启动上下文已创建；目前尚不实现",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaunchResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "幂等键冲突或身份映射冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "尚未接入，不得创建训练或结果。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "MODULE_NOT_CONNECTED",
+                  "message": "节奏训练模块尚未接入"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/training/results": {
+      "post": {
+        "x-implementation-status": "reserved",
+        "operationId": "submitTrainingResult",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "同键同内容返回已有结果；同键不同内容409。"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingResultInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "结果仅进入pending_review，不代表记忆写入完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultReceipt"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "重复键内容冲突或launch/resident不匹配",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "指标、时间或单位校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "尚未接入，不得创建训练或结果。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "MODULE_NOT_CONNECTED",
+                  "message": "节奏训练模块尚未接入"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v0/training/results/{result_id}/confirmation": {
+      "post": {
+        "x-implementation-status": "reserved",
+        "operationId": "confirmTrainingResult",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "同键同内容返回已有结果；同键不同内容409。"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "确认后仅排队回写，需后续目标ack",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultReceipt"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "结果不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态或版本冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "尚未接入，不得创建训练或结果。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "MODULE_NOT_CONNECTED",
+                  "message": "节奏训练模块尚未接入"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ModuleStatus": {
+        "type": "object",
+        "required": [
+          "module",
+          "available",
+          "status",
+          "capabilities"
+        ],
+        "properties": {
+          "module": {
+            "const": "rhythm-hand-heal"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "not_connected",
+              "ready",
+              "degraded"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "LaunchRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resident_id",
+          "requested_mode"
+        ],
+        "properties": {
+          "resident_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plan_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "task_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requested_mode": {
+            "enum": [
+              "synchronous",
+              "basic_asynchronous",
+              "random_asynchronous"
+            ],
+            "description": "平台拟议枚举，待真实训练源码映射。"
+          },
+          "configuration": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "能力等级、难度、节奏字段待核验，不预设原模块编码。"
+          }
+        }
+      },
+      "LaunchResponse": {
+        "type": "object",
+        "required": [
+          "launch_id",
+          "status"
+        ],
+        "properties": {
+          "launch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "const": "created"
+          },
+          "launch_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "是否支持URL启动待源码验证。"
+          }
+        }
+      },
+      "TrainingResultInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "launch_id",
+          "source_result_id",
+          "resident_id",
+          "started_at",
+          "ended_at",
+          "mode",
+          "metrics"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "0.1"
+          },
+          "launch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source_result_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resident_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mode": {
+            "enum": [
+              "synchronous",
+              "basic_asynchronous",
+              "random_asynchronous"
+            ]
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/TrainingMetrics"
+          },
+          "raw_source_payload": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "TrainingMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "全部为拟议字段，缺失值为null或省略；原模块列名、分母、单位待验证。",
+        "properties": {
+          "accuracy": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "left_accuracy": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "right_accuracy": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "mean_signed_timing_error_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "正负方向待源码核验；不能以绝对偏差冒充。"
+          }
+        }
+      },
+      "ResultReceipt": {
+        "type": "object",
+        "required": [
+          "result_id",
+          "review_status",
+          "memory_sync_status"
+        ],
+        "properties": {
+          "result_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "review_status": {
+            "enum": [
+              "pending_review",
+              "confirmed",
+              "rejected"
+            ]
+          },
+          "memory_sync_status": {
+            "enum": [
+              "not_queued",
+              "pending",
+              "acknowledged",
+              "failed",
+              "unknown"
+            ]
+          }
+        }
+      },
+      "Confirmation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "confirm",
+              "reject"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "description": "确认者与确认时间由平台认证上下文生成，外部模块不能自报确认身份。"
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "x-semantic-validation": [
+    "resident_id必须匹配launch绑定的已确认身份映射",
+    "ended_at必须不早于started_at；拒绝未来完成时间",
+    "指标分母为0或未知时准确率为null，不填0",
+    "模块不可用时禁止创建虚构分数或训练结果",
+    "对外部来源认证、请求签名及摄像头启动握手待真实源码确定；上线前必须实现可信来源校验"
+  ]
+}

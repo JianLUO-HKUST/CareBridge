@@ -1,0 +1,13 @@
+[
+  {
+    "incident_id": "INC-2026-07-13-01",
+    "resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+    "occurred_at": "2026-07-13T06:50:00+08:00",
+    "type": "skin_observation",
+    "severity": "low",
+    "description": "晨间观察到左髋轻微发红，调整体位后颜色逐渐变淡；已记录并交班继续观察。",
+    "action": "继续观察皮肤状态并核对夜间记录完整性",
+    "resolved_on": "2026-07-14",
+    "synthetic": true
+  }
+]

@@ -1,0 +1,120 @@
+{
+  "dataset_version": "2.1.0",
+  "synthetic": true,
+  "primary_resident": {
+    "resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+    "numeric_id": 1001,
+    "name": "王桂芳",
+    "form_of_address": "王奶奶"
+  },
+  "date_range": {
+    "start": "2026-06-01",
+    "end": "2026-08-30",
+    "days": 91
+  },
+  "cross_module_join_keys": {
+    "canonical_resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+    "health_plan_resident_numeric_id": 1001,
+    "rhythm_user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+    "carememory_profile_resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+    "carememory_observation_identity_rule": "observations.jsonl 不直接写 resident_id；通过 note 中“王奶奶/王桂芳”指认",
+    "garden_elder_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+    "garden_activity_id_rule": "GA-YYYYMMDD-NNN；garden event 通过 resident_id + activity_id 与统一事件流关联"
+  },
+  "expected_assertions": [
+    {
+      "id": "QA-001",
+      "assertion": "daily_health_summary 共91天且日期连续",
+      "expected": true
+    },
+    {
+      "id": "QA-002",
+      "assertion": "CareMemory observations 共30条，对应2026-08-01至2026-08-30",
+      "expected": true
+    },
+    {
+      "id": "QA-003",
+      "assertion": "CareMemory observation 不包含 resident_id",
+      "expected": true
+    },
+    {
+      "id": "QA-004",
+      "assertion": "2026-08-20 note 同时包含‘下雨’和‘室内轻活动’，不应把天气解释成健康风险",
+      "expected": true
+    },
+    {
+      "id": "QA-005",
+      "assertion": "2026-08-21至24活动、进食、社交低于个人常态，2026-08-23为低谷附近",
+      "expected": true
+    },
+    {
+      "id": "QA-006",
+      "assertion": "2026-08-27存在女儿通话记录，8月28-30活动/进食/社交逐步回升",
+      "expected": true
+    },
+    {
+      "id": "QA-007",
+      "assertion": "2026-07-13夜间04:00节点缺记录时 performed_status=unknown，而不是 not_performed",
+      "expected": true
+    },
+    {
+      "id": "QA-008",
+      "assertion": "Situated UI 数据包含 AI 草稿、人审修改、确认状态和未确认样例",
+      "expected": true
+    },
+    {
+      "id": "QA-009",
+      "assertion": "Rhythm Hand Heal 每条记录严格包含接口要求的6个输入字段与6个输出字段",
+      "expected": true
+    },
+    {
+      "id": "QA-010",
+      "assertion": "健康计划提供稳定期、低谷期、恢复期三个快照，可测试动态计划调整",
+      "expected": true
+    },
+    {
+      "id": "QA-011",
+      "assertion": "Garden Care 共9次 Guided Garden Activity，均使用同一 canonical resident_id",
+      "expected": true
+    },
+    {
+      "id": "QA-012",
+      "assertion": "Garden Care 每次保留 Activity Record、Scaffolding Trace、Next Session Hook/Task/Handover 等契约对象",
+      "expected": true
+    },
+    {
+      "id": "QA-013",
+      "assertion": "2026-08-16 → 08-19 → 08-21 → 08-28 构成可连续接续的植物观察链",
+      "expected": true
+    },
+    {
+      "id": "QA-014",
+      "assertion": "2026-08-21 单次更高提示需求只作为情境观察，不生成认知或医学诊断",
+      "expected": true
+    },
+    {
+      "id": "QA-015",
+      "assertion": "仅跨多次园艺活动且人工确认的 pattern 被路由到 care_plan_co_creation",
+      "expected": true
+    },
+    {
+      "id": "QA-016",
+      "assertion": "园艺活动时长标记为包含在 daily activity_minutes 中，跨模块汇总不得重复计数",
+      "expected": true
+    },
+    {
+      "id": "QA-017",
+      "assertion": "广州本地化一致：核心画像为粤语优先/普通话可交流，文化偏好已统一为粤曲/经典粤剧选段，园艺模块继承同一语言偏好",
+      "expected": true
+    }
+  ],
+  "narrative_anchors": {
+    "2026-06-18": "晨间血压153/83，晚间回到142/78；用于测试单次偏高值和AI OCR/语音纠错。",
+    "2026-07-13": "夜间04:00记录缺失 + 左髋轻微发红后减退；用于测试记录完整性与皮肤观察，不推断未护理。",
+    "2026-08-20": "下雨→室内替代活动，状态接近平时；天气是情境，不是风险。",
+    "2026-08-21_2026-08-24": "活动、进食、社交和情绪信号同步下降，8月23日最明显。",
+    "2026-08-27": "女儿通话后当晚观察到参与意愿改善；仅记录时间关联，不声称因果。",
+    "2026-08-28_2026-08-30": "多维指标逐步回升到个人常态附近。",
+    "2026-08-16_2026-08-28_garden": "园艺连续观察链：8/16建立新叶观察点→8/19复看并浇水→8/21低参与时缩短且增加提示→8/28恢复后继续；不从单次表现推断诊断。"
+  }
+}

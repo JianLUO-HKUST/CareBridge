@@ -1,0 +1,44 @@
+[
+  {
+    "resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+    "full_name": "王桂芳",
+    "form_of_address": "王奶奶",
+    "display_name": "王奶奶",
+    "sex": "女",
+    "birth_date": "1943-11-18",
+    "admission_date": "2024-09-12",
+    "room": "2号楼 207室",
+    "bed": "A床",
+    "mobility": "房间内和短距离常用助行器，在护工陪同或近距离看护下行走；较长距离常使用轮椅。",
+    "preferences": [
+      "喜欢听粤曲和经典粤剧选段",
+      "喜欢聊旧时家常",
+      "喜欢茉莉花和薄荷",
+      "偏好3-5人的小组活动",
+      "喜欢简单手部节奏互动"
+    ],
+    "usual": {
+      "activity": "上午通常愿意参加20-35分钟轻度活动，连续活动太久容易腿酸。",
+      "eating": "通常每餐吃八成左右，胃口下降时会先减少主食。",
+      "social": "平时愿意和熟悉护工聊天，日常更习惯粤语，普通话也可交流；也会参加小组活动，状态低时更倾向留在房间。"
+    },
+    "care_plan": [
+      {
+        "task_id": "wang_reposition",
+        "name": "夜间体位检查/翻身记录",
+        "schedule": "夜班按院内计划记录4个节点",
+        "expected_daily_count": 4
+      },
+      {
+        "task_id": "wang_activity",
+        "name": "轻度身体活动",
+        "schedule": "上午优先，结合当日耐受调整"
+      },
+      {
+        "task_id": "wang_hand_train",
+        "name": "节奏手愈训练",
+        "schedule": "每周2-3次，每次约8-12分钟"
+      }
+    ]
+  }
+]

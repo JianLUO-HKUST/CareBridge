@@ -1,0 +1,47 @@
+{
+  "dataset_version": "2.1.0",
+  "synthetic": true,
+  "root": "source",
+  "portal": {
+    "raw_intakes": "03_situated_ui_intake/raw_multimodal_intakes.jsonl",
+    "drafts": "03_situated_ui_intake/ai_structured_drafts.jsonl",
+    "accepted_review_statuses": [
+      "confirmed_without_edit",
+      "edited_then_confirmed"
+    ],
+    "pending_review_count": 2
+  },
+  "carememory": {
+    "profiles": "04_carememory/profiles.json",
+    "observations": "04_carememory/observations.jsonl",
+    "evaluation_only": [
+      "04_carememory/ground_truth.json",
+      "08_analytics_qa/qa_ground_truth_and_join_keys.json"
+    ]
+  },
+  "health_plan": {
+    "master": "01_core_profile/resident_master.json",
+    "profiles": "04_carememory/profiles.json",
+    "snapshots": "05_health_plan/health_plan_snapshots.json",
+    "garden_historical_patterns": "07_garden_care/downstream_interface_exports.json"
+  },
+  "plantcog": {
+    "historical_sessions": "07_garden_care/garden_sessions.json",
+    "historical_export": "07_garden_care/downstream_interface_exports.json",
+    "historical_scaffolding_scale": "0..3: prompting support used",
+    "live_contract": "0.4",
+    "live_session_support_scale": "2 independent / 1 guided / 0 assisted_or_incomplete",
+    "automatic_scale_conversion": false
+  },
+  "rhythm_hand_heal": {
+    "sessions": "06_rhythm_hand_heal/rhythm_hand_heal_sessions.json",
+    "io_records": "06_rhythm_hand_heal/rhythm_hand_heal_io_records.jsonl",
+    "mock_data_available": true,
+    "runtime_connected": false
+  },
+  "analytics": {
+    "event_log": "02_longitudinal/unified_event_log.jsonl",
+    "daily_summary": "02_longitudinal/daily_health_summary.jsonl",
+    "garden_minutes_already_counted": true
+  }
+}

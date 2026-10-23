@@ -1,0 +1,196 @@
+test_read_only_handoff_never_requires_approval (test_agent_policy.AgentPolicyTests.test_read_only_handoff_never_requires_approval) ... ok
+test_write_requires_evidence_and_approval (test_agent_policy.AgentPolicyTests.test_write_requires_evidence_and_approval) ... ok
+test_goal_validator_failure_loops_to_composer_then_passes (test_care_coordinator_answer.CoordinatorRepairTests.test_goal_validator_failure_loops_to_composer_then_passes) ... ok
+test_read_answer_falls_back_when_semantic_review_is_unavailable (test_care_coordinator_answer.CoordinatorRepairTests.test_read_answer_falls_back_when_semantic_review_is_unavailable) ... ok
+test_hard_filter_precedes_hybrid_ranking (test_care_coordinator_answer.HybridRetrievalTests.test_hard_filter_precedes_hybrid_ranking) ... ok
+test_claim_validator_rejects_unknown_and_future_evidence (test_care_coordinator_answer.SafetyAndClaimsTests.test_claim_validator_rejects_unknown_and_future_evidence) ... ok
+test_composer_falls_back_and_deduplicates_when_deepseek_is_unreachable (test_care_coordinator_answer.SafetyAndClaimsTests.test_composer_falls_back_and_deduplicates_when_deepseek_is_unreachable) ... ok
+test_deterministic_composer_emits_claim_markers (test_care_coordinator_answer.SafetyAndClaimsTests.test_deterministic_composer_emits_claim_markers) ... ok
+test_medical_guard_is_shared_and_structured (test_care_coordinator_answer.SafetyAndClaimsTests.test_medical_guard_is_shared_and_structured) ... ok
+test_greeting_returns_capability_message_without_evidence (test_care_coordinator_answer.UnifiedAgentApiTests.test_greeting_returns_capability_message_without_evidence) ... ok
+test_health_reports_deepseek_availability (test_care_coordinator_answer.UnifiedAgentApiTests.test_health_reports_deepseek_availability) ... ok
+test_no_resident_general_question_completes (test_care_coordinator_answer.UnifiedAgentApiTests.test_no_resident_general_question_completes) ... ok
+test_old_api_removed_and_sse_returns_validated_answer (test_care_coordinator_answer.UnifiedAgentApiTests.test_old_api_removed_and_sse_returns_validated_answer) ... ok
+test_thread_id_can_be_reused_across_runs (test_care_coordinator_answer.UnifiedAgentApiTests.test_thread_id_can_be_reused_across_runs) ... ok
+test_unsafe_write_request_is_blocked (test_care_coordinator_answer.UnifiedAgentApiTests.test_unsafe_write_request_is_blocked) ... ok
+test_dashboard_tracks_current_demo_copy_and_reset (test_dashboard_integration.DashboardIntegrationTests.test_dashboard_tracks_current_demo_copy_and_reset) ... ok
+test_demo_shell_and_prefixed_dashboard_routes (test_dashboard_integration.DashboardIntegrationTests.test_demo_shell_and_prefixed_dashboard_routes) ... ok
+test_standalone_dashboard_keeps_root_routes (test_dashboard_integration.DashboardIntegrationTests.test_standalone_dashboard_keeps_root_routes) ... ok
+test_environment_proxy_is_ignored_by_default (test_deepseek.DeepSeekConfigTests.test_environment_proxy_is_ignored_by_default) ... ok
+test_trust_env_can_be_enabled_explicitly (test_deepseek.DeepSeekConfigTests.test_trust_env_can_be_enabled_explicitly) ... ok
+test_generated_labels_are_separate_from_observations (test_demo_data.DemoDataTests.test_generated_labels_are_separate_from_observations) ... ok
+test_generates_named_intakes_without_metrics (test_demo_data.DemoDataTests.test_generates_named_intakes_without_metrics) ... ok
+test_wang_rain_day_is_explicitly_explained (test_demo_data.DemoDataTests.test_wang_rain_day_is_explicitly_explained) ... ok
+test_start_query_and_resume_agent_run (test_demo_service.AgentWebApiTests.test_start_query_and_resume_agent_run) ... FAIL
+test_avatar_and_time_label (test_demo_service.DemoServiceHelperTests.test_avatar_and_time_label) ... ok
+test_structured_diff_and_draft_helpers (test_demo_service.DemoServiceHelperTests.test_structured_diff_and_draft_helpers) ... ok
+test_agent_handoff_completes_without_approval (test_demo_service.DemoServiceSqliteTests.test_agent_handoff_completes_without_approval) ... ok
+test_agent_rejected_write_does_not_create_task (test_demo_service.DemoServiceSqliteTests.test_agent_rejected_write_does_not_create_task) ... ERROR
+test_agent_write_waits_for_approval_then_creates_once (test_demo_service.DemoServiceSqliteTests.test_agent_write_waits_for_approval_then_creates_once) ... FAIL
+test_ask_reads_store_trends (test_demo_service.DemoServiceSqliteTests.test_ask_reads_store_trends) ... FAIL
+test_init_does_not_overwrite_live_residents (test_demo_service.DemoServiceSqliteTests.test_init_does_not_overwrite_live_residents) ... FAIL
+test_list_today_follow_ups (test_demo_service.DemoServiceSqliteTests.test_list_today_follow_ups) ... ok
+test_review_fact_updates_store_and_portrait (test_demo_service.DemoServiceSqliteTests.test_review_fact_updates_store_and_portrait) ... ok
+test_sqlite_only_lists_residents_and_work_records (test_demo_service.DemoServiceSqliteTests.test_sqlite_only_lists_residents_and_work_records) ... ok
+test_submit_note_writes_intake_without_llm (test_demo_service.DemoServiceSqliteTests.test_submit_note_writes_intake_without_llm) ... ok
+test_unresolved_note_still_writes_intake (test_demo_service.DemoServiceSqliteTests.test_unresolved_note_still_writes_intake) ... ok
+test_weekly_brief_effective_window (test_demo_service.DemoServiceSqliteTests.test_weekly_brief_effective_window) ... ok
+test_absorb_and_conflict_and_supersede (test_fact_cluster.FactClusterTests.test_absorb_and_conflict_and_supersede) ... ok
+test_active_fact_for_slot_ignores_closed (test_fact_cluster.FactClusterTests.test_active_fact_for_slot_ignores_closed) ... ok
+test_gate_requires_span_of_three_days (test_fact_cluster.FactClusterTests.test_gate_requires_span_of_three_days) ... ok
+test_local_reinforce_merges_evidence_without_new_fact (test_fact_cluster.FactClusterTests.test_local_reinforce_merges_evidence_without_new_fact) ... ok
+test_validate_fact_must_use_cluster_events (test_fact_cluster.FactClusterTests.test_validate_fact_must_use_cluster_events) ... ok
+test_near_synonym_events_retrieve_each_other (test_fact_semantic.EmbeddingRecallTests.test_near_synonym_events_retrieve_each_other) ... ok
+test_retrieve_for_window_merges_near_synonyms (test_fact_semantic.EmbeddingRecallTests.test_retrieve_for_window_merges_near_synonyms) ... ok
+test_baseline_projects_into_usual (test_fact_semantic.PortraitProjectionTests.test_baseline_projects_into_usual) ... ok
+test_confirmed_fact_appears_in_preferences (test_fact_semantic.PortraitProjectionTests.test_confirmed_fact_appears_in_preferences) ... ok
+test_metric_like_single_day_rejected (test_fact_semantic.WindowValidationTests.test_metric_like_single_day_rejected) ... ok
+test_reinforce_merges_evidence (test_fact_semantic.WindowValidationTests.test_reinforce_merges_evidence) ... ok
+test_validate_new_fact_against_window (test_fact_semantic.WindowValidationTests.test_validate_new_fact_against_window) ... ok
+test_window_dates_eligible (test_fact_semantic.WindowValidationTests.test_window_dates_eligible) ... ok
+test_ask_choice (test_interactive_demo.InteractiveDemoTests.test_ask_choice) ... ok
+test_build_observation_schema (test_interactive_demo.InteractiveDemoTests.test_build_observation_schema) ... ok
+test_fork_and_capture (test_interactive_demo.InteractiveDemoTests.test_fork_and_capture) ... ok
+test_format_diff_report_new_event (test_interactive_demo.InteractiveDemoTests.test_format_diff_report_new_event) ... ok
+test_format_diff_report_no_change (test_interactive_demo.InteractiveDemoTests.test_format_diff_report_no_change) ... ok
+test_resolve_base_run_prefers_llm_events (test_interactive_demo.InteractiveDemoTests.test_resolve_base_run_prefers_llm_events) ... ok
+test_sample_note_for (test_interactive_demo.InteractiveDemoTests.test_sample_note_for) ... ok
+test_accepts_only_evidence_grounded_events (test_llm_extractor.DeepSeekExtractorTests.test_accepts_only_evidence_grounded_events) ... ERROR
+test_coerces_invented_occurred_at_to_observation_clock (test_llm_extractor.DeepSeekExtractorTests.test_coerces_invented_occurred_at_to_observation_clock) ... ok
+test_json_parser_accepts_accidental_markdown_fence (test_llm_extractor.DeepSeekExtractorTests.test_json_parser_accepts_accidental_markdown_fence) ... ok
+test_care_delivery_trend_cannot_claim_missed_care (test_llm_memory.MemoryValidationTests.test_care_delivery_trend_cannot_claim_missed_care) ... ok
+test_fact_requires_two_different_dates (test_llm_memory.MemoryValidationTests.test_fact_requires_two_different_dates) ... ok
+test_trend_rejects_future_evidence (test_llm_memory.MemoryValidationTests.test_trend_rejects_future_evidence) ... ok
+test_trend_requires_two_state_days (test_llm_memory.MemoryValidationTests.test_trend_requires_two_state_days) ... ok
+test_ambiguous_pronoun_stays_unresolved (test_mention_resolver.MentionResolverTests.test_ambiguous_pronoun_stays_unresolved) ... ok
+test_legal_name_also_resolves (test_mention_resolver.MentionResolverTests.test_legal_name_also_resolves) ... ok
+test_multi_name_splits (test_mention_resolver.MentionResolverTests.test_multi_name_splits) ... ok
+test_single_name_resolves (test_mention_resolver.MentionResolverTests.test_single_name_resolves) ... ok
+test_daily_states_are_signal_ledgers_not_indices (test_pipeline.PipelineTests.test_daily_states_are_signal_ledgers_not_indices) ... ERROR
+test_event_evidence_points_to_raw_observation (test_pipeline.PipelineTests.test_event_evidence_points_to_raw_observation) ... ok
+test_follow_up_distinguishes_record_gap_from_health_claim (test_pipeline.PipelineTests.test_follow_up_distinguishes_record_gap_from_health_claim) ... ok
+test_llm_pipeline_keeps_fact_and_trend_cluster_constructors_apart (test_pipeline.PipelineTests.test_llm_pipeline_keeps_fact_and_trend_cluster_constructors_apart) ... ok
+test_multi_person_note_splits (test_pipeline.PipelineTests.test_multi_person_note_splits) ... ok
+test_reflective_memories_link_states_and_events (test_pipeline.PipelineTests.test_reflective_memories_link_states_and_events) ... ok
+test_rule_comparison_does_not_import_sqlite_store (test_pipeline.PipelineTests.test_rule_comparison_does_not_import_sqlite_store) ... ok
+test_unresolved_note_is_not_written_to_a_resident (test_pipeline.PipelineTests.test_unresolved_note_is_not_written_to_a_resident) ... ok
+test_kind_params_limit_events (test_retrieval.RetrievalTests.test_kind_params_limit_events) ... ok
+test_low_steps_do_not_create_li_activity_trend (test_retrieval.RetrievalTests.test_low_steps_do_not_create_li_activity_trend) ... ok
+test_query_without_resident_requires_clarification (test_retrieval.RetrievalTests.test_query_without_resident_requires_clarification) ... ok
+test_template_clarification_has_no_memory_sections (test_retrieval.RetrievalTests.test_template_clarification_has_no_memory_sections) ... ok
+test_template_renders_facts_for_preference (test_retrieval.RetrievalTests.test_template_renders_facts_for_preference) ... ok
+test_template_renders_trend_and_handoff_sections (test_retrieval.RetrievalTests.test_template_renders_trend_and_handoff_sections) ... ok
+test_trend_and_handoff_use_different_data_types (test_retrieval.RetrievalTests.test_trend_and_handoff_use_different_data_types) ... ok
+test_form_of_address_still_matches (test_retrieval.SqliteRetrievalTests.test_form_of_address_still_matches) ... ok
+test_legal_name_resolves_from_sqlite (test_retrieval.SqliteRetrievalTests.test_legal_name_resolves_from_sqlite) ... ok
+test_auto_falls_back_after_llm_error (test_retrieval_router.RetrievalRouterTests.test_auto_falls_back_after_llm_error) ... ok
+test_llm_router_passes_thinking_flag (test_retrieval_router.RetrievalRouterTests.test_llm_router_passes_thinking_flag) ... ok
+test_llm_router_plans_combined_chinese_request (test_retrieval_router.RetrievalRouterTests.test_llm_router_plans_combined_chinese_request) ... ok
+test_missing_resident_returns_clarification_not_guess (test_retrieval_router.RetrievalRouterTests.test_missing_resident_returns_clarification_not_guess) ... ok
+test_normalize_fills_missing_min_kinds (test_retrieval_router.RetrievalRouterTests.test_normalize_fills_missing_min_kinds) ... ok
+test_plan_kinds_limit_evidence_returned (test_retrieval_router.RetrievalRouterTests.test_plan_kinds_limit_evidence_returned) ... ok
+test_schema_rejects_future_or_unsafe_output (test_retrieval_router.RetrievalRouterTests.test_schema_rejects_future_or_unsafe_output) ... ok
+test_daily_state_summary_roundtrip (test_store.StoreTests.test_daily_state_summary_roundtrip) ... ok
+test_event_daily_state_evidence_roundtrip (test_store.StoreTests.test_event_daily_state_evidence_roundtrip) ... ERROR
+test_fact_trend_follow_up_and_fork_copy (test_store.StoreTests.test_fact_trend_follow_up_and_fork_copy) ... ok
+test_intake_mentions_and_unresolved (test_store.StoreTests.test_intake_mentions_and_unresolved) ... ok
+test_optional_jsonl_export (test_store.StoreTests.test_optional_jsonl_export) ... ok
+test_reconnect_does_not_drop_rows_when_schema_version_behind (test_store.StoreTests.test_reconnect_does_not_drop_rows_when_schema_version_behind) ... ok
+test_residents_roundtrip_and_age (test_store.StoreTests.test_residents_roundtrip_and_age) ... ok
+test_schema_keeps_business_memory_global_and_adds_agent_audit (test_store.StoreTests.test_schema_keeps_business_memory_global_and_adds_agent_audit) ... ok
+test_cluster_id_is_stable (test_trend_cluster.TrendClusterTests.test_cluster_id_is_stable) ... ok
+test_opposite_day_marks_improving (test_trend_cluster.TrendClusterTests.test_opposite_day_marks_improving) ... ok
+test_same_direction_days_become_eligible_and_reinforce_locally (test_trend_cluster.TrendClusterTests.test_same_direction_days_become_eligible_and_reinforce_locally) ... ok
+test_single_day_is_not_eligible (test_trend_cluster.TrendClusterTests.test_single_day_is_not_eligible) ... ok
+
+======================================================================
+ERROR: test_agent_rejected_write_does_not_create_task (test_demo_service.DemoServiceSqliteTests.test_agent_rejected_write_does_not_create_task)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\luoji\Documents\ChatGPT\CareBridge\tmp\integration-audit-2026-10-23\carememory-mvp\tests\test_demo_service.py", line 289, in test_agent_rejected_write_does_not_create_task
+    rejected = session.resume_agent_run(
+        run["run_id"],
+        {"approved": False, "decided_by": "shift-lead", "note": "证据暂不足"},
+    )
+  File "C:\Users\luoji\Documents\ChatGPT\CareBridge\tmp\integration-audit-2026-10-23\carememory-mvp\src\carememory\demo_service.py", line 212, in resume_agent_run
+    result = self._care_agent().resume(run_id, ApprovalDecision.model_validate(payload))
+  File "C:\Users\luoji\Documents\ChatGPT\CareBridge\tmp\integration-audit-2026-10-23\carememory-mvp\src\carememory\agent\runtime.py", line 93, in resume
+    raise ValueError(f"run is not awaiting approval: {run['status']}")
+ValueError: run is not awaiting approval: completed
+
+======================================================================
+ERROR: test_accepts_only_evidence_grounded_events (test_llm_extractor.DeepSeekExtractorTests.test_accepts_only_evidence_grounded_events)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\luoji\Documents\ChatGPT\CareBridge\tmp\integration-audit-2026-10-23\carememory-mvp\tests\test_llm_extractor.py", line 49, in test_accepts_only_evidence_grounded_events
+    mention = resolve_mentions_local(raw, PROFILES)[0][0]
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_daily_states_are_signal_ledgers_not_indices (test_pipeline.PipelineTests.test_daily_states_are_signal_ledgers_not_indices)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\luoji\Documents\ChatGPT\CareBridge\tmp\integration-audit-2026-10-23\carememory-mvp\tests\test_pipeline.py", line 34, in test_daily_states_are_signal_ledgers_not_indices
+    wang_down = next(
+        state
+        for state in self.states
+        if state["resident_id"] == RESIDENT_WANG and state["date"] == "2026-08-22"
+    )
+StopIteration
+
+======================================================================
+ERROR: test_event_daily_state_evidence_roundtrip (test_store.StoreTests.test_event_daily_state_evidence_roundtrip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\luoji\Documents\ChatGPT\CareBridge\tmp\integration-audit-2026-10-23\carememory-mvp\tests\test_store.py", line 88, in test_event_daily_state_evidence_roundtrip
+    wang = loaded_states[daily_state_biz_id(RESIDENT_WANG, "2026-08-22")]
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: '71081cdd-04f8-5525-a7e1-296443e75f17'
+
+======================================================================
+FAIL: test_start_query_and_resume_agent_run (test_demo_service.AgentWebApiTests.test_start_query_and_resume_agent_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\luoji\Documents\ChatGPT\CareBridge\tmp\integration-audit-2026-10-23\carememory-mvp\tests\test_demo_service.py", line 397, in test_start_query_and_resume_agent_run
+    self.assertEqual(started["status"], "awaiting_approval")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'completed' != 'awaiting_approval'
+- completed
++ awaiting_approval
+
+
+======================================================================
+FAIL: test_agent_write_waits_for_approval_then_creates_once (test_demo_service.DemoServiceSqliteTests.test_agent_write_waits_for_approval_then_creates_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\luoji\Documents\ChatGPT\CareBridge\tmp\integration-audit-2026-10-23\carememory-mvp\tests\test_demo_service.py", line 257, in test_agent_write_waits_for_approval_then_creates_once
+    self.assertEqual(run["status"], "awaiting_approval")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'completed' != 'awaiting_approval'
+- completed
++ awaiting_approval
+
+
+======================================================================
+FAIL: test_ask_reads_store_trends (test_demo_service.DemoServiceSqliteTests.test_ask_reads_store_trends)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\luoji\Documents\ChatGPT\CareBridge\tmp\integration-audit-2026-10-23\carememory-mvp\tests\test_demo_service.py", line 310, in test_ask_reads_store_trends
+    self.assertIn("活动参与下降", answer["answer_text"] + str(answer.get("claims") or {}))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '活动参与下降' not found in '当前证据不足或回答未通过安全校验，无法给出可靠答复。{}'
+
+======================================================================
+FAIL: test_init_does_not_overwrite_live_residents (test_demo_service.DemoServiceSqliteTests.test_init_does_not_overwrite_live_residents)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\luoji\Documents\ChatGPT\CareBridge\tmp\integration-audit-2026-10-23\carememory-mvp\tests\test_demo_service.py", line 357, in test_init_does_not_overwrite_live_residents
+    self.assertIn("可独立缓慢行走", detail["profile"]["mobility"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '可独立缓慢行走' not found in '自己能慢慢走，走廊尽头那一段容易喘，提醒她中间靠一下就好。'
+
+----------------------------------------------------------------------
+Ran 104 tests in 4.222s
+
+FAILED (failures=4, errors=4)

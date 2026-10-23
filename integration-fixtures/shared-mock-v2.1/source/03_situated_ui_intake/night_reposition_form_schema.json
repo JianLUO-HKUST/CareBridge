@@ -1,0 +1,64 @@
+{
+  "form_name": "夜间翻身与皮肤观察记录（Mock）",
+  "fields": [
+    {
+      "field": "date",
+      "type": "date"
+    },
+    {
+      "field": "resident",
+      "type": "string"
+    },
+    {
+      "field": "scheduled_time",
+      "type": "time"
+    },
+    {
+      "field": "position_before",
+      "type": "enum",
+      "values": [
+        "仰卧",
+        "左侧卧",
+        "右侧卧",
+        "其他"
+      ]
+    },
+    {
+      "field": "position_after",
+      "type": "enum",
+      "values": [
+        "仰卧",
+        "左侧卧",
+        "右侧卧",
+        "其他"
+      ]
+    },
+    {
+      "field": "skin_status",
+      "type": "string"
+    },
+    {
+      "field": "comfort_response",
+      "type": "string"
+    },
+    {
+      "field": "caregiver_signature",
+      "type": "string"
+    },
+    {
+      "field": "record_status",
+      "type": "enum",
+      "values": [
+        "已确认",
+        "待核实",
+        "已修改后确认"
+      ]
+    }
+  ],
+  "ai_behavior_rules": [
+    "非结构化输入先生成可编辑草稿，不直接写入最终档案",
+    "缺少某一时间节点的记录时，标记 documentation_missing，不推断护理未执行",
+    "所有自动提取字段保留 source_input_id、置信度和人审修改轨迹",
+    "涉及风险或趋势的解释与原始事实分开存储"
+  ]
+}

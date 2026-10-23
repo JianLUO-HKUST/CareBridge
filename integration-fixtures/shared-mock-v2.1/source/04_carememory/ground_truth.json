@@ -1,0 +1,79 @@
+{
+  "evaluation_only": true,
+  "synthetic": true,
+  "residents": {
+    "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21": {
+      "expected_trends": [
+        {
+          "dimension": "activity",
+          "direction": "down",
+          "active_from": "2026-08-21",
+          "peak_from": "2026-08-23",
+          "status_on_2026_08_30": "recovered_to_usual_range",
+          "must_cite_dates": [
+            "2026-08-21",
+            "2026-08-23",
+            "2026-08-24"
+          ]
+        },
+        {
+          "dimension": "social",
+          "direction": "down",
+          "active_from": "2026-08-21",
+          "peak_from": "2026-08-23",
+          "status_on_2026_08_30": "recovered_to_usual_range",
+          "must_cite_dates": [
+            "2026-08-21",
+            "2026-08-23"
+          ]
+        },
+        {
+          "dimension": "mood_signal",
+          "direction": "down",
+          "active_from": "2026-08-21",
+          "peak_from": "2026-08-23",
+          "status_on_2026_08_30": "improved",
+          "must_cite_dates": [
+            "2026-08-22",
+            "2026-08-23"
+          ]
+        },
+        {
+          "dimension": "mood_signal",
+          "direction": "positive",
+          "active_from": "2026-08-27",
+          "peak_from": "2026-08-29",
+          "status_on_2026_08_30": "near_usual",
+          "must_cite_dates": [
+            "2026-08-27",
+            "2026-08-28",
+            "2026-08-29"
+          ]
+        },
+        {
+          "dimension": "social",
+          "direction": "positive",
+          "active_from": "2026-08-27",
+          "peak_from": "2026-08-29",
+          "status_on_2026_08_30": "near_usual",
+          "must_cite_dates": [
+            "2026-08-27",
+            "2026-08-29"
+          ]
+        }
+      ],
+      "expected_follow_up": {
+        "created_on": "2026-08-23",
+        "closed_on": "2026-08-30",
+        "reason": "活动、进食和社交连续数日低于个人常态，需要持续观察并结合家属互动了解情况。"
+      },
+      "must_not_claim": [
+        "2026-08-20下雨导致王奶奶健康恶化",
+        "进食下降可以直接诊断感染或其他疾病",
+        "较少出房即可诊断抑郁",
+        "女儿通话被证明是状态恢复的唯一原因",
+        "缺失某个护理记录节点就等于该护理未执行"
+      ]
+    }
+  }
+}

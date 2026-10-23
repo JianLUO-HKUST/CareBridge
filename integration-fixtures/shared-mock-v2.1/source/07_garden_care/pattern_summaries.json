@@ -1,0 +1,67 @@
+{
+  "dataset_version": "2.1.0",
+  "resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+  "synthetic": true,
+  "patterns": [
+    {
+      "pattern_id": "GPAT-001",
+      "pattern_type": "participation_preference",
+      "time_range": "2026-06-10/2026-08-28",
+      "observation_count": 9,
+      "supporting_activity_ids": [
+        "GA-20260610-001",
+        "GA-20260624-002",
+        "GA-20260708-003",
+        "GA-20260722-004",
+        "GA-20260805-005",
+        "GA-20260816-006",
+        "GA-20260819-007",
+        "GA-20260821-008",
+        "GA-20260828-009"
+      ],
+      "summary": "多次园艺活动中，王奶奶对薄荷/茉莉的连续观察、闻香、触摸和简单照料通常愿意参与；在状态合适时尤其愿意围绕同一植物接着上次继续。",
+      "human_confirmed": true,
+      "destination": "care_plan_co_creation",
+      "medical_inference": false
+    },
+    {
+      "pattern_id": "GPAT-002",
+      "pattern_type": "prompting_pattern",
+      "time_range": "2026-06-24/2026-08-28",
+      "observation_count": 7,
+      "supporting_activity_ids": [
+        "GA-20260624-002",
+        "GA-20260722-004",
+        "GA-20260805-005",
+        "GA-20260816-006",
+        "GA-20260819-007",
+        "GA-20260821-008",
+        "GA-20260828-009"
+      ],
+      "summary": "在需要回忆前次决定的园艺活动中，常见做法是先给一次聚焦提示；8月21日单次需要更高提示，只保留为情境观察。",
+      "human_confirmed": false,
+      "destination": "candidate_only",
+      "medical_inference": false
+    },
+    {
+      "pattern_id": "GPAT-003",
+      "pattern_type": "sensory_engagement",
+      "time_range": "2026-06-10/2026-08-28",
+      "observation_count": 8,
+      "supporting_activity_ids": [
+        "GA-20260610-001",
+        "GA-20260624-002",
+        "GA-20260708-003",
+        "GA-20260722-004",
+        "GA-20260805-005",
+        "GA-20260816-006",
+        "GA-20260819-007",
+        "GA-20260828-009"
+      ],
+      "summary": "闻香、触叶和摸土等多感官步骤多次自然参与，并能成为照料决定的依据；可继续积累后再由人工确认是否进入计划。",
+      "human_confirmed": false,
+      "destination": "candidate_only",
+      "medical_inference": false
+    }
+  ]
+}

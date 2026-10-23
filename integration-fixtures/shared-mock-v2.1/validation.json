@@ -1,0 +1,441 @@
+{
+  "dataset_version": "2.1.0",
+  "synthetic": true,
+  "source_archive_sha256": "e809bce6fd339b22a5bbb74dca9895d4c9d8f3d3a1f4733cc932eabaf9462ee3",
+  "attached_workbook_sha256": "4b06f1ebdb47a4c1e54ac7cfdc4ad6709a0ce30e621526bf152d6a882f96fc3e",
+  "archive_workbook_sha256": "8bee7a63f13c161d31bed2618d4011dae24308ef437ceaca1428c38db25eeca7",
+  "workbook_sheet_count": 14,
+  "checks": [
+    {
+      "check": "archive_manifest_hashes",
+      "passed": true,
+      "detail": {
+        "entries": 44,
+        "mismatches": []
+      }
+    },
+    {
+      "check": "two_workbooks_cell_values_and_formulas_equal",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "canonical_master_identity",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "carememory_profile_identity",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "row_count:02_longitudinal/daily_health_summary.csv",
+      "passed": true,
+      "detail": {
+        "actual": 91,
+        "expected": 91
+      }
+    },
+    {
+      "check": "row_count:02_longitudinal/vitals.csv",
+      "passed": true,
+      "detail": {
+        "actual": 182,
+        "expected": 182
+      }
+    },
+    {
+      "check": "row_count:02_longitudinal/meals.csv",
+      "passed": true,
+      "detail": {
+        "actual": 273,
+        "expected": 273
+      }
+    },
+    {
+      "check": "row_count:02_longitudinal/night_repositioning.csv",
+      "passed": true,
+      "detail": {
+        "actual": 364,
+        "expected": 364
+      }
+    },
+    {
+      "check": "row_count:02_longitudinal/medication_administration.csv",
+      "passed": true,
+      "detail": {
+        "actual": 104,
+        "expected": 104
+      }
+    },
+    {
+      "check": "row_count:02_longitudinal/activities.csv",
+      "passed": true,
+      "detail": {
+        "actual": 91,
+        "expected": 91
+      }
+    },
+    {
+      "check": "row_count:02_longitudinal/adl_daily.csv",
+      "passed": true,
+      "detail": {
+        "actual": 91,
+        "expected": 91
+      }
+    },
+    {
+      "check": "row_count:02_longitudinal/family_interactions.csv",
+      "passed": true,
+      "detail": {
+        "actual": 12,
+        "expected": 12
+      }
+    },
+    {
+      "check": "row_count:02_longitudinal/unified_event_log.jsonl",
+      "passed": true,
+      "detail": {
+        "actual": 1075,
+        "expected": 1075
+      }
+    },
+    {
+      "check": "row_count:03_situated_ui_intake/raw_multimodal_intakes.jsonl",
+      "passed": true,
+      "detail": {
+        "actual": 182,
+        "expected": 182
+      }
+    },
+    {
+      "check": "row_count:03_situated_ui_intake/ai_structured_drafts.jsonl",
+      "passed": true,
+      "detail": {
+        "actual": 182,
+        "expected": 182
+      }
+    },
+    {
+      "check": "row_count:04_carememory/profiles.json",
+      "passed": true,
+      "detail": {
+        "actual": 1,
+        "expected": 1
+      }
+    },
+    {
+      "check": "row_count:04_carememory/observations.jsonl",
+      "passed": true,
+      "detail": {
+        "actual": 30,
+        "expected": 30
+      }
+    },
+    {
+      "check": "row_count:05_health_plan/health_plan_snapshots.json",
+      "passed": true,
+      "detail": {
+        "actual": 3,
+        "expected": 3
+      }
+    },
+    {
+      "check": "row_count:06_rhythm_hand_heal/rhythm_hand_heal_sessions.json",
+      "passed": true,
+      "detail": {
+        "actual": 39,
+        "expected": 39
+      }
+    },
+    {
+      "check": "row_count:08_analytics_qa/weekly_summary.csv",
+      "passed": true,
+      "detail": {
+        "actual": 13,
+        "expected": 13
+      }
+    },
+    {
+      "check": "row_count:08_analytics_qa/rolling_7day_trends.csv",
+      "passed": true,
+      "detail": {
+        "actual": 91,
+        "expected": 91
+      }
+    },
+    {
+      "check": "row_count:07_garden_care/garden_sessions.json",
+      "passed": true,
+      "detail": {
+        "actual": 9,
+        "expected": 9
+      }
+    },
+    {
+      "check": "row_count:07_garden_care/garden_activity_sessions.csv",
+      "passed": true,
+      "detail": {
+        "actual": 9,
+        "expected": 9
+      }
+    },
+    {
+      "check": "row_count:07_garden_care/activity_records.jsonl",
+      "passed": true,
+      "detail": {
+        "actual": 9,
+        "expected": 9
+      }
+    },
+    {
+      "check": "row_count:07_garden_care/scaffolding_traces.jsonl",
+      "passed": true,
+      "detail": {
+        "actual": 9,
+        "expected": 9
+      }
+    },
+    {
+      "check": "row_count:07_garden_care/next_session_hooks.jsonl",
+      "passed": true,
+      "detail": {
+        "actual": 9,
+        "expected": 9
+      }
+    },
+    {
+      "check": "row_count:07_garden_care/short_term_tasks.jsonl",
+      "passed": true,
+      "detail": {
+        "actual": 9,
+        "expected": 9
+      }
+    },
+    {
+      "check": "row_count:07_garden_care/pattern_summaries.json",
+      "passed": true,
+      "detail": {
+        "actual": 3,
+        "expected": 3
+      }
+    },
+    {
+      "check": "row_count:07_garden_care/handover_items.jsonl",
+      "passed": true,
+      "detail": {
+        "actual": 9,
+        "expected": 9
+      }
+    },
+    {
+      "check": "daily_dates_continuous_91",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "carememory_notes_do_not_invent_resident_id",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "carememory_notes_resolvable_from_names",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "carememory_august_30_dates",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "rain_context_anchor_present",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "all_explicit_resident_aliases_match",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "iso_timestamps_have_offsets",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "intake_draft_links_one_to_one",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "pending_drafts_unconfirmed",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "confirmed_drafts_have_review_evidence",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "missing_turn_stays_unknown",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "rhythm_json_and_jsonl_equal",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "rhythm_exact_six_input_six_output_fields",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "rhythm_accuracies_are_ratios",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "non_null_garden_links_resolve",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "garden_subactivities_without_links_are_explained",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "garden_minutes_already_in_daily_totals",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "only_confirmed_patterns_exported",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "garden_pattern_evidence_exists",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "unified_event_ids_unique",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "garden_in_unified_log_exactly_nine",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "health_plan_three_scenarios",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "health_plan_numeric_identity",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "workbook_matches_source:Daily_91d",
+      "passed": true,
+      "detail": {
+        "timestamp_interpretation": "UTC serial compared to offset-aware source",
+        "differences": []
+      }
+    },
+    {
+      "check": "workbook_matches_source:Vitals_182",
+      "passed": true,
+      "detail": {
+        "timestamp_interpretation": "UTC serial compared to offset-aware source",
+        "differences": []
+      }
+    },
+    {
+      "check": "workbook_matches_source:NightTurns_364",
+      "passed": true,
+      "detail": {
+        "timestamp_interpretation": "UTC serial compared to offset-aware source",
+        "differences": []
+      }
+    },
+    {
+      "check": "workbook_matches_source:Meals_273",
+      "passed": true,
+      "detail": {
+        "timestamp_interpretation": "UTC serial compared to offset-aware source",
+        "differences": []
+      }
+    },
+    {
+      "check": "workbook_matches_source:Activities_91",
+      "passed": true,
+      "detail": {
+        "timestamp_interpretation": "UTC serial compared to offset-aware source",
+        "differences": []
+      }
+    },
+    {
+      "check": "workbook_matches_source:CareMemory_30",
+      "passed": true,
+      "detail": {
+        "timestamp_interpretation": "UTC serial compared to offset-aware source",
+        "differences": []
+      }
+    }
+  ],
+  "passed": true,
+  "review_status_counts": {
+    "confirmed_without_edit": 175,
+    "edited_then_confirmed": 5,
+    "pending_review": 2
+  },
+  "health_plan_repository_matches": {
+    "01_core_profile/resident_master.json": true,
+    "04_carememory/profiles.json": true,
+    "05_health_plan/health_plan_snapshots.json": true,
+    "07_garden_care/downstream_interface_exports.json": true
+  },
+  "warnings": [
+    {
+      "code": "WORKBOOK_TIMESTAMP_SERIALS_UTC",
+      "message": "Some workbook timestamps use General-format numeric UTC serials. Offset-aware JSON/CSV is authoritative for display."
+    },
+    {
+      "code": "GARDEN_SUBACTIVITY_NO_PRIMARY_ID",
+      "records": [
+        {
+          "activity_id": "GA-20260816-006",
+          "source_note": "作为当日37分钟总活动中的12分钟坐姿园艺子活动，不额外叠加daily activity_minutes。"
+        },
+        {
+          "activity_id": "GA-20260821-008",
+          "source_note": "与8月21–24整体参与下降剧情一致；7分钟已包含在当日总activity_minutes中，不额外叠加。"
+        },
+        {
+          "activity_id": "GA-20260828-009",
+          "source_note": "12分钟园艺活动包含在当日25分钟总活动中；与8月28–30恢复趋势一致。"
+        }
+      ]
+    },
+    {
+      "code": "HISTORICAL_GARDEN_CONTRACT",
+      "message": "Historical pattern/scaffolding 0..3 must not be equated to live PlantCog0.4 session_support 0..2."
+    }
+  ],
+  "limitations": [
+    "Structural/data reconciliation only; not all 17 narrative QA assertions are proven.",
+    "Mock training data does not prove a running Rhythm service.",
+    "Historical garden patterns are not PlantCog live contract 0.4 session_support.",
+    "target_duration unit and rhythm deviation sign/statistic require module confirmation."
+  ]
+}

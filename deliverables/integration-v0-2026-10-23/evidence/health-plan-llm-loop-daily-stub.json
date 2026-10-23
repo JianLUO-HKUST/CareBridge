@@ -1,0 +1,134 @@
+{
+  "mode": "stub",
+  "daily": true,
+  "residentId": 1001,
+  "startedAt": "2026-10-23T01:01:05.594Z",
+  "tempDir": "C:\\Users\\luoji\\AppData\\Local\\Temp\\wang-llm-loop-ZBrmv1",
+  "checks": [
+    "私密文件不可通过静态服务下载",
+    "真实前端反馈处理函数更新任务状态、反馈和照护记忆",
+    "API 保存并重新加载反馈和记忆",
+    "两轮均为 AI；第二轮引用反馈、改变安排且遵守护工确认的 3 分钟上限（仅合成测试约束）",
+    "草案保存重载及真实审核转换通过",
+    "两次审核后已执行记录完全不变，旧版本和反馈保留",
+    "服务端当天从空任务开始；日期写入计划和反馈；mock 切换后正式记录不丢失",
+    "非法任务和网关错误显式降级，不泄露上游错误体",
+    "项目原有数据账本保持不变"
+  ],
+  "config": {
+    "model": "test-gateway",
+    "baseUrl": "http://127.0.0.1:59715",
+    "timeoutMs": 45000
+  },
+  "planDate": "2026-10-23",
+  "firstGeneration": {
+    "source": "ai",
+    "model": "test-gateway",
+    "latencyMs": 4,
+    "tasks": [
+      {
+        "time": "08:30",
+        "type": "状态观察",
+        "title": "恢复期晨间观察",
+        "detail": "记录早餐摄入、精神和离房意愿，确认改善是否持续。",
+        "reason": "昨日开始出现回升。",
+        "risk": "观察",
+        "durationMinutes": null,
+        "feedbackIds": []
+      },
+      {
+        "time": "10:00",
+        "type": "身体活动",
+        "title": "渐进恢复轻度活动",
+        "detail": "安排15-25分钟轻活动，根据腿酸和疲劳及时休息。",
+        "reason": "活动参与已回升，但仍需渐进。",
+        "risk": "渐进",
+        "durationMinutes": null,
+        "feedbackIds": []
+      },
+      {
+        "time": "15:00",
+        "type": "认知训练",
+        "title": "节奏手愈恢复训练",
+        "detail": "目标8-10分钟，保持本次固定难度，记录整体准确率和节拍偏差。",
+        "reason": "参与意愿和体力较前几天改善。",
+        "risk": "常规",
+        "durationMinutes": null,
+        "feedbackIds": []
+      },
+      {
+        "time": "19:30",
+        "type": "情绪陪伴",
+        "title": "粤曲与聊天",
+        "detail": "结合熟悉粤曲/粤剧选段和家常话题进行短时陪伴，记录情绪和主动交流。",
+        "reason": "偏好线索与近期恢复期社交观察一致。",
+        "risk": "偏好项",
+        "durationMinutes": null,
+        "feedbackIds": []
+      }
+    ]
+  },
+  "feedback": {
+    "id": 1792717265794,
+    "taskId": 2,
+    "residentId": 1001,
+    "taskTitle": "渐进恢复轻度活动",
+    "taskType": "身体活动",
+    "completion": "部分完成",
+    "condition": "需要关注",
+    "activityLimitMinutes": 3,
+    "note": "测试闭环：活动 5 分钟后疲劳，休息后缓解；下次请缩短活动、增加休息。",
+    "createdAt": "2026-10-23T01:01:05.794Z",
+    "planDate": "2026-10-23"
+  },
+  "secondGeneration": {
+    "source": "ai",
+    "model": "test-gateway",
+    "latencyMs": 17,
+    "tasks": [
+      {
+        "time": "08:30",
+        "type": "状态观察",
+        "title": "恢复期晨间观察",
+        "detail": "记录早餐摄入、精神和离房意愿，确认改善是否持续。",
+        "reason": "昨日开始出现回升。",
+        "risk": "观察",
+        "durationMinutes": null,
+        "feedbackIds": []
+      },
+      {
+        "time": "10:00",
+        "type": "身体活动",
+        "title": "短时坐姿活动",
+        "detail": "活动缩短至 3 分钟，增加休息；疲劳时停止。",
+        "reason": "护工反馈活动后疲劳，因此缩短活动，按确认上限增加休息。",
+        "risk": "渐进",
+        "durationMinutes": 3,
+        "feedbackIds": [
+          1792717265794
+        ]
+      },
+      {
+        "time": "15:00",
+        "type": "认知训练",
+        "title": "节奏手愈恢复训练",
+        "detail": "目标8-10分钟，保持本次固定难度，记录整体准确率和节拍偏差。",
+        "reason": "参与意愿和体力较前几天改善。",
+        "risk": "常规",
+        "durationMinutes": null,
+        "feedbackIds": []
+      },
+      {
+        "time": "19:30",
+        "type": "情绪陪伴",
+        "title": "粤曲与聊天",
+        "detail": "结合熟悉粤曲/粤剧选段和家常话题进行短时陪伴，记录情绪和主动交流。",
+        "reason": "偏好线索与近期恢复期社交观察一致。",
+        "risk": "偏好项",
+        "durationMinutes": null,
+        "feedbackIds": []
+      }
+    ]
+  },
+  "passed": true
+}

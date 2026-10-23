@@ -1,0 +1,167 @@
+{
+  "input": {
+    "resident": {
+      "id": 1001,
+      "name": "王奶奶",
+      "age": 82,
+      "room": "2号楼 207室",
+      "care": "二级护理",
+      "risk": "常规关注",
+      "riskClass": "risk-normal",
+      "summary": "近一周睡眠、进食和活动总体处于个人常态范围；适合继续轻度活动与节奏手愈训练。",
+      "note": "活动超过20分钟后留意腿酸和疲劳。",
+      "tags": [
+        "高血压既往记录",
+        "行动需协助",
+        "轻度认知功能下降",
+        "喜欢粤曲/粤剧选段",
+        "喜欢植物",
+        "女儿每周联系"
+      ],
+      "metrics": [
+        {
+          "label": "昨夜睡眠",
+          "value": "7.1 小时",
+          "trend": "7日均值 6.9h",
+          "kind": "good"
+        },
+        {
+          "label": "今日进食",
+          "value": "88%",
+          "trend": "7日均值 88%",
+          "kind": "good"
+        },
+        {
+          "label": "今日活动",
+          "value": "24 分钟",
+          "trend": "7日均值 30min",
+          "kind": "good"
+        },
+        {
+          "label": "节奏手愈",
+          "value": "81%",
+          "trend": "最近一次整体准确率",
+          "kind": "good"
+        }
+      ],
+      "careMemory": {
+        "activityTolerance": "通常可完成20-35分钟轻度活动，连续超过20分钟容易腿酸。",
+        "cognitiveTraining": "节奏手愈整体准确率较6月提高，适合auto/slow起步并根据当次状态保持固定档位。",
+        "emotionalPreference": "粤曲/粤剧选段、女儿语音、熟悉护工聊天和植物照料通常能提高参与意愿。",
+        "riskPattern": "当前无持续异常，主要关注夜间记录完整性与疲劳后的活动耐受。",
+        "familyInteraction": "女儿通常每周联系约2次。",
+        "updatedAt": "2026-08-18T20:00:00+08:00"
+      }
+    },
+    "task": {
+      "id": 8181,
+      "residentId": 1001,
+      "time": "08:30",
+      "type": "生命体征",
+      "title": "晨间血压与状态记录",
+      "detail": "按日常流程记录血压、脉搏、精神和早餐摄入。",
+      "reason": "保持个人常态监测。",
+      "risk": "常规",
+      "status": "pending"
+    },
+    "feedback": {
+      "id": 2026081801,
+      "taskId": 8182,
+      "residentId": 1001,
+      "completion": "完成",
+      "condition": "状态平稳",
+      "note": "训练完成，活动后稍有腿酸，休息后缓解。",
+      "createdAt": "2026-08-18T11:00:00+08:00"
+    }
+  },
+  "output": {
+    "generated_daily_tasks": [
+      {
+        "id": 8181,
+        "residentId": 1001,
+        "time": "08:30",
+        "type": "生命体征",
+        "title": "晨间血压与状态记录",
+        "detail": "按日常流程记录血压、脉搏、精神和早餐摄入。",
+        "reason": "保持个人常态监测。",
+        "risk": "常规",
+        "status": "pending"
+      },
+      {
+        "id": 8182,
+        "residentId": 1001,
+        "time": "10:00",
+        "type": "身体活动",
+        "title": "轻度身体活动",
+        "detail": "安排20-30分钟助行/坐姿伸展，过程中留意腿酸和疲劳。",
+        "reason": "近期活动耐受总体稳定。",
+        "risk": "常规",
+        "status": "pending"
+      },
+      {
+        "id": 8183,
+        "residentId": 1001,
+        "time": "15:00",
+        "type": "认知训练",
+        "title": "节奏手愈训练",
+        "detail": "进行约8-10分钟训练，记录准确率和节拍偏差。",
+        "reason": "近期训练表现稳步提升。",
+        "risk": "常规",
+        "status": "pending"
+      },
+      {
+        "id": 8184,
+        "residentId": 1001,
+        "time": "19:30",
+        "type": "情绪陪伴",
+        "title": "偏好陪伴活动",
+        "detail": "播放熟悉粤曲或粤剧选段，或聊家常，记录互动反应。",
+        "reason": "符合长期偏好。",
+        "risk": "偏好项",
+        "status": "pending"
+      }
+    ],
+    "care_memory_update": {
+      "residentId": 1001,
+      "careMemory": {
+        "activityTolerance": "通常可完成20-35分钟轻度活动，连续超过20分钟容易腿酸。",
+        "cognitiveTraining": "节奏手愈整体准确率较6月提高，适合auto/slow起步并根据当次状态保持固定档位。",
+        "emotionalPreference": "粤曲/粤剧选段、女儿语音、熟悉护工聊天和植物照料通常能提高参与意愿。",
+        "riskPattern": "当前无持续异常，主要关注夜间记录完整性与疲劳后的活动耐受。",
+        "familyInteraction": "女儿通常每周联系约2次。",
+        "updatedAt": "2026-08-18T20:00:00+08:00"
+      }
+    },
+    "family_summary": {
+      "residentId": 1001,
+      "summaryText": "王奶奶今日整体状态平稳，活动和进食接近日常，我们会继续安排轻度活动与手部互动。",
+      "familyActionSuggestion": "可以在晚饭后发一段简短语音，聊聊家里近况或最近听的粤曲或粤剧选段。"
+    },
+    "group_care_suggestion": {
+      "groupName": "轻度活动候选",
+      "residentIds": [
+        1001
+      ],
+      "reason": "状态稳定时可与活动耐受接近的长者共同参加轻度活动。",
+      "suggestedTask": {
+        "time": "10:00",
+        "title": "轻度坐姿伸展",
+        "location": "活动室 A",
+        "detail": "由护工根据当日状态决定是否参加小组或个体活动。"
+      }
+    },
+    "execution_progress": {
+      "residentId": 1001,
+      "completedCount": 2,
+      "totalCount": 4,
+      "progressPercent": 50
+    }
+  },
+  "integration_context": {
+    "garden_care": {
+      "source": "07_garden_care/pattern_summaries.json",
+      "routing_rule": "仅使用跨多次活动且人工确认的模式；单次园艺表现不直接进入健康结论。",
+      "confirmed_pattern_ids": []
+    }
+  }
+}

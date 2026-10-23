@@ -1,0 +1,4127 @@
+{
+  "audit_date": "2026-10-23",
+  "timezone": "Asia/Shanghai",
+  "scope": "three repository technical audits; rhythm module reserved by user instruction",
+  "repositories": [
+    {
+      "repository": "ChengwenE/plantcog",
+      "commit": "e1fec3a2aabd4d0e23c5d1efc60ffb501b6a6ad6",
+      "files": [
+        ".dockerignore",
+        ".env.example",
+        ".gitignore",
+        "Dockerfile",
+        "README.md",
+        "data/uploads/.gitkeep",
+        "docs/API.md",
+        "docs/DEPLOY.md",
+        "docs/HANDOFF.md",
+        "docs/INTEGRATION.md",
+        "docs/PlantCog_阶段汇报.html",
+        "docs/PlantCog_阶段汇报.pptx",
+        "docs/build_pptx.py",
+        "docs/insert_cog_slide.py",
+        "docs/plantcog-icon-original.png",
+        "package-lock.json",
+        "package.json",
+        "public/css/styles.css",
+        "public/img/plant-mint-thumb.jpg",
+        "public/img/plantcog-icon.png",
+        "public/index.html",
+        "public/js/api/client.js",
+        "public/js/api/gardenAiApi.js",
+        "public/js/api/gardenPhotosApi.js",
+        "public/js/api/gardenPlantsApi.js",
+        "public/js/api/gardenReviewApi.js",
+        "public/js/api/gardenRoutingApi.js",
+        "public/js/api/gardenSessionsApi.js",
+        "public/js/api/gardenSpeechApi.js",
+        "public/js/app.js",
+        "public/seed-media/PHOTO-20260816-001.png",
+        "public/seed-media/PHOTO-20260819-001.png",
+        "server/aiAdapter.js",
+        "server/careAssessment.js",
+        "server/index.js",
+        "server/integrationExport.js",
+        "server/loadEnv.js",
+        "server/participation.js",
+        "server/providers/baiduPlant.js",
+        "server/providers/openaiCompatible.js",
+        "server/providers/xfyunIat.js",
+        "server/seed.js",
+        "server/store.js",
+        "server/supabaseClient.js",
+        "server/syncSupabase.js",
+        "supabase/schema.sql"
+      ]
+    },
+    {
+      "repository": "takuuuuuu/CareBridge",
+      "module": "Health Plan",
+      "commit": "c894ac6b9a0a45966784658a1feb26b40c8e2133",
+      "files": [
+        ".env.example",
+        ".gitignore",
+        "README.md",
+        "app.js",
+        "care-policy.js",
+        "daily-store.js",
+        "health-plan-data.json",
+        "health_plan_data.json",
+        "index.html",
+        "mock-data/wang-grandma/01_core_profile/resident_master.json",
+        "mock-data/wang-grandma/04_carememory/profiles.json",
+        "mock-data/wang-grandma/05_health_plan/health_plan_snapshots.json",
+        "mock-data/wang-grandma/07_garden_care/downstream_interface_exports.json",
+        "scripts/serve-test-demo.cjs",
+        "scripts/test-dates.cjs",
+        "scripts/test-history-ui.cjs",
+        "scripts/test-llm-loop.cjs",
+        "scripts/test-regressions.cjs",
+        "server.js",
+        "styles.css"
+      ]
+    },
+    {
+      "repository": "shenggeliashui/carememory-mvp",
+      "commit": "71886f15f60ca68c23d429c9d08aa208288f65b7",
+      "remote_tree_truncated": false,
+      "remote_tree": [
+        {
+          "path": ".gitignore",
+          "type": "blob",
+          "sha": "440a8f842dddf1927d79a8473748759e524ad5fc",
+          "size": 268
+        },
+        {
+          "path": "README.md",
+          "type": "blob",
+          "sha": "9a0a60a89a6ebb53a480ecccff5819150bd9cd51",
+          "size": 20090
+        },
+        {
+          "path": "config",
+          "type": "tree",
+          "sha": "b2a742eeaff00a8ef9dbe08d033d9eabf7b87691"
+        },
+        {
+          "path": "config/deepseek.example.toml",
+          "type": "blob",
+          "sha": "9908a2a7f4d144401507afcf2bf79681d1744de8",
+          "size": 464
+        },
+        {
+          "path": "data",
+          "type": "tree",
+          "sha": "635c6db84b360396860af90ddf3c8243021af1b6"
+        },
+        {
+          "path": "data/METADATA_SCHEMA.md",
+          "type": "blob",
+          "sha": "e7f12db12f3d5c475fb6b9f535cc45972b83e756",
+          "size": 7839
+        },
+        {
+          "path": "data/RETRIEVAL.md",
+          "type": "blob",
+          "sha": "80c11427a017f0d66731ee02e4afc938aac4de23",
+          "size": 10155
+        },
+        {
+          "path": "data/derived",
+          "type": "tree",
+          "sha": "e2991ed22c58169fcb9b3ac356a8605315ce1d5e"
+        },
+        {
+          "path": "data/derived/08020026",
+          "type": "tree",
+          "sha": "472ae5e87ef620b8888a364c525eeaf7bf75fcf7"
+        },
+        {
+          "path": "data/derived/08020026/research_dashboard.xlsx",
+          "type": "blob",
+          "sha": "d59b9b8d3dfa1c2126946e98d099c88f3286c5fc",
+          "size": 16412
+        },
+        {
+          "path": "data/derived/08020026/rule_daily_states.jsonl",
+          "type": "blob",
+          "sha": "3428de0d5d0852c48905ed79b078d793ec0fbb8e",
+          "size": 62685
+        },
+        {
+          "path": "data/derived/08020026/rule_daily_states.xlsx",
+          "type": "blob",
+          "sha": "b7562f186f00dd236372ffc71d60207579c1ae38",
+          "size": 12592
+        },
+        {
+          "path": "data/derived/08020026/rule_events.jsonl",
+          "type": "blob",
+          "sha": "c655c254c9473802f9a0bb74abf64bce843f959c",
+          "size": 16254
+        },
+        {
+          "path": "data/derived/08020026/rule_events.xlsx",
+          "type": "blob",
+          "sha": "82424765622fc570680fcbd9fd73cca5d530abfc",
+          "size": 7729
+        },
+        {
+          "path": "data/derived/08020026/rule_facts.jsonl",
+          "type": "blob",
+          "sha": "4c5226df8756f9f25f5cbb27245c284268429be5",
+          "size": 398
+        },
+        {
+          "path": "data/derived/08020026/rule_facts.xlsx",
+          "type": "blob",
+          "sha": "ae114fcf0c4398008106f449b305d6752bdad1a4",
+          "size": 4805
+        },
+        {
+          "path": "data/derived/08020026/rule_follow_ups.json",
+          "type": "blob",
+          "sha": "f63fa4a46e9db3196a99f48ad4e9b2e3ada4afb1",
+          "size": 935
+        },
+        {
+          "path": "data/derived/08020026/rule_follow_ups.xlsx",
+          "type": "blob",
+          "sha": "f06b8becbce0e81067289eb75b3cb1ea6df7b4b6",
+          "size": 5167
+        },
+        {
+          "path": "data/derived/08020026/rule_trends.jsonl",
+          "type": "blob",
+          "sha": "8fd93ab7f5434db2dac8201f464a6cc5ec843048",
+          "size": 2052
+        },
+        {
+          "path": "data/derived/08020026/rule_trends.xlsx",
+          "type": "blob",
+          "sha": "99e4b07abf984e6bc1b9b51e9f6f0bbab9a6477a",
+          "size": 5504
+        },
+        {
+          "path": "data/derived/08020026/run_manifest.json",
+          "type": "blob",
+          "sha": "594656b485cdbb7c3ca89b31da5baae004466ba8",
+          "size": 377
+        },
+        {
+          "path": "data/derived/08020037",
+          "type": "tree",
+          "sha": "ea599a45a7086f16869a61ef5d942dc8b5426257"
+        },
+        {
+          "path": "data/derived/08020037/research_dashboard.xlsx",
+          "type": "blob",
+          "sha": "c8f2ca8aa6cd971565225a46867c1dffdb8a71a9",
+          "size": 16475
+        },
+        {
+          "path": "data/derived/08020037/rule_daily_states.jsonl",
+          "type": "blob",
+          "sha": "3428de0d5d0852c48905ed79b078d793ec0fbb8e",
+          "size": 62685
+        },
+        {
+          "path": "data/derived/08020037/rule_daily_states.xlsx",
+          "type": "blob",
+          "sha": "02d3c25df713b61a5c74bf6f42e57fe9243c9df1",
+          "size": 12594
+        },
+        {
+          "path": "data/derived/08020037/rule_events.jsonl",
+          "type": "blob",
+          "sha": "c655c254c9473802f9a0bb74abf64bce843f959c",
+          "size": 16254
+        },
+        {
+          "path": "data/derived/08020037/rule_events.xlsx",
+          "type": "blob",
+          "sha": "708ff7cfd31be124f3cf7235b676799151b5ad7f",
+          "size": 7731
+        },
+        {
+          "path": "data/derived/08020037/rule_facts.jsonl",
+          "type": "blob",
+          "sha": "4c5226df8756f9f25f5cbb27245c284268429be5",
+          "size": 398
+        },
+        {
+          "path": "data/derived/08020037/rule_facts.xlsx",
+          "type": "blob",
+          "sha": "14b3287931047ef36b02dddfbd193a43ce7bcbb0",
+          "size": 4808
+        },
+        {
+          "path": "data/derived/08020037/rule_follow_ups.json",
+          "type": "blob",
+          "sha": "f63fa4a46e9db3196a99f48ad4e9b2e3ada4afb1",
+          "size": 935
+        },
+        {
+          "path": "data/derived/08020037/rule_follow_ups.xlsx",
+          "type": "blob",
+          "sha": "987fe08814797de76f4aa9f30fe7fbc2b20147e0",
+          "size": 5169
+        },
+        {
+          "path": "data/derived/08020037/rule_trends.jsonl",
+          "type": "blob",
+          "sha": "8fd93ab7f5434db2dac8201f464a6cc5ec843048",
+          "size": 2052
+        },
+        {
+          "path": "data/derived/08020037/rule_trends.xlsx",
+          "type": "blob",
+          "sha": "1efa07045ca58f8404a6465e9ce65164b93727d4",
+          "size": 5506
+        },
+        {
+          "path": "data/derived/08020037/run_manifest.json",
+          "type": "blob",
+          "sha": "10ce78893700edf409ac7f75aceb57bbe672d04c",
+          "size": 377
+        },
+        {
+          "path": "data/derived/08022254",
+          "type": "tree",
+          "sha": "e7afac74c9ebd47697a9d296aabb4ec583eab16d"
+        },
+        {
+          "path": "data/derived/08022254/daily_states.jsonl",
+          "type": "blob",
+          "sha": "7be0cb5fd89cd8bdfaa0174d1f0fdaf2e4d362fa",
+          "size": 69277
+        },
+        {
+          "path": "data/derived/08022254/daily_states.xlsx",
+          "type": "blob",
+          "sha": "803bc963dbc91b4918c3d0ec8a2bb4abcffb01b4",
+          "size": 13321
+        },
+        {
+          "path": "data/derived/08022254/evaluation.json",
+          "type": "blob",
+          "sha": "f47787906505361fbb362d45b4d6cf5ea05acc92",
+          "size": 585
+        },
+        {
+          "path": "data/derived/08022254/evaluation.xlsx",
+          "type": "blob",
+          "sha": "474d706d39e15aad4b3dce2e7eab2d2959bb01ae",
+          "size": 5157
+        },
+        {
+          "path": "data/derived/08022254/llm_event_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/08022254/llm_event_errors.xlsx",
+          "type": "blob",
+          "sha": "1d0b2ffec2cc2f53e4b01f2a6ccdba6f06412db1",
+          "size": 3521
+        },
+        {
+          "path": "data/derived/08022254/llm_events.jsonl",
+          "type": "blob",
+          "sha": "3451887a4bae82e101df63014fc0bdde85da3fde",
+          "size": 110202
+        },
+        {
+          "path": "data/derived/08022254/llm_events.xlsx",
+          "type": "blob",
+          "sha": "d14f75d19bce9541308d86e8c4f21dd067ec6e2b",
+          "size": 21581
+        },
+        {
+          "path": "data/derived/08022254/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "5af92097febb5b5946c6f403a1f42fb4d2042e1d",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/08022254/llm_fact_clusters.xlsx",
+          "type": "blob",
+          "sha": "74aefb9aa088624a095e81caa28e760aeebb53cd",
+          "size": 17709
+        },
+        {
+          "path": "data/derived/08022254/llm_fact_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/08022254/llm_fact_errors.xlsx",
+          "type": "blob",
+          "sha": "a7aa09e9ae3a5ce83bac81bc928a28cb965004cc",
+          "size": 3520
+        },
+        {
+          "path": "data/derived/08022254/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "d738a97420a4b4753d3cbce9d3820d631a55765b",
+          "size": 20832
+        },
+        {
+          "path": "data/derived/08022254/llm_facts.xlsx",
+          "type": "blob",
+          "sha": "2f83a34f0c62590a05f1a3189fd1a6b238ba70cc",
+          "size": 8513
+        },
+        {
+          "path": "data/derived/08022254/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "955e4e9ea7b31a63c44cc5048bf13dca5aabfff2",
+          "size": 62730
+        },
+        {
+          "path": "data/derived/08022254/llm_follow_ups.xlsx",
+          "type": "blob",
+          "sha": "dce7b9539e5bc85983f5493ad82f77124c0a117f",
+          "size": 12173
+        },
+        {
+          "path": "data/derived/08022254/llm_reflect_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/08022254/llm_reflect_errors.xlsx",
+          "type": "blob",
+          "sha": "f50b253a5cfd2480382c27e43e406090b13a88c1",
+          "size": 3523
+        },
+        {
+          "path": "data/derived/08022254/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "57e7a9a99227c9c85777e4c4fb20ff23e27cb436",
+          "size": 79678
+        },
+        {
+          "path": "data/derived/08022254/llm_trends.xlsx",
+          "type": "blob",
+          "sha": "75f1e1ff45823f349e94811d104811c906ef5f89",
+          "size": 14060
+        },
+        {
+          "path": "data/derived/08022254/research_dashboard.xlsx",
+          "type": "blob",
+          "sha": "ca74e78d6c3ea832f378622ff47c84685ca3a175",
+          "size": 32590
+        },
+        {
+          "path": "data/derived/08022254/rule_daily_states.jsonl",
+          "type": "blob",
+          "sha": "3428de0d5d0852c48905ed79b078d793ec0fbb8e",
+          "size": 62685
+        },
+        {
+          "path": "data/derived/08022254/rule_daily_states.xlsx",
+          "type": "blob",
+          "sha": "fb166fda6201f55ff7dfa767a60ab118e0d9c32f",
+          "size": 12596
+        },
+        {
+          "path": "data/derived/08022254/rule_events.jsonl",
+          "type": "blob",
+          "sha": "c655c254c9473802f9a0bb74abf64bce843f959c",
+          "size": 16254
+        },
+        {
+          "path": "data/derived/08022254/rule_events.xlsx",
+          "type": "blob",
+          "sha": "4955f6bb3f49d6be55110a94bf9b60b1854dca43",
+          "size": 7727
+        },
+        {
+          "path": "data/derived/08022254/rule_facts.jsonl",
+          "type": "blob",
+          "sha": "4c5226df8756f9f25f5cbb27245c284268429be5",
+          "size": 398
+        },
+        {
+          "path": "data/derived/08022254/rule_facts.xlsx",
+          "type": "blob",
+          "sha": "56d9d7e7f37b4167059b2a60e890da8c9752052c",
+          "size": 4807
+        },
+        {
+          "path": "data/derived/08022254/rule_follow_ups.json",
+          "type": "blob",
+          "sha": "f63fa4a46e9db3196a99f48ad4e9b2e3ada4afb1",
+          "size": 935
+        },
+        {
+          "path": "data/derived/08022254/rule_follow_ups.xlsx",
+          "type": "blob",
+          "sha": "7f1e5bfd6e7195b65460d55825669e18793eff10",
+          "size": 5165
+        },
+        {
+          "path": "data/derived/08022254/rule_trends.jsonl",
+          "type": "blob",
+          "sha": "8fd93ab7f5434db2dac8201f464a6cc5ec843048",
+          "size": 2052
+        },
+        {
+          "path": "data/derived/08022254/rule_trends.xlsx",
+          "type": "blob",
+          "sha": "e265319fd4b28247fb444fe4e9a7ac57fa2b19c2",
+          "size": 5511
+        },
+        {
+          "path": "data/derived/08022254/run_manifest.json",
+          "type": "blob",
+          "sha": "9bb2f86e46797d7ca011416a62e849ad6be3dc63",
+          "size": 1223
+        },
+        {
+          "path": "data/derived/08180118",
+          "type": "tree",
+          "sha": "56755ca8ed864c28553fc6b6471606f7b8ccd131"
+        },
+        {
+          "path": "data/derived/08180118/rule_daily_states.jsonl",
+          "type": "blob",
+          "sha": "06430dd4ff86129603d947e6c49e0b699e50f268",
+          "size": 416
+        },
+        {
+          "path": "data/derived/08180118/rule_events.jsonl",
+          "type": "blob",
+          "sha": "545984eea055d0ec31e7537cc3d2aabcabe9d0d0",
+          "size": 432
+        },
+        {
+          "path": "data/derived/08180118/rule_facts.jsonl",
+          "type": "blob",
+          "sha": "d697b7c1230df3aa26182ab30b2c501b14454fb5",
+          "size": 479
+        },
+        {
+          "path": "data/derived/08180118/rule_trends.jsonl",
+          "type": "blob",
+          "sha": "c9609247b6b7b363839bd0f9384d44e4706f526c",
+          "size": 1084
+        },
+        {
+          "path": "data/derived/08180118/run_manifest.json",
+          "type": "blob",
+          "sha": "67643c78e7e3ac4a60a797839ab4bc21925e58f8",
+          "size": 238
+        },
+        {
+          "path": "data/derived/08180120",
+          "type": "tree",
+          "sha": "5d92ed03fb46f517220e7af071da074894cefff4"
+        },
+        {
+          "path": "data/derived/08180120/research_dashboard.xlsx",
+          "type": "blob",
+          "sha": "ea935a43647773c62098fe672eb7568a8ae079c3",
+          "size": 11560
+        },
+        {
+          "path": "data/derived/08180120/rule_daily_states.jsonl",
+          "type": "blob",
+          "sha": "53ae2419b9bb47be991c7306742a0c201dd1ce18",
+          "size": 6204
+        },
+        {
+          "path": "data/derived/08180120/rule_daily_states.xlsx",
+          "type": "blob",
+          "sha": "8876abf2af824633d86a7b8d03113543107b4a96",
+          "size": 6750
+        },
+        {
+          "path": "data/derived/08180120/rule_events.jsonl",
+          "type": "blob",
+          "sha": "bf9fff6aa79db89b8dd31ed17f015c90b3eb417f",
+          "size": 7499
+        },
+        {
+          "path": "data/derived/08180120/rule_events.xlsx",
+          "type": "blob",
+          "sha": "398d65094a0c1aec58e86217579dd5a15c03720a",
+          "size": 7103
+        },
+        {
+          "path": "data/derived/08180120/rule_facts.jsonl",
+          "type": "blob",
+          "sha": "d697b7c1230df3aa26182ab30b2c501b14454fb5",
+          "size": 479
+        },
+        {
+          "path": "data/derived/08180120/rule_facts.xlsx",
+          "type": "blob",
+          "sha": "9e52216fa6c12462063f3939937a522ca343bd86",
+          "size": 4892
+        },
+        {
+          "path": "data/derived/08180120/rule_follow_ups.json",
+          "type": "blob",
+          "sha": "48e7e10cfc2ab97eaee40b908d6736a1e8e995b1",
+          "size": 1045
+        },
+        {
+          "path": "data/derived/08180120/rule_follow_ups.xlsx",
+          "type": "blob",
+          "sha": "b3c374a14b6ad3c76cc7e14f9b36f2b26cd79e9c",
+          "size": 5289
+        },
+        {
+          "path": "data/derived/08180120/rule_trends.jsonl",
+          "type": "blob",
+          "sha": "f3192d61f31bac36a9271b555c4b7fbc89bb8d3e",
+          "size": 1756
+        },
+        {
+          "path": "data/derived/08180120/rule_trends.xlsx",
+          "type": "blob",
+          "sha": "796774e140d0cc7589aa5a7a59a0c15ca70ce4d9",
+          "size": 5874
+        },
+        {
+          "path": "data/derived/08180120/run_manifest.json",
+          "type": "blob",
+          "sha": "34e520288a40f57bff76904681efb1ce7ca21c8d",
+          "size": 377
+        },
+        {
+          "path": "data/derived/08180121",
+          "type": "tree",
+          "sha": "c02721b6e1d10cd8b453f328cb09c3499d929e12"
+        },
+        {
+          "path": "data/derived/08180121/daily_states.jsonl",
+          "type": "blob",
+          "sha": "fed38fe9e296f095ef816cc8684b6a7e48a4c074",
+          "size": 71006
+        },
+        {
+          "path": "data/derived/08180121/evaluation.json",
+          "type": "blob",
+          "sha": "ece0459c5807fc8f5618acf8b9faed38bd54cc6b",
+          "size": 623
+        },
+        {
+          "path": "data/derived/08180121/llm_event_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/08180121/llm_events.jsonl",
+          "type": "blob",
+          "sha": "26ff20232a110fbc70c87eeacde591cf16d86ffb",
+          "size": 147869
+        },
+        {
+          "path": "data/derived/08180121/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/08180121/llm_fact_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/08180121/llm_fact_window_state.json",
+          "type": "blob",
+          "sha": "f678ef4d78aea2a12e5f3fe2719a15141ae63226",
+          "size": 171
+        },
+        {
+          "path": "data/derived/08180121/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "241e7af3c23dc78a1bdad9ff64b7a239eb318f29",
+          "size": 13776
+        },
+        {
+          "path": "data/derived/08180121/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "1a47e9e55d0d8cac4e8cef700ea2a27a98ab3de3",
+          "size": 13049
+        },
+        {
+          "path": "data/derived/08180121/llm_reflect_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/08180121/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "c560e2dfaf118d8cd90f5eef4ea7268984808dd2",
+          "size": 30847
+        },
+        {
+          "path": "data/derived/08180121/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "9032fd1debd324d4b73de09b19b1a2e0d6b53f81",
+          "size": 26003
+        },
+        {
+          "path": "data/derived/08180121/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "size": 2384
+        },
+        {
+          "path": "data/derived/08180121/rule_daily_states.jsonl",
+          "type": "blob",
+          "sha": "53ae2419b9bb47be991c7306742a0c201dd1ce18",
+          "size": 6204
+        },
+        {
+          "path": "data/derived/08180121/rule_events.jsonl",
+          "type": "blob",
+          "sha": "bf9fff6aa79db89b8dd31ed17f015c90b3eb417f",
+          "size": 7499
+        },
+        {
+          "path": "data/derived/08180121/rule_facts.jsonl",
+          "type": "blob",
+          "sha": "d697b7c1230df3aa26182ab30b2c501b14454fb5",
+          "size": 479
+        },
+        {
+          "path": "data/derived/08180121/rule_follow_ups.json",
+          "type": "blob",
+          "sha": "48e7e10cfc2ab97eaee40b908d6736a1e8e995b1",
+          "size": 1045
+        },
+        {
+          "path": "data/derived/08180121/rule_trends.jsonl",
+          "type": "blob",
+          "sha": "f3192d61f31bac36a9271b555c4b7fbc89bb8d3e",
+          "size": 1756
+        },
+        {
+          "path": "data/derived/08180121/run_manifest.json",
+          "type": "blob",
+          "sha": "3182557df871e9778495e402d9a90ff75bd86529",
+          "size": 1263
+        },
+        {
+          "path": "data/derived/daily_states.jsonl",
+          "type": "blob",
+          "sha": "3428de0d5d0852c48905ed79b078d793ec0fbb8e",
+          "size": 62685
+        },
+        {
+          "path": "data/derived/events.jsonl",
+          "type": "blob",
+          "sha": "c655c254c9473802f9a0bb74abf64bce843f959c",
+          "size": 16254
+        },
+        {
+          "path": "data/derived/follow_ups.json",
+          "type": "blob",
+          "sha": "f63fa4a46e9db3196a99f48ad4e9b2e3ada4afb1",
+          "size": 935
+        },
+        {
+          "path": "data/derived/interactive_08070025",
+          "type": "tree",
+          "sha": "7896ca7f04cbfca1d4c7d39ce70dbe893cde45d7"
+        },
+        {
+          "path": "data/derived/interactive_08070025/daily_states.jsonl",
+          "type": "blob",
+          "sha": "87ea0ec2efbb3af1d7b9b1101194fffa5ab72c05",
+          "size": 70953
+        },
+        {
+          "path": "data/derived/interactive_08070025/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "86d79a80d00c9f3a70c5bfc33101783194759e3b",
+          "size": 1633
+        },
+        {
+          "path": "data/derived/interactive_08070025/llm_events.jsonl",
+          "type": "blob",
+          "sha": "bb0c36db10e09dcff3f02cefa46fd6b1b1dff571",
+          "size": 111687
+        },
+        {
+          "path": "data/derived/interactive_08070025/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "a8432c4b186548833af9507fedea5f0484754f88",
+          "size": 78864
+        },
+        {
+          "path": "data/derived/interactive_08070025/llm_fact_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08070025/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "d738a97420a4b4753d3cbce9d3820d631a55765b",
+          "size": 20832
+        },
+        {
+          "path": "data/derived/interactive_08070025/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "2e759481770a2810c31d58ce25c257b348469bf0",
+          "size": 66216
+        },
+        {
+          "path": "data/derived/interactive_08070025/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "a3298e4188461e6f36d45bd572eeb6f3cbe4486b",
+          "size": 83316
+        },
+        {
+          "path": "data/derived/interactive_08070025/run_manifest.json",
+          "type": "blob",
+          "sha": "d8e55b922372b8da27417aba411c44a21fed0076",
+          "size": 250
+        },
+        {
+          "path": "data/derived/interactive_08151926",
+          "type": "tree",
+          "sha": "28131aafa79e417b22bb5374a2d2e482176e4b3c"
+        },
+        {
+          "path": "data/derived/interactive_08151926/daily_states.jsonl",
+          "type": "blob",
+          "sha": "7be0cb5fd89cd8bdfaa0174d1f0fdaf2e4d362fa",
+          "size": 69277
+        },
+        {
+          "path": "data/derived/interactive_08151926/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08151926/llm_events.jsonl",
+          "type": "blob",
+          "sha": "3451887a4bae82e101df63014fc0bdde85da3fde",
+          "size": 110202
+        },
+        {
+          "path": "data/derived/interactive_08151926/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "5af92097febb5b5946c6f403a1f42fb4d2042e1d",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/interactive_08151926/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "d738a97420a4b4753d3cbce9d3820d631a55765b",
+          "size": 20832
+        },
+        {
+          "path": "data/derived/interactive_08151926/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "955e4e9ea7b31a63c44cc5048bf13dca5aabfff2",
+          "size": 62730
+        },
+        {
+          "path": "data/derived/interactive_08151926/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08151926/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "57e7a9a99227c9c85777e4c4fb20ff23e27cb436",
+          "size": 79678
+        },
+        {
+          "path": "data/derived/interactive_08151926/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08151926/run_manifest.json",
+          "type": "blob",
+          "sha": "b2e7e06e8af7315c8c0a56878152d420bc8c60a5",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08151929",
+          "type": "tree",
+          "sha": "28131aafa79e417b22bb5374a2d2e482176e4b3c"
+        },
+        {
+          "path": "data/derived/interactive_08151929/daily_states.jsonl",
+          "type": "blob",
+          "sha": "7be0cb5fd89cd8bdfaa0174d1f0fdaf2e4d362fa",
+          "size": 69277
+        },
+        {
+          "path": "data/derived/interactive_08151929/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08151929/llm_events.jsonl",
+          "type": "blob",
+          "sha": "3451887a4bae82e101df63014fc0bdde85da3fde",
+          "size": 110202
+        },
+        {
+          "path": "data/derived/interactive_08151929/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "5af92097febb5b5946c6f403a1f42fb4d2042e1d",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/interactive_08151929/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "d738a97420a4b4753d3cbce9d3820d631a55765b",
+          "size": 20832
+        },
+        {
+          "path": "data/derived/interactive_08151929/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "955e4e9ea7b31a63c44cc5048bf13dca5aabfff2",
+          "size": 62730
+        },
+        {
+          "path": "data/derived/interactive_08151929/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08151929/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "57e7a9a99227c9c85777e4c4fb20ff23e27cb436",
+          "size": 79678
+        },
+        {
+          "path": "data/derived/interactive_08151929/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08151929/run_manifest.json",
+          "type": "blob",
+          "sha": "b2e7e06e8af7315c8c0a56878152d420bc8c60a5",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08151933",
+          "type": "tree",
+          "sha": "a232291af0111d79af4bcb133e7a43ef49b820a7"
+        },
+        {
+          "path": "data/derived/interactive_08151933/daily_states.jsonl",
+          "type": "blob",
+          "sha": "7be0cb5fd89cd8bdfaa0174d1f0fdaf2e4d362fa",
+          "size": 69277
+        },
+        {
+          "path": "data/derived/interactive_08151933/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e669a9608a84fae55389708058c4aacdeeceb092",
+          "size": 635
+        },
+        {
+          "path": "data/derived/interactive_08151933/llm_events.jsonl",
+          "type": "blob",
+          "sha": "70c0f20212f0c4e13a553c96b5a5b8123959ca97",
+          "size": 113425
+        },
+        {
+          "path": "data/derived/interactive_08151933/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "5af92097febb5b5946c6f403a1f42fb4d2042e1d",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/interactive_08151933/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "d738a97420a4b4753d3cbce9d3820d631a55765b",
+          "size": 20832
+        },
+        {
+          "path": "data/derived/interactive_08151933/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "955e4e9ea7b31a63c44cc5048bf13dca5aabfff2",
+          "size": 62730
+        },
+        {
+          "path": "data/derived/interactive_08151933/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08151933/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "57e7a9a99227c9c85777e4c4fb20ff23e27cb436",
+          "size": 79678
+        },
+        {
+          "path": "data/derived/interactive_08151933/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08151933/run_manifest.json",
+          "type": "blob",
+          "sha": "b2e7e06e8af7315c8c0a56878152d420bc8c60a5",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08152052",
+          "type": "tree",
+          "sha": "efcc628d234542dd5dc5c902d2cf6c7b525105b4"
+        },
+        {
+          "path": "data/derived/interactive_08152052/carememory.sqlite",
+          "type": "blob",
+          "sha": "5b4788028e04ede4c3e3add34ef0a32be2a910d6",
+          "size": 1208320
+        },
+        {
+          "path": "data/derived/interactive_08152052/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "fe9ac2845eca6fe6da8a63cd096d9cf9e24ece10",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152052/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152052/daily_states.jsonl",
+          "type": "blob",
+          "sha": "b23d78cf6a768a9457dde1c818af1bf2da2af922",
+          "size": 20250
+        },
+        {
+          "path": "data/derived/interactive_08152052/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152052/llm_events.jsonl",
+          "type": "blob",
+          "sha": "f0ba4aa7084a63e30b2429cbb799d0ba4cc5c101",
+          "size": 115458
+        },
+        {
+          "path": "data/derived/interactive_08152052/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "869d4b8eff607f109cf247746bc4143e0b7173d3",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/interactive_08152052/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "0e5e4ca8b5f17aa7a8b94fba76cc1604e1d3b47b",
+          "size": 19505
+        },
+        {
+          "path": "data/derived/interactive_08152052/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "1aa80b2fc1347f08c94ec914d92a5defe2c5e372",
+          "size": 54611
+        },
+        {
+          "path": "data/derived/interactive_08152052/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152052/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "5a661d6c9432b25af154109676b1b695363722e5",
+          "size": 100360
+        },
+        {
+          "path": "data/derived/interactive_08152052/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "b0785de05859a5430b137dc3ce45662c14a6403e",
+          "size": 177
+        },
+        {
+          "path": "data/derived/interactive_08152052/run_manifest.json",
+          "type": "blob",
+          "sha": "b2e7e06e8af7315c8c0a56878152d420bc8c60a5",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08152054",
+          "type": "tree",
+          "sha": "793d844c9db16725f2140845d1911555d13a4308"
+        },
+        {
+          "path": "data/derived/interactive_08152054/carememory.sqlite",
+          "type": "blob",
+          "sha": "5b4788028e04ede4c3e3add34ef0a32be2a910d6",
+          "size": 1208320
+        },
+        {
+          "path": "data/derived/interactive_08152054/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "6bc48efe736256a07fb41668e3d5fe463bd3c6f5",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152054/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "7ca6df8cce41b0636bf788ffde0cc236c69f6e0a",
+          "size": 1656272
+        },
+        {
+          "path": "data/derived/interactive_08152054/daily_states.jsonl",
+          "type": "blob",
+          "sha": "b23d78cf6a768a9457dde1c818af1bf2da2af922",
+          "size": 20250
+        },
+        {
+          "path": "data/derived/interactive_08152054/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "a37bb5da2291fab8c36794c2f2048b3f76de27d7",
+          "size": 1517
+        },
+        {
+          "path": "data/derived/interactive_08152054/llm_events.jsonl",
+          "type": "blob",
+          "sha": "e5740995b58a661dbf60df8b6d9ecc5344884144",
+          "size": 118699
+        },
+        {
+          "path": "data/derived/interactive_08152054/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "869d4b8eff607f109cf247746bc4143e0b7173d3",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/interactive_08152054/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "97904bbbb1847cfc59cf9070aec9b44e9a3f348b",
+          "size": 19505
+        },
+        {
+          "path": "data/derived/interactive_08152054/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "1aa80b2fc1347f08c94ec914d92a5defe2c5e372",
+          "size": 54611
+        },
+        {
+          "path": "data/derived/interactive_08152054/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152054/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "5a661d6c9432b25af154109676b1b695363722e5",
+          "size": 100360
+        },
+        {
+          "path": "data/derived/interactive_08152054/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "b0785de05859a5430b137dc3ce45662c14a6403e",
+          "size": 177
+        },
+        {
+          "path": "data/derived/interactive_08152054/run_manifest.json",
+          "type": "blob",
+          "sha": "b2e7e06e8af7315c8c0a56878152d420bc8c60a5",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08152226",
+          "type": "tree",
+          "sha": "dd9a28ba6f216326ed7b97f0b7547f8469de7df5"
+        },
+        {
+          "path": "data/derived/interactive_08152226/carememory.sqlite",
+          "type": "blob",
+          "sha": "ca2e1dcd41b5e054a089494f52adf9e106e36be2",
+          "size": 4096
+        },
+        {
+          "path": "data/derived/interactive_08152226/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "c4d4dfbebf8b46d62b45e2ec138a37ec21d2c56b",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152226/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "a640283d9205e018a1c41d9b0efa24139d3e1388",
+          "size": 383192
+        },
+        {
+          "path": "data/derived/interactive_08152226/daily_states.jsonl",
+          "type": "blob",
+          "sha": "7be0cb5fd89cd8bdfaa0174d1f0fdaf2e4d362fa",
+          "size": 69277
+        },
+        {
+          "path": "data/derived/interactive_08152226/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152226/llm_events.jsonl",
+          "type": "blob",
+          "sha": "3451887a4bae82e101df63014fc0bdde85da3fde",
+          "size": 110202
+        },
+        {
+          "path": "data/derived/interactive_08152226/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "5af92097febb5b5946c6f403a1f42fb4d2042e1d",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/interactive_08152226/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "d738a97420a4b4753d3cbce9d3820d631a55765b",
+          "size": 20832
+        },
+        {
+          "path": "data/derived/interactive_08152226/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "955e4e9ea7b31a63c44cc5048bf13dca5aabfff2",
+          "size": 62730
+        },
+        {
+          "path": "data/derived/interactive_08152226/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152226/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "57e7a9a99227c9c85777e4c4fb20ff23e27cb436",
+          "size": 79678
+        },
+        {
+          "path": "data/derived/interactive_08152226/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152226/run_manifest.json",
+          "type": "blob",
+          "sha": "b2e7e06e8af7315c8c0a56878152d420bc8c60a5",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08152226_02",
+          "type": "tree",
+          "sha": "a1438d5d9bbee888a9b54768b107500fade010ba"
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/carememory.sqlite",
+          "type": "blob",
+          "sha": "ca2e1dcd41b5e054a089494f52adf9e106e36be2",
+          "size": 4096
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "d8dcb668c3d83489243a7f646d02d9c62d5a533b",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "9bcbef8cfa1439cdc9a12f978b601c24781b404c",
+          "size": 383192
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/daily_states.jsonl",
+          "type": "blob",
+          "sha": "7be0cb5fd89cd8bdfaa0174d1f0fdaf2e4d362fa",
+          "size": 69277
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/llm_events.jsonl",
+          "type": "blob",
+          "sha": "3451887a4bae82e101df63014fc0bdde85da3fde",
+          "size": 110202
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "5af92097febb5b5946c6f403a1f42fb4d2042e1d",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "d738a97420a4b4753d3cbce9d3820d631a55765b",
+          "size": 20832
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "955e4e9ea7b31a63c44cc5048bf13dca5aabfff2",
+          "size": 62730
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "57e7a9a99227c9c85777e4c4fb20ff23e27cb436",
+          "size": 79678
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152226_02/run_manifest.json",
+          "type": "blob",
+          "sha": "b2e7e06e8af7315c8c0a56878152d420bc8c60a5",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08152226_03",
+          "type": "tree",
+          "sha": "5ea988ec719b93a73ef0eeb466d53b2aa2f0f38e"
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/carememory.sqlite",
+          "type": "blob",
+          "sha": "ca2e1dcd41b5e054a089494f52adf9e106e36be2",
+          "size": 4096
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "6fc549c6aa431127712c5f9c8c2deef3a2afd829",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "5b0cd9ae0b59c1aa207f2d0c357aa2875923f909",
+          "size": 383192
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/daily_states.jsonl",
+          "type": "blob",
+          "sha": "7be0cb5fd89cd8bdfaa0174d1f0fdaf2e4d362fa",
+          "size": 69277
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/llm_events.jsonl",
+          "type": "blob",
+          "sha": "3451887a4bae82e101df63014fc0bdde85da3fde",
+          "size": 110202
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "5af92097febb5b5946c6f403a1f42fb4d2042e1d",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "d738a97420a4b4753d3cbce9d3820d631a55765b",
+          "size": 20832
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "955e4e9ea7b31a63c44cc5048bf13dca5aabfff2",
+          "size": 62730
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "57e7a9a99227c9c85777e4c4fb20ff23e27cb436",
+          "size": 79678
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152226_03/run_manifest.json",
+          "type": "blob",
+          "sha": "b2e7e06e8af7315c8c0a56878152d420bc8c60a5",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08152227",
+          "type": "tree",
+          "sha": "8d1b7590a02585476584cbdda6bb7deb0ebebcfe"
+        },
+        {
+          "path": "data/derived/interactive_08152227/carememory.sqlite",
+          "type": "blob",
+          "sha": "d6c9b690959fc0b979be00f319a587e3955be956",
+          "size": 180224
+        },
+        {
+          "path": "data/derived/interactive_08152227/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "fe9ac2845eca6fe6da8a63cd096d9cf9e24ece10",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152227/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152227/daily_states.jsonl",
+          "type": "blob",
+          "sha": "7be0cb5fd89cd8bdfaa0174d1f0fdaf2e4d362fa",
+          "size": 69277
+        },
+        {
+          "path": "data/derived/interactive_08152227/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152227/llm_events.jsonl",
+          "type": "blob",
+          "sha": "3451887a4bae82e101df63014fc0bdde85da3fde",
+          "size": 110202
+        },
+        {
+          "path": "data/derived/interactive_08152227/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "5af92097febb5b5946c6f403a1f42fb4d2042e1d",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/interactive_08152227/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "d738a97420a4b4753d3cbce9d3820d631a55765b",
+          "size": 20832
+        },
+        {
+          "path": "data/derived/interactive_08152227/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "955e4e9ea7b31a63c44cc5048bf13dca5aabfff2",
+          "size": 62730
+        },
+        {
+          "path": "data/derived/interactive_08152227/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152227/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "57e7a9a99227c9c85777e4c4fb20ff23e27cb436",
+          "size": 79678
+        },
+        {
+          "path": "data/derived/interactive_08152227/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152227/run_manifest.json",
+          "type": "blob",
+          "sha": "b2e7e06e8af7315c8c0a56878152d420bc8c60a5",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08152227_02",
+          "type": "tree",
+          "sha": "c4f676f2ff213e10048cdf9c7c975ae275f1f127"
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/carememory.sqlite",
+          "type": "blob",
+          "sha": "5ec7c1d0ad55ba287c4e4a08996b7a77385ad8b7",
+          "size": 180224
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "fe9ac2845eca6fe6da8a63cd096d9cf9e24ece10",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/daily_states.jsonl",
+          "type": "blob",
+          "sha": "7be0cb5fd89cd8bdfaa0174d1f0fdaf2e4d362fa",
+          "size": 69277
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/llm_events.jsonl",
+          "type": "blob",
+          "sha": "3451887a4bae82e101df63014fc0bdde85da3fde",
+          "size": 110202
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "5af92097febb5b5946c6f403a1f42fb4d2042e1d",
+          "size": 76659
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "d738a97420a4b4753d3cbce9d3820d631a55765b",
+          "size": 20832
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "955e4e9ea7b31a63c44cc5048bf13dca5aabfff2",
+          "size": 62730
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "57e7a9a99227c9c85777e4c4fb20ff23e27cb436",
+          "size": 79678
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152227_02/run_manifest.json",
+          "type": "blob",
+          "sha": "b2e7e06e8af7315c8c0a56878152d420bc8c60a5",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08152229",
+          "type": "tree",
+          "sha": "7aaad0921d2215187e37dbaf83f93f4e4e3093cb"
+        },
+        {
+          "path": "data/derived/interactive_08152229/carememory.sqlite",
+          "type": "blob",
+          "sha": "b2e9bd41345f13fb133f3c3faeb5b9af907b9030",
+          "size": 1208320
+        },
+        {
+          "path": "data/derived/interactive_08152229/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "fe9ac2845eca6fe6da8a63cd096d9cf9e24ece10",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152229/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229/daily_states.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229/llm_events.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "fe51488c7066f6687ef680d6bfaa4f7768ef205c",
+          "size": 3
+        },
+        {
+          "path": "data/derived/interactive_08152229/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229/run_manifest.json",
+          "type": "blob",
+          "sha": "500e2c6bbb7b9f965d901ef5217a74d57ef9fc68",
+          "size": 1258
+        },
+        {
+          "path": "data/derived/interactive_08152229_02",
+          "type": "tree",
+          "sha": "fcc9713c2f8c0e550aa72eff616de13e2b904770"
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/carememory.sqlite",
+          "type": "blob",
+          "sha": "b2e9bd41345f13fb133f3c3faeb5b9af907b9030",
+          "size": 1208320
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "fe9ac2845eca6fe6da8a63cd096d9cf9e24ece10",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/daily_states.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/llm_events.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "fe51488c7066f6687ef680d6bfaa4f7768ef205c",
+          "size": 3
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152229_02/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_08152230",
+          "type": "tree",
+          "sha": "a370c683d117897a6d945712eed8d61ba54b3934"
+        },
+        {
+          "path": "data/derived/interactive_08152230/carememory.sqlite",
+          "type": "blob",
+          "sha": "5b4788028e04ede4c3e3add34ef0a32be2a910d6",
+          "size": 1208320
+        },
+        {
+          "path": "data/derived/interactive_08152230/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "1cc1a1fc3d9c77d0014585a9e2b8546e17553c7c",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152230/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "c938139ff7261953675691dd6081d7b6a3a21079",
+          "size": 3452592
+        },
+        {
+          "path": "data/derived/interactive_08152230/daily_states.jsonl",
+          "type": "blob",
+          "sha": "2ccfdb042afd519be3e632c5a71d692842645cd0",
+          "size": 44705
+        },
+        {
+          "path": "data/derived/interactive_08152230/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "a0a46b6f6865852bc95c6143310408621e2028d2",
+          "size": 791
+        },
+        {
+          "path": "data/derived/interactive_08152230/llm_events.jsonl",
+          "type": "blob",
+          "sha": "6a5b4b6a2017e2ce0575389459637ddc07a3bbdd",
+          "size": 117165
+        },
+        {
+          "path": "data/derived/interactive_08152230/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "2a28421964f49cf157cc2315f33b8978f34454f7",
+          "size": 79053
+        },
+        {
+          "path": "data/derived/interactive_08152230/llm_fact_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152230/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "b2eb942709c2e277fc6636dc03ccdc0aa8b1603a",
+          "size": 19585
+        },
+        {
+          "path": "data/derived/interactive_08152230/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "1aa80b2fc1347f08c94ec914d92a5defe2c5e372",
+          "size": 54611
+        },
+        {
+          "path": "data/derived/interactive_08152230/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "96f6771295a31eeeb3d6e163972e21ef73821207",
+          "size": 16082
+        },
+        {
+          "path": "data/derived/interactive_08152230/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "cf4427948006e49cc9e2ce206330f95f6fecb31e",
+          "size": 108426
+        },
+        {
+          "path": "data/derived/interactive_08152230/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "b0785de05859a5430b137dc3ce45662c14a6403e",
+          "size": 177
+        },
+        {
+          "path": "data/derived/interactive_08152230/run_manifest.json",
+          "type": "blob",
+          "sha": "1409de71e422754ced598e2e54697020ac0c8d69",
+          "size": 250
+        },
+        {
+          "path": "data/derived/interactive_08152237",
+          "type": "tree",
+          "sha": "f2acc36ac5dddce43912363cee7d4db1ba445b57"
+        },
+        {
+          "path": "data/derived/interactive_08152237/carememory.sqlite",
+          "type": "blob",
+          "sha": "837720f884f8b003e0dab78cb0eca7a207b24df6",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_08152237/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "aed0365f65e7373062e2ab44ded4490344f1134b",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152237/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "f492ab7600c06de0d64ad86b4827183c3241db1d",
+          "size": 4045872
+        },
+        {
+          "path": "data/derived/interactive_08152237/daily_states.jsonl",
+          "type": "blob",
+          "sha": "cfa17e7d72c781e7ea8b9c13f6d6d1bf4409b53a",
+          "size": 55861
+        },
+        {
+          "path": "data/derived/interactive_08152237/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "b6c1fd7d16101c261aa32e3d6dc247554a515d9e",
+          "size": 851
+        },
+        {
+          "path": "data/derived/interactive_08152237/llm_events.jsonl",
+          "type": "blob",
+          "sha": "8a2850b087cb25e471a79351ff1f2ff26d491db1",
+          "size": 137186
+        },
+        {
+          "path": "data/derived/interactive_08152237/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e301ca08421391b008305f096310bd3be9b111f1",
+          "size": 89351
+        },
+        {
+          "path": "data/derived/interactive_08152237/llm_fact_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152237/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "6beb54f5cdf4d281615872c1f3f58309ce9e5b72",
+          "size": 25139
+        },
+        {
+          "path": "data/derived/interactive_08152237/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "70d2d9b85a6438194cb5462ee8a594aae38bf842",
+          "size": 61864
+        },
+        {
+          "path": "data/derived/interactive_08152237/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "904f9990abaee59c8bd99f29b4186cc18657586f",
+          "size": 18374
+        },
+        {
+          "path": "data/derived/interactive_08152237/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "93edd0a6b21ae50250052b4315db6f4c728cf38c",
+          "size": 134762
+        },
+        {
+          "path": "data/derived/interactive_08152237/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "98f4c7bda9668c24fa010f4a01acfaa4c19917be",
+          "size": 190
+        },
+        {
+          "path": "data/derived/interactive_08152237/run_manifest.json",
+          "type": "blob",
+          "sha": "e1619c837f60c1d3f3721919b0df23c4a7a5ac0c",
+          "size": 250
+        },
+        {
+          "path": "data/derived/interactive_08152243",
+          "type": "tree",
+          "sha": "f53d6262e0fb874ecf83a31436f0c5db1f8245cb"
+        },
+        {
+          "path": "data/derived/interactive_08152243/carememory.sqlite",
+          "type": "blob",
+          "sha": "837720f884f8b003e0dab78cb0eca7a207b24df6",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_08152243/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "fe9ac2845eca6fe6da8a63cd096d9cf9e24ece10",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152243/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152243/daily_states.jsonl",
+          "type": "blob",
+          "sha": "473d936288cd4af065937c91112e386108259a1f",
+          "size": 58622
+        },
+        {
+          "path": "data/derived/interactive_08152243/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152243/llm_events.jsonl",
+          "type": "blob",
+          "sha": "ddccef5ae4fb324fe71b1ea528c2f89b5b07d6e7",
+          "size": 135342
+        },
+        {
+          "path": "data/derived/interactive_08152243/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "0e84696f69910e752f13e4bfbdf7bfc9c99c678b",
+          "size": 86936
+        },
+        {
+          "path": "data/derived/interactive_08152243/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "6beb54f5cdf4d281615872c1f3f58309ce9e5b72",
+          "size": 25139
+        },
+        {
+          "path": "data/derived/interactive_08152243/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "23ab4f291ddb94e6549f35fa29f7fff51aaa6864",
+          "size": 59587
+        },
+        {
+          "path": "data/derived/interactive_08152243/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152243/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "8c819a725e36eb4094b666a49aba3a5c4fa9eed5",
+          "size": 126655
+        },
+        {
+          "path": "data/derived/interactive_08152243/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "98f4c7bda9668c24fa010f4a01acfaa4c19917be",
+          "size": 190
+        },
+        {
+          "path": "data/derived/interactive_08152243/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_08152306",
+          "type": "tree",
+          "sha": "f53d6262e0fb874ecf83a31436f0c5db1f8245cb"
+        },
+        {
+          "path": "data/derived/interactive_08152306/carememory.sqlite",
+          "type": "blob",
+          "sha": "837720f884f8b003e0dab78cb0eca7a207b24df6",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_08152306/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "fe9ac2845eca6fe6da8a63cd096d9cf9e24ece10",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08152306/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152306/daily_states.jsonl",
+          "type": "blob",
+          "sha": "473d936288cd4af065937c91112e386108259a1f",
+          "size": 58622
+        },
+        {
+          "path": "data/derived/interactive_08152306/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152306/llm_events.jsonl",
+          "type": "blob",
+          "sha": "ddccef5ae4fb324fe71b1ea528c2f89b5b07d6e7",
+          "size": 135342
+        },
+        {
+          "path": "data/derived/interactive_08152306/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "0e84696f69910e752f13e4bfbdf7bfc9c99c678b",
+          "size": 86936
+        },
+        {
+          "path": "data/derived/interactive_08152306/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "6beb54f5cdf4d281615872c1f3f58309ce9e5b72",
+          "size": 25139
+        },
+        {
+          "path": "data/derived/interactive_08152306/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "23ab4f291ddb94e6549f35fa29f7fff51aaa6864",
+          "size": 59587
+        },
+        {
+          "path": "data/derived/interactive_08152306/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08152306/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "8c819a725e36eb4094b666a49aba3a5c4fa9eed5",
+          "size": 126655
+        },
+        {
+          "path": "data/derived/interactive_08152306/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "98f4c7bda9668c24fa010f4a01acfaa4c19917be",
+          "size": 190
+        },
+        {
+          "path": "data/derived/interactive_08152306/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_08172140",
+          "type": "tree",
+          "sha": "f211de6ad54f5bee1fc9df76b766f509da2e33cf"
+        },
+        {
+          "path": "data/derived/interactive_08172140/carememory.sqlite",
+          "type": "blob",
+          "sha": "837720f884f8b003e0dab78cb0eca7a207b24df6",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_08172140/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "66a3a82a2fe2776c5411f2088ed37467d302450a",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08172140/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "2eb6d0c87f378576ae196e024e6a0343453da266",
+          "size": 3485552
+        },
+        {
+          "path": "data/derived/interactive_08172140/daily_states.jsonl",
+          "type": "blob",
+          "sha": "cca8357c60b71ff81af8fbc4c10190398c1864ed",
+          "size": 55712
+        },
+        {
+          "path": "data/derived/interactive_08172140/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "5515a14c265910cc55b0b9ef45ce825ba024989f",
+          "size": 851
+        },
+        {
+          "path": "data/derived/interactive_08172140/llm_events.jsonl",
+          "type": "blob",
+          "sha": "108c1fa98c7c55a197cfbd5ddf81d930962b38cb",
+          "size": 136740
+        },
+        {
+          "path": "data/derived/interactive_08172140/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "d66afa1d7151d605dce84ea18bf6d669267fa489",
+          "size": 88886
+        },
+        {
+          "path": "data/derived/interactive_08172140/llm_fact_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08172140/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "8befc1fc119fde5d76a600fd950a7f628925b3e7",
+          "size": 25219
+        },
+        {
+          "path": "data/derived/interactive_08172140/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "23ab4f291ddb94e6549f35fa29f7fff51aaa6864",
+          "size": 59587
+        },
+        {
+          "path": "data/derived/interactive_08172140/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "a564f4852153036010289280ac51c1f239e98efe",
+          "size": 18244
+        },
+        {
+          "path": "data/derived/interactive_08172140/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "a12b677d57fe64883521ebd716940c6a89eb62f8",
+          "size": 133731
+        },
+        {
+          "path": "data/derived/interactive_08172140/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "98f4c7bda9668c24fa010f4a01acfaa4c19917be",
+          "size": 190
+        },
+        {
+          "path": "data/derived/interactive_08172140/run_manifest.json",
+          "type": "blob",
+          "sha": "4ac180cd19f3f2f2a55d978e1a72021230f145a7",
+          "size": 250
+        },
+        {
+          "path": "data/derived/interactive_08172207",
+          "type": "tree",
+          "sha": "89077cef79a6286271ef7d96349060148d5dbb8a"
+        },
+        {
+          "path": "data/derived/interactive_08172207/carememory.sqlite",
+          "type": "blob",
+          "sha": "6d33044e0e3c25141c4c7d550266f52db461111d",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_08172207/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "fe9ac2845eca6fe6da8a63cd096d9cf9e24ece10",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08172207/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "3d82f6f6b0ec579f3cdaf81153a4a10b003070ca",
+          "size": 3872832
+        },
+        {
+          "path": "data/derived/interactive_08172207/daily_states.jsonl",
+          "type": "blob",
+          "sha": "6c2dbdfbfb10e12549755244dec85b3e31d956ab",
+          "size": 70228
+        },
+        {
+          "path": "data/derived/interactive_08172207/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08172207/llm_events.jsonl",
+          "type": "blob",
+          "sha": "ddccef5ae4fb324fe71b1ea528c2f89b5b07d6e7",
+          "size": 135342
+        },
+        {
+          "path": "data/derived/interactive_08172207/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "c94cf5d3ba724f00233cf09ed766dade514e00f5",
+          "size": 86899
+        },
+        {
+          "path": "data/derived/interactive_08172207/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "3e325f7fba5c4ec3c8cc74308abdc780445082c6",
+          "size": 25138
+        },
+        {
+          "path": "data/derived/interactive_08172207/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "23ab4f291ddb94e6549f35fa29f7fff51aaa6864",
+          "size": 59587
+        },
+        {
+          "path": "data/derived/interactive_08172207/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08172207/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "8c819a725e36eb4094b666a49aba3a5c4fa9eed5",
+          "size": 126655
+        },
+        {
+          "path": "data/derived/interactive_08172207/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "98f4c7bda9668c24fa010f4a01acfaa4c19917be",
+          "size": 190
+        },
+        {
+          "path": "data/derived/interactive_08172207/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_08192357",
+          "type": "tree",
+          "sha": "e8e425d90c5a9618ff4f0bf26d308ef62382ff71"
+        },
+        {
+          "path": "data/derived/interactive_08192357/carememory.sqlite",
+          "type": "blob",
+          "sha": "1f541d0671d3925b207bc6df9eb67eccbc6ef504",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_08192357/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "e1a748476970ef0d934b9f08f40e2b343908258d",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_08192357/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "16ff515cd5567a2361c3b9bf1d319f21dd94659c",
+          "size": 4639152
+        },
+        {
+          "path": "data/derived/interactive_08192357/daily_states.jsonl",
+          "type": "blob",
+          "sha": "27c544c1f22210d96cb8ba68dd6159c1ce4b1a68",
+          "size": 72046
+        },
+        {
+          "path": "data/derived/interactive_08192357/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "51cc4d5cad910acad64f0849e4940f56c45b589d",
+          "size": 851
+        },
+        {
+          "path": "data/derived/interactive_08192357/llm_events.jsonl",
+          "type": "blob",
+          "sha": "a9ac09aa29f71ff21052a210904f73ba4be9850b",
+          "size": 149700
+        },
+        {
+          "path": "data/derived/interactive_08192357/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08192357/llm_fact_errors.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_08192357/llm_fact_window_state.json",
+          "type": "blob",
+          "sha": "624bb8cc221e29c444490c57e774858658b7b88b",
+          "size": 171
+        },
+        {
+          "path": "data/derived/interactive_08192357/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "8cf223e610539bd98e6a1cf1fa79b7e20f06bf36",
+          "size": 15404
+        },
+        {
+          "path": "data/derived/interactive_08192357/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "9597178ecee96df0edcc1fa2a08ad23ac3063542",
+          "size": 12367
+        },
+        {
+          "path": "data/derived/interactive_08192357/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "d570289d15ea4b72204dd79c97783cfe596f03c6",
+          "size": 31129
+        },
+        {
+          "path": "data/derived/interactive_08192357/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "9307c49fc2d8e5380b3f86e4aff88aa09bb48719",
+          "size": 34090
+        },
+        {
+          "path": "data/derived/interactive_08192357/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "size": 2384
+        },
+        {
+          "path": "data/derived/interactive_08192357/run_manifest.json",
+          "type": "blob",
+          "sha": "6c4c509c5e93cb33e7b2e900910b05db5ba77bc6",
+          "size": 280
+        },
+        {
+          "path": "data/derived/interactive_09240924",
+          "type": "tree",
+          "sha": "6a643eda92679f25f7dc448793301c97915fa2dc"
+        },
+        {
+          "path": "data/derived/interactive_09240924/agent_checkpoints.sqlite",
+          "type": "blob",
+          "sha": "76f868212d64858fa5322fdbe0c1895710eb3b03",
+          "size": 77824
+        },
+        {
+          "path": "data/derived/interactive_09240924/carememory.sqlite",
+          "type": "blob",
+          "sha": "4bff0e12a4771b248c3cf4262246c4448309adc6",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_09240924/daily_states.jsonl",
+          "type": "blob",
+          "sha": "4317abfe3a8bb528bc559b2d8af47fcc50c2f858",
+          "size": 77726
+        },
+        {
+          "path": "data/derived/interactive_09240924/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09240924/llm_events.jsonl",
+          "type": "blob",
+          "sha": "cb6ce732b8524d5203f6c0df8f68fb9d9766bc18",
+          "size": 147869
+        },
+        {
+          "path": "data/derived/interactive_09240924/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09240924/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "56354f2770eb044bf9707a21e52035fdb3c0b58c",
+          "size": 13761
+        },
+        {
+          "path": "data/derived/interactive_09240924/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "9597178ecee96df0edcc1fa2a08ad23ac3063542",
+          "size": 12367
+        },
+        {
+          "path": "data/derived/interactive_09240924/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "590c79883bf23de37c7b806ddc3eea64532eaaa3",
+          "size": 30847
+        },
+        {
+          "path": "data/derived/interactive_09240924/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "120d98140dc9380a37a7d298cc5e640ecf5b57c1",
+          "size": 33971
+        },
+        {
+          "path": "data/derived/interactive_09240924/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "size": 2384
+        },
+        {
+          "path": "data/derived/interactive_09240924/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_09240925",
+          "type": "tree",
+          "sha": "3d0016f46730ac9b7187c348df0379a5523a1c2a"
+        },
+        {
+          "path": "data/derived/interactive_09240925/agent_checkpoints.sqlite",
+          "type": "blob",
+          "sha": "ca2e1dcd41b5e054a089494f52adf9e106e36be2",
+          "size": 4096
+        },
+        {
+          "path": "data/derived/interactive_09240925/agent_checkpoints.sqlite-shm",
+          "type": "blob",
+          "sha": "7eb2b5bbb9d7e6a54a39f0fe061c41a4178bd7e6",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_09240925/agent_checkpoints.sqlite-wal",
+          "type": "blob",
+          "sha": "32e0c5488afe3ed293e6089d43743382fc8ab3c2",
+          "size": 992952
+        },
+        {
+          "path": "data/derived/interactive_09240925/carememory.sqlite",
+          "type": "blob",
+          "sha": "3a080c966bd045591936187bb4f28b58f6eb288a",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_09240925/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "fd6d8a8263b3aa5a2b8e593254ca9faf360b6d4e",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_09240925/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "6c890dd14de9a50871d53dc66294891a55302acc",
+          "size": 593312
+        },
+        {
+          "path": "data/derived/interactive_09240925/daily_states.jsonl",
+          "type": "blob",
+          "sha": "4317abfe3a8bb528bc559b2d8af47fcc50c2f858",
+          "size": 77726
+        },
+        {
+          "path": "data/derived/interactive_09240925/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09240925/llm_events.jsonl",
+          "type": "blob",
+          "sha": "cb6ce732b8524d5203f6c0df8f68fb9d9766bc18",
+          "size": 147869
+        },
+        {
+          "path": "data/derived/interactive_09240925/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09240925/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "56354f2770eb044bf9707a21e52035fdb3c0b58c",
+          "size": 13761
+        },
+        {
+          "path": "data/derived/interactive_09240925/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "9597178ecee96df0edcc1fa2a08ad23ac3063542",
+          "size": 12367
+        },
+        {
+          "path": "data/derived/interactive_09240925/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "590c79883bf23de37c7b806ddc3eea64532eaaa3",
+          "size": 30847
+        },
+        {
+          "path": "data/derived/interactive_09240925/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "120d98140dc9380a37a7d298cc5e640ecf5b57c1",
+          "size": 33971
+        },
+        {
+          "path": "data/derived/interactive_09240925/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "size": 2384
+        },
+        {
+          "path": "data/derived/interactive_09240925/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_09240939",
+          "type": "tree",
+          "sha": "be668dcd837646823f9df0dee45ffb51214e1b30"
+        },
+        {
+          "path": "data/derived/interactive_09240939/agent_checkpoints.sqlite",
+          "type": "blob",
+          "sha": "774eeff21105279d0023c0364c177da83e6605bb",
+          "size": 81920
+        },
+        {
+          "path": "data/derived/interactive_09240939/carememory.sqlite",
+          "type": "blob",
+          "sha": "f9b946ebe8bc8a065cd2fd32f7c02b221e0052e7",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_09240939/daily_states.jsonl",
+          "type": "blob",
+          "sha": "4317abfe3a8bb528bc559b2d8af47fcc50c2f858",
+          "size": 77726
+        },
+        {
+          "path": "data/derived/interactive_09240939/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09240939/llm_events.jsonl",
+          "type": "blob",
+          "sha": "cb6ce732b8524d5203f6c0df8f68fb9d9766bc18",
+          "size": 147869
+        },
+        {
+          "path": "data/derived/interactive_09240939/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09240939/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "56354f2770eb044bf9707a21e52035fdb3c0b58c",
+          "size": 13761
+        },
+        {
+          "path": "data/derived/interactive_09240939/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "9597178ecee96df0edcc1fa2a08ad23ac3063542",
+          "size": 12367
+        },
+        {
+          "path": "data/derived/interactive_09240939/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "590c79883bf23de37c7b806ddc3eea64532eaaa3",
+          "size": 30847
+        },
+        {
+          "path": "data/derived/interactive_09240939/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "120d98140dc9380a37a7d298cc5e640ecf5b57c1",
+          "size": 33971
+        },
+        {
+          "path": "data/derived/interactive_09240939/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "size": 2384
+        },
+        {
+          "path": "data/derived/interactive_09240939/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_09240940",
+          "type": "tree",
+          "sha": "c8034131e5ebaa146b39ffa42f8f4ed7b4b84f25"
+        },
+        {
+          "path": "data/derived/interactive_09240940/agent_checkpoints.sqlite",
+          "type": "blob",
+          "sha": "ba3a20339dab418bb821c35e5de8120b9dcb72c4",
+          "size": 81920
+        },
+        {
+          "path": "data/derived/interactive_09240940/carememory.sqlite",
+          "type": "blob",
+          "sha": "d972b43cfc5fb4ee6ff06378d60a645d6b5f6d8f",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_09240940/daily_states.jsonl",
+          "type": "blob",
+          "sha": "4317abfe3a8bb528bc559b2d8af47fcc50c2f858",
+          "size": 77726
+        },
+        {
+          "path": "data/derived/interactive_09240940/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09240940/llm_events.jsonl",
+          "type": "blob",
+          "sha": "cb6ce732b8524d5203f6c0df8f68fb9d9766bc18",
+          "size": 147869
+        },
+        {
+          "path": "data/derived/interactive_09240940/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09240940/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "56354f2770eb044bf9707a21e52035fdb3c0b58c",
+          "size": 13761
+        },
+        {
+          "path": "data/derived/interactive_09240940/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "9597178ecee96df0edcc1fa2a08ad23ac3063542",
+          "size": 12367
+        },
+        {
+          "path": "data/derived/interactive_09240940/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "590c79883bf23de37c7b806ddc3eea64532eaaa3",
+          "size": 30847
+        },
+        {
+          "path": "data/derived/interactive_09240940/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "120d98140dc9380a37a7d298cc5e640ecf5b57c1",
+          "size": 33971
+        },
+        {
+          "path": "data/derived/interactive_09240940/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "size": 2384
+        },
+        {
+          "path": "data/derived/interactive_09240940/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_09241006",
+          "type": "tree",
+          "sha": "fa030498d9950a327aa0c4080beca1f1a016552e"
+        },
+        {
+          "path": "data/derived/interactive_09241006/agent_checkpoints.sqlite",
+          "type": "blob",
+          "sha": "7d824b0e8d3852954e82b5801d67fb3e9d79ba6b",
+          "size": 1257472
+        },
+        {
+          "path": "data/derived/interactive_09241006/carememory.sqlite",
+          "type": "blob",
+          "sha": "ec3abc70eab80fe1e7a1ff502c19dbcb83faaa10",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_09241006/daily_states.jsonl",
+          "type": "blob",
+          "sha": "4317abfe3a8bb528bc559b2d8af47fcc50c2f858",
+          "size": 77726
+        },
+        {
+          "path": "data/derived/interactive_09241006/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09241006/llm_events.jsonl",
+          "type": "blob",
+          "sha": "cb6ce732b8524d5203f6c0df8f68fb9d9766bc18",
+          "size": 147869
+        },
+        {
+          "path": "data/derived/interactive_09241006/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09241006/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "56354f2770eb044bf9707a21e52035fdb3c0b58c",
+          "size": 13761
+        },
+        {
+          "path": "data/derived/interactive_09241006/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "9597178ecee96df0edcc1fa2a08ad23ac3063542",
+          "size": 12367
+        },
+        {
+          "path": "data/derived/interactive_09241006/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "590c79883bf23de37c7b806ddc3eea64532eaaa3",
+          "size": 30847
+        },
+        {
+          "path": "data/derived/interactive_09241006/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "120d98140dc9380a37a7d298cc5e640ecf5b57c1",
+          "size": 33971
+        },
+        {
+          "path": "data/derived/interactive_09241006/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "size": 2384
+        },
+        {
+          "path": "data/derived/interactive_09241006/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_09241041",
+          "type": "tree",
+          "sha": "cf3b1cde8b88f640be21dccca66db562945e29d9"
+        },
+        {
+          "path": "data/derived/interactive_09241041/agent_checkpoints.sqlite",
+          "type": "blob",
+          "sha": "ca2e1dcd41b5e054a089494f52adf9e106e36be2",
+          "size": 4096
+        },
+        {
+          "path": "data/derived/interactive_09241041/agent_checkpoints.sqlite-shm",
+          "type": "blob",
+          "sha": "1eb530b3229fb5429093c3c3e40aa967c3ae036e",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_09241041/agent_checkpoints.sqlite-wal",
+          "type": "blob",
+          "sha": "498569bf9239e710830b4529f708b066ce57d496",
+          "size": 535632
+        },
+        {
+          "path": "data/derived/interactive_09241041/carememory.sqlite",
+          "type": "blob",
+          "sha": "3a080c966bd045591936187bb4f28b58f6eb288a",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_09241041/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "e2dafbf9e21cb6d0a7412076b50a306c6d84172a",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_09241041/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "e8881d143110fab5a9e40fe069560737e22eb814",
+          "size": 354352
+        },
+        {
+          "path": "data/derived/interactive_09241041/daily_states.jsonl",
+          "type": "blob",
+          "sha": "4317abfe3a8bb528bc559b2d8af47fcc50c2f858",
+          "size": 77726
+        },
+        {
+          "path": "data/derived/interactive_09241041/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09241041/llm_events.jsonl",
+          "type": "blob",
+          "sha": "cb6ce732b8524d5203f6c0df8f68fb9d9766bc18",
+          "size": 147869
+        },
+        {
+          "path": "data/derived/interactive_09241041/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_09241041/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "56354f2770eb044bf9707a21e52035fdb3c0b58c",
+          "size": 13761
+        },
+        {
+          "path": "data/derived/interactive_09241041/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "9597178ecee96df0edcc1fa2a08ad23ac3063542",
+          "size": 12367
+        },
+        {
+          "path": "data/derived/interactive_09241041/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "590c79883bf23de37c7b806ddc3eea64532eaaa3",
+          "size": 30847
+        },
+        {
+          "path": "data/derived/interactive_09241041/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "120d98140dc9380a37a7d298cc5e640ecf5b57c1",
+          "size": 33971
+        },
+        {
+          "path": "data/derived/interactive_09241041/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "size": 2384
+        },
+        {
+          "path": "data/derived/interactive_09241041/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_10011420",
+          "type": "tree",
+          "sha": "dfd83fd74f6bfe23e661e4d3a39859b51c2d1afb"
+        },
+        {
+          "path": "data/derived/interactive_10011420/agent_checkpoints.sqlite",
+          "type": "blob",
+          "sha": "a4f7154b7e67fff7d3354fd048bd817d7678ad9a",
+          "size": 1155072
+        },
+        {
+          "path": "data/derived/interactive_10011420/carememory.sqlite",
+          "type": "blob",
+          "sha": "b52a49e16332f8e3c6b3c790c93f1c40650e8148",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_10011420/daily_states.jsonl",
+          "type": "blob",
+          "sha": "4317abfe3a8bb528bc559b2d8af47fcc50c2f858",
+          "size": 77726
+        },
+        {
+          "path": "data/derived/interactive_10011420/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_10011420/llm_events.jsonl",
+          "type": "blob",
+          "sha": "cb6ce732b8524d5203f6c0df8f68fb9d9766bc18",
+          "size": 147869
+        },
+        {
+          "path": "data/derived/interactive_10011420/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_10011420/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "56354f2770eb044bf9707a21e52035fdb3c0b58c",
+          "size": 13761
+        },
+        {
+          "path": "data/derived/interactive_10011420/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "9597178ecee96df0edcc1fa2a08ad23ac3063542",
+          "size": 12367
+        },
+        {
+          "path": "data/derived/interactive_10011420/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "590c79883bf23de37c7b806ddc3eea64532eaaa3",
+          "size": 30847
+        },
+        {
+          "path": "data/derived/interactive_10011420/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "120d98140dc9380a37a7d298cc5e640ecf5b57c1",
+          "size": 33971
+        },
+        {
+          "path": "data/derived/interactive_10011420/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "size": 2384
+        },
+        {
+          "path": "data/derived/interactive_10011420/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/interactive_10011454",
+          "type": "tree",
+          "sha": "5f5012378c43d27588568b2df5d385456aa28f7e"
+        },
+        {
+          "path": "data/derived/interactive_10011454/carememory.sqlite",
+          "type": "blob",
+          "sha": "3a080c966bd045591936187bb4f28b58f6eb288a",
+          "size": 1585152
+        },
+        {
+          "path": "data/derived/interactive_10011454/carememory.sqlite-shm",
+          "type": "blob",
+          "sha": "32b34c45bb22f0c09c9ab89d90e28d31b95bf282",
+          "size": 32768
+        },
+        {
+          "path": "data/derived/interactive_10011454/carememory.sqlite-wal",
+          "type": "blob",
+          "sha": "1768fe692770d805aa91a5965db7ca2a45ddb066",
+          "size": 181312
+        },
+        {
+          "path": "data/derived/interactive_10011454/daily_states.jsonl",
+          "type": "blob",
+          "sha": "4317abfe3a8bb528bc559b2d8af47fcc50c2f858",
+          "size": 77726
+        },
+        {
+          "path": "data/derived/interactive_10011454/interactive_observations.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_events.jsonl",
+          "type": "blob",
+          "sha": "cb6ce732b8524d5203f6c0df8f68fb9d9766bc18",
+          "size": 147869
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_fact_clusters.jsonl",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_facts.jsonl",
+          "type": "blob",
+          "sha": "56354f2770eb044bf9707a21e52035fdb3c0b58c",
+          "size": 13761
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_follow_ups.json",
+          "type": "blob",
+          "sha": "9597178ecee96df0edcc1fa2a08ad23ac3063542",
+          "size": 12367
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_trend_clusters.jsonl",
+          "type": "blob",
+          "sha": "590c79883bf23de37c7b806ddc3eea64532eaaa3",
+          "size": 30847
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_trends.jsonl",
+          "type": "blob",
+          "sha": "120d98140dc9380a37a7d298cc5e640ecf5b57c1",
+          "size": 33971
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_unresolved_mentions.jsonl",
+          "type": "blob",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "size": 2384
+        },
+        {
+          "path": "data/derived/interactive_10011454/run_manifest.json",
+          "type": "blob",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "size": 1270
+        },
+        {
+          "path": "data/derived/memory_items.jsonl",
+          "type": "blob",
+          "sha": "c3d0048d55db76598a666b7cba8705da966ac061",
+          "size": 2500
+        },
+        {
+          "path": "data/generated",
+          "type": "tree",
+          "sha": "b1b6cccf0e0092e73c2786fb2a996171e2d10921"
+        },
+        {
+          "path": "data/generated/ground_truth.json",
+          "type": "blob",
+          "sha": "e000c2ec8527bfdf15230ad66c490876fa2d8077",
+          "size": 1695
+        },
+        {
+          "path": "data/generated/ground_truth.xlsx",
+          "type": "blob",
+          "sha": "dbe41341cb114d9b9404902a2d87243221945e3a",
+          "size": 5250
+        },
+        {
+          "path": "data/generated/observations.jsonl",
+          "type": "blob",
+          "sha": "aaed12dd10588cdd4c2d28a2b10202d32f5f676c",
+          "size": 34704
+        },
+        {
+          "path": "data/generated/observations.xlsx",
+          "type": "blob",
+          "sha": "973ed90bd248901f49cb5e370c5fc6c6114e5f34",
+          "size": 13815
+        },
+        {
+          "path": "data/generated/profiles.json",
+          "type": "blob",
+          "sha": "9f05f2e4f144bebc83e126c0b1c50074b07403b6",
+          "size": 3799
+        },
+        {
+          "path": "data/generated/profiles.xlsx",
+          "type": "blob",
+          "sha": "b352aecb744e2fb0d3c5edbbcc005babf5608da0",
+          "size": 7345
+        },
+        {
+          "path": "data/llm",
+          "type": "tree",
+          "sha": "9fc1ddab271c9e40f4f22130cb3c0708285d73b6"
+        },
+        {
+          "path": "data/llm/events.jsonl",
+          "type": "blob",
+          "sha": "085d57d768c795779e4d77178e3dffd8a2e1d50f",
+          "size": 4024
+        },
+        {
+          "path": "pyproject.toml",
+          "type": "blob",
+          "sha": "80318e1acb8f52d568b15a7da80d39b399b70e5b",
+          "size": 557
+        },
+        {
+          "path": "scripts",
+          "type": "tree",
+          "sha": "cf98cff9f6aaa8bbf6f5235898bd17133886537b"
+        },
+        {
+          "path": "scripts/backfill_daily_summaries.py",
+          "type": "blob",
+          "sha": "0fb5541f119c03c19c42f03052301cd887302eef",
+          "size": 1787
+        },
+        {
+          "path": "scripts/browse_db.py",
+          "type": "blob",
+          "sha": "222f0ed33d25c59e148ee0f7d67efeaae4097586",
+          "size": 1305
+        },
+        {
+          "path": "scripts/build_workbooks.mjs",
+          "type": "blob",
+          "sha": "cdc3c8fdcb3048e97941d1b986c819f530c095c6",
+          "size": 9091
+        },
+        {
+          "path": "scripts/demo_interactive.py",
+          "type": "blob",
+          "sha": "23ab1cb574999d84e98001350ca234edc6d5d81a",
+          "size": 1977
+        },
+        {
+          "path": "scripts/demo_query.py",
+          "type": "blob",
+          "sha": "634fe856080d7a2f2a487367045b9cf9217cc725",
+          "size": 1238
+        },
+        {
+          "path": "scripts/demo_web.py",
+          "type": "blob",
+          "sha": "4fce6f8ea0fa555b7140b4adfdbba7e67ef524a5",
+          "size": 1310
+        },
+        {
+          "path": "scripts/export_excel.py",
+          "type": "blob",
+          "sha": "238f06e7d1fa6720513e02e363da32b42a2db73b",
+          "size": 824
+        },
+        {
+          "path": "scripts/generate_demo_data.py",
+          "type": "blob",
+          "sha": "6291db44d9ca1ff20a31ca361c0e5745cb1a04a9",
+          "size": 763
+        },
+        {
+          "path": "scripts/review_facts.py",
+          "type": "blob",
+          "sha": "65f204417d3a1153a6fe6c84698cb67524c3323a",
+          "size": 4076
+        },
+        {
+          "path": "scripts/run_baseline_pipeline.py",
+          "type": "blob",
+          "sha": "40f7e3d196acad706dac430be20aba6a13ac99e4",
+          "size": 1106
+        },
+        {
+          "path": "scripts/run_llm_pipeline.py",
+          "type": "blob",
+          "sha": "5cec325e281f0cd298be0b6d786982c3ded60e2a",
+          "size": 4316
+        },
+        {
+          "path": "src",
+          "type": "tree",
+          "sha": "5fcbe4069248be9f23087d7487ae97135ed08155"
+        },
+        {
+          "path": "src/carememory",
+          "type": "tree",
+          "sha": "3337c045b93b8b29c072609917c94481ff641127"
+        },
+        {
+          "path": "src/carememory/__init__.py",
+          "type": "blob",
+          "sha": "6510d8ef1336510cf33b1b330effac6cc4a42689",
+          "size": 31
+        },
+        {
+          "path": "src/carememory/agent",
+          "type": "tree",
+          "sha": "c27481767016038d9ea15531113957b39bd3b8e3"
+        },
+        {
+          "path": "src/carememory/agent/__init__.py",
+          "type": "blob",
+          "sha": "c993d5a2f68f074724dad288654a004dfe171425",
+          "size": 254
+        },
+        {
+          "path": "src/carememory/agent/answer_composer.py",
+          "type": "blob",
+          "sha": "96aa9df0e5c0e34ae700c19d58276280176e4e3a",
+          "size": 10160
+        },
+        {
+          "path": "src/carememory/agent/goal_validator.py",
+          "type": "blob",
+          "sha": "4bca39ed551ad846e7081604876b3c60e3f271e3",
+          "size": 5200
+        },
+        {
+          "path": "src/carememory/agent/graph.py",
+          "type": "blob",
+          "sha": "6f4d6e0a93bb7c0dffe0ab5f9be538fd562f790a",
+          "size": 18015
+        },
+        {
+          "path": "src/carememory/agent/policy.py",
+          "type": "blob",
+          "sha": "9ce0b29ddb70ae90952e38d1510a9ca725d33d24",
+          "size": 735
+        },
+        {
+          "path": "src/carememory/agent/repository.py",
+          "type": "blob",
+          "sha": "1de51e81b03633ab5eea29fed687973702078e32",
+          "size": 6932
+        },
+        {
+          "path": "src/carememory/agent/runtime.py",
+          "type": "blob",
+          "sha": "730d67e345bc7e9104b91623127e1583a2c20948",
+          "size": 4496
+        },
+        {
+          "path": "src/carememory/agent/tool_agent.py",
+          "type": "blob",
+          "sha": "a3ce61e7fa858dff02fb5affa727cd11077b5325",
+          "size": 10040
+        },
+        {
+          "path": "src/carememory/agent/tools.py",
+          "type": "blob",
+          "sha": "4f095094060dd2886ce5f1b5b4c5d7f5b1bd4d85",
+          "size": 15643
+        },
+        {
+          "path": "src/carememory/agent/types.py",
+          "type": "blob",
+          "sha": "7d99735da9d88b92bcbefa41ffc55c7c7f0121c8",
+          "size": 1899
+        },
+        {
+          "path": "src/carememory/dashboard",
+          "type": "tree",
+          "sha": "5ea3d2fd3cff3f7a3cb74dd959c83c4f051f2535"
+        },
+        {
+          "path": "src/carememory/dashboard/__init__.py",
+          "type": "blob",
+          "sha": "3bace9958e14425368277526a112ac3937cb0ac4",
+          "size": 167
+        },
+        {
+          "path": "src/carememory/dashboard/app.py",
+          "type": "blob",
+          "sha": "cc68c603eba88e137993351d3bc7794cf5c14446",
+          "size": 13366
+        },
+        {
+          "path": "src/carememory/dashboard/prompt_catalog.py",
+          "type": "blob",
+          "sha": "01cdd8df7e17f6f5365be90cacd38c8bd525ce5d",
+          "size": 4925
+        },
+        {
+          "path": "src/carememory/dashboard/queries.py",
+          "type": "blob",
+          "sha": "ee74a55f589ac343a6c06d1ac9d5a0a93d733077",
+          "size": 22321
+        },
+        {
+          "path": "src/carememory/deepseek.py",
+          "type": "blob",
+          "sha": "58c7039f9f80dece28346209fd2fbdff30bb6211",
+          "size": 9761
+        },
+        {
+          "path": "src/carememory/demo_data.py",
+          "type": "blob",
+          "sha": "10e02515b7401f7334c1be8f7d4abd5192aae1d3",
+          "size": 19061
+        },
+        {
+          "path": "src/carememory/demo_service.py",
+          "type": "blob",
+          "sha": "ea2387c8bbb40336b34b19ac7032428893d67ac3",
+          "size": 51731
+        },
+        {
+          "path": "src/carememory/embeddings.py",
+          "type": "blob",
+          "sha": "f9d8db06fa86ba1aaa7e1fd65018d18beb536f98",
+          "size": 4400
+        },
+        {
+          "path": "src/carememory/evaluation.py",
+          "type": "blob",
+          "sha": "c8639df60b317f91dca516c50d457d88e1eb6cbf",
+          "size": 4544
+        },
+        {
+          "path": "src/carememory/excel_export.py",
+          "type": "blob",
+          "sha": "fc0e930e8329c599cbae9f7494115861f5778eb0",
+          "size": 683
+        },
+        {
+          "path": "src/carememory/fact_cluster.py",
+          "type": "blob",
+          "sha": "477f55f89f4105f9ea564a1f5f0309a7d1d63961",
+          "size": 18413
+        },
+        {
+          "path": "src/carememory/fact_retrieve.py",
+          "type": "blob",
+          "sha": "0397931f27510695bca223e2f435edadfaf46487",
+          "size": 3114
+        },
+        {
+          "path": "src/carememory/fact_review.py",
+          "type": "blob",
+          "sha": "27684e47f224c51c7ce73d4e54dd622808bd84f1",
+          "size": 4159
+        },
+        {
+          "path": "src/carememory/ids.py",
+          "type": "blob",
+          "sha": "dd8a76066ace605b69d3af2e5864bc34d2227d47",
+          "size": 692
+        },
+        {
+          "path": "src/carememory/interactive_demo.py",
+          "type": "blob",
+          "sha": "4411e320e918e87a174836ee8be2bf6dfac04d09",
+          "size": 34851
+        },
+        {
+          "path": "src/carememory/llm_extractor.py",
+          "type": "blob",
+          "sha": "8d9dfa07c826e5a22b2d87ebad641c0160e69a16",
+          "size": 6101
+        },
+        {
+          "path": "src/carememory/llm_memory.py",
+          "type": "blob",
+          "sha": "e94b5bf668c895c2c9b6cdbb6d3686c30600c3c5",
+          "size": 34154
+        },
+        {
+          "path": "src/carememory/llm_pipeline.py",
+          "type": "blob",
+          "sha": "644ad740580b46067531bc4ff31c2c990b6d9555",
+          "size": 34640
+        },
+        {
+          "path": "src/carememory/medical_safety.py",
+          "type": "blob",
+          "sha": "70e4cdc21428ff5b5b35dbb74a759d111dcc26b3",
+          "size": 2400
+        },
+        {
+          "path": "src/carememory/mention_resolver.py",
+          "type": "blob",
+          "sha": "fa1ec01e766c65ac49abc347da6a5e95eb02d780",
+          "size": 7322
+        },
+        {
+          "path": "src/carememory/pipeline.py",
+          "type": "blob",
+          "sha": "9577607725c1ce7c70fb8e776067d37eb80346dd",
+          "size": 18290
+        },
+        {
+          "path": "src/carememory/polarity.py",
+          "type": "blob",
+          "sha": "c928284826d3a75c7a97e383d6cb2db219992868",
+          "size": 2446
+        },
+        {
+          "path": "src/carememory/portrait.py",
+          "type": "blob",
+          "sha": "486d4061564dd00e623194d7721a7bb49e642fc4",
+          "size": 4220
+        },
+        {
+          "path": "src/carememory/retrieval.py",
+          "type": "blob",
+          "sha": "29e5b8430f09ef134780676dc75cd72963e2a680",
+          "size": 19910
+        },
+        {
+          "path": "src/carememory/retrieval_router.py",
+          "type": "blob",
+          "sha": "d8a1cba05e3d75bbcbb1a2b9afc5b94170ccc9df",
+          "size": 21340
+        },
+        {
+          "path": "src/carememory/run_store.py",
+          "type": "blob",
+          "sha": "20b03c0a60918a9a71e053d564f3c11d36b12961",
+          "size": 3956
+        },
+        {
+          "path": "src/carememory/sql",
+          "type": "tree",
+          "sha": "5dc6408b96741b162597247d075269b54f6ad0f9"
+        },
+        {
+          "path": "src/carememory/sql/__init__.py",
+          "type": "blob",
+          "sha": "7763a8aeb98d962ff319312d8ba86b88f64081df",
+          "size": 41
+        },
+        {
+          "path": "src/carememory/sql/schema.sql",
+          "type": "blob",
+          "sha": "4c7efd1f386ae63d1ad9e8259768b38d0396c88c",
+          "size": 17634
+        },
+        {
+          "path": "src/carememory/store.py",
+          "type": "blob",
+          "sha": "25f2d76c1227b5bad88122b28e4f3ba3dc5283d7",
+          "size": 39468
+        },
+        {
+          "path": "src/carememory/trend_cluster.py",
+          "type": "blob",
+          "sha": "875ac9b46e0c78612d60a78315066bf184793649",
+          "size": 7013
+        },
+        {
+          "path": "src/carememory/web_app.py",
+          "type": "blob",
+          "sha": "3382c1d51fb2d291cbe17b94a0fa06003608c2a1",
+          "size": 8716
+        },
+        {
+          "path": "tests",
+          "type": "tree",
+          "sha": "6d2898711869cf582c2e072a83ce2041381b35e4"
+        },
+        {
+          "path": "tests/test_agent_policy.py",
+          "type": "blob",
+          "sha": "74771d2f2730d471ee5ade525cf514ba6e0858a0",
+          "size": 835
+        },
+        {
+          "path": "tests/test_care_coordinator_answer.py",
+          "type": "blob",
+          "sha": "37c2bcb28170b766247b1f0ee8c025c9ff316a38",
+          "size": 13253
+        },
+        {
+          "path": "tests/test_dashboard_integration.py",
+          "type": "blob",
+          "sha": "1226a93e683067c465e5b3e72b2a9954a0e44842",
+          "size": 4724
+        },
+        {
+          "path": "tests/test_deepseek.py",
+          "type": "blob",
+          "sha": "a5024fdf8082a9ba9fdb34b77600936647703945",
+          "size": 1157
+        },
+        {
+          "path": "tests/test_demo_data.py",
+          "type": "blob",
+          "sha": "4218c0529f75ee80b1ed068b6b82220246dec7cf",
+          "size": 2282
+        },
+        {
+          "path": "tests/test_demo_service.py",
+          "type": "blob",
+          "sha": "ca8f4266b01168bfe951cf192d23348f413b5428",
+          "size": 17140
+        },
+        {
+          "path": "tests/test_fact_cluster.py",
+          "type": "blob",
+          "sha": "0863e0519275cd26b0d27cb2b4016fed329df753",
+          "size": 7936
+        },
+        {
+          "path": "tests/test_fact_semantic.py",
+          "type": "blob",
+          "sha": "2a6b1ee2f492f163cbbee035dfbb0773b6d6c116",
+          "size": 8613
+        },
+        {
+          "path": "tests/test_interactive_demo.py",
+          "type": "blob",
+          "sha": "aa34df6437c8428fdcb8b3b98dba8567fb220c79",
+          "size": 4464
+        },
+        {
+          "path": "tests/test_llm_extractor.py",
+          "type": "blob",
+          "sha": "1f80ab03f1e58454c94d279caa8b4f2c59cfbfa1",
+          "size": 3183
+        },
+        {
+          "path": "tests/test_llm_memory.py",
+          "type": "blob",
+          "sha": "e42236dcc0470dd19c58fec6e17f7add8a4739d0",
+          "size": 4091
+        },
+        {
+          "path": "tests/test_mention_resolver.py",
+          "type": "blob",
+          "sha": "bd9972369e8581a654664fd02723e4a1de5a7450",
+          "size": 1763
+        },
+        {
+          "path": "tests/test_pipeline.py",
+          "type": "blob",
+          "sha": "afd6fe27dea2ee6aa9dcf3ce7b30b434970587fb",
+          "size": 4636
+        },
+        {
+          "path": "tests/test_retrieval.py",
+          "type": "blob",
+          "sha": "be488d5cf15c4c15f7f16174786a266fd31a2ef2",
+          "size": 6801
+        },
+        {
+          "path": "tests/test_retrieval_router.py",
+          "type": "blob",
+          "sha": "ee4eddd830883c3c51383860d9873c004d06aedc",
+          "size": 4943
+        },
+        {
+          "path": "tests/test_store.py",
+          "type": "blob",
+          "sha": "08362e9b0e511b70e111eefebe65c3fa2c55df66",
+          "size": 13396
+        },
+        {
+          "path": "tests/test_trend_cluster.py",
+          "type": "blob",
+          "sha": "82c1046efd39d0c849232b85fdc94f889fbd4297",
+          "size": 4320
+        },
+        {
+          "path": "web",
+          "type": "tree",
+          "sha": "4fa0df68bb05d2501a7a48fdc605a33939c85bbf"
+        },
+        {
+          "path": "web/dashboard",
+          "type": "tree",
+          "sha": "9c9255844fd3dee7497624d962102a9cc61986ef"
+        },
+        {
+          "path": "web/dashboard/static",
+          "type": "tree",
+          "sha": "c56081fa82d96d2db4c95af7d07a600b4d01648f"
+        },
+        {
+          "path": "web/dashboard/static/css",
+          "type": "tree",
+          "sha": "7ab3aed3c9d63aa0c439d79c39dfe9f186e23a74"
+        },
+        {
+          "path": "web/dashboard/static/css/dashboard.css",
+          "type": "blob",
+          "sha": "00c9498fe5e829866a94944504a1bcee3714c9d7",
+          "size": 11633
+        },
+        {
+          "path": "web/dashboard/static/js",
+          "type": "tree",
+          "sha": "48918fb2fb62840015f828f37930ee7a2bc08eab"
+        },
+        {
+          "path": "web/dashboard/static/js/clusters.js",
+          "type": "blob",
+          "sha": "7c524b5f7832b7e08264d4f953f85057310a9600",
+          "size": 8131
+        },
+        {
+          "path": "web/dashboard/static/js/common.js",
+          "type": "blob",
+          "sha": "6dc7f6482610c464cf8f094e5d324f7053c6af33",
+          "size": 2059
+        },
+        {
+          "path": "web/dashboard/static/js/graph.js",
+          "type": "blob",
+          "sha": "5c2cd922f2b491a138bf33909d574f4f5ff58cab",
+          "size": 6801
+        },
+        {
+          "path": "web/dashboard/static/js/overview.js",
+          "type": "blob",
+          "sha": "e9485d97955d0b554b40ed7ad4850c6b43adcc59",
+          "size": 6572
+        },
+        {
+          "path": "web/dashboard/static/js/prompts.js",
+          "type": "blob",
+          "sha": "601730d1f34ba6443e96e44170348205470187ba",
+          "size": 3594
+        },
+        {
+          "path": "web/dashboard/static/js/signals.js",
+          "type": "blob",
+          "sha": "7316a0d031a59cf17406b217efd86ff802ca1b3f",
+          "size": 6836
+        },
+        {
+          "path": "web/index.html",
+          "type": "blob",
+          "sha": "20be148ffc347aed826b198d92a079bbc3cf03eb",
+          "size": 5528
+        },
+        {
+          "path": "web/static",
+          "type": "tree",
+          "sha": "0cfe9d92c961675d9558d86cab11f5a93227869f"
+        },
+        {
+          "path": "web/static/css",
+          "type": "tree",
+          "sha": "90b8a4cda60e100b7c3e037b2b6c8b5a520d8c15"
+        },
+        {
+          "path": "web/static/css/app.css",
+          "type": "blob",
+          "sha": "d8c523f072903192741d347bfccab6c4d759f78a",
+          "size": 934
+        },
+        {
+          "path": "web/static/js",
+          "type": "tree",
+          "sha": "01910f561b7bb6c7a276673b958a3ea54510410e"
+        },
+        {
+          "path": "web/static/js/app.js",
+          "type": "blob",
+          "sha": "2f7d33df92c2765f670eba5f66ccfdef8bd9c9d5",
+          "size": 53701
+        }
+      ],
+      "fetched_text_files": [
+        {
+          "path": "README.md",
+          "sha": "9a0a60a89a6ebb53a480ecccff5819150bd9cd51",
+          "bytes": 20090
+        },
+        {
+          "path": "config/deepseek.example.toml",
+          "sha": "9908a2a7f4d144401507afcf2bf79681d1744de8",
+          "bytes": 464
+        },
+        {
+          "path": "data/derived/interactive_10011454/daily_states.jsonl",
+          "sha": "4317abfe3a8bb528bc559b2d8af47fcc50c2f858",
+          "bytes": 77726
+        },
+        {
+          "path": "data/derived/interactive_10011454/interactive_observations.jsonl",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "bytes": 0
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_events.jsonl",
+          "sha": "cb6ce732b8524d5203f6c0df8f68fb9d9766bc18",
+          "bytes": 147869
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_fact_clusters.jsonl",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "bytes": 0
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_facts.jsonl",
+          "sha": "56354f2770eb044bf9707a21e52035fdb3c0b58c",
+          "bytes": 13761
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_follow_ups.json",
+          "sha": "9597178ecee96df0edcc1fa2a08ad23ac3063542",
+          "bytes": 12367
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_trend_clusters.jsonl",
+          "sha": "590c79883bf23de37c7b806ddc3eea64532eaaa3",
+          "bytes": 30847
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_trends.jsonl",
+          "sha": "120d98140dc9380a37a7d298cc5e640ecf5b57c1",
+          "bytes": 33971
+        },
+        {
+          "path": "data/derived/interactive_10011454/llm_unresolved_mentions.jsonl",
+          "sha": "4af0c16f7685843048a986b2f5e2eb883abafcac",
+          "bytes": 2384
+        },
+        {
+          "path": "data/derived/interactive_10011454/run_manifest.json",
+          "sha": "a5ecb3171363792ba42fe2fd6cc022882d76bab0",
+          "bytes": 1270
+        },
+        {
+          "path": "data/generated/ground_truth.json",
+          "sha": "e000c2ec8527bfdf15230ad66c490876fa2d8077",
+          "bytes": 1695
+        },
+        {
+          "path": "data/generated/observations.jsonl",
+          "sha": "aaed12dd10588cdd4c2d28a2b10202d32f5f676c",
+          "bytes": 34704
+        },
+        {
+          "path": "data/generated/profiles.json",
+          "sha": "9f05f2e4f144bebc83e126c0b1c50074b07403b6",
+          "bytes": 3799
+        },
+        {
+          "path": "pyproject.toml",
+          "sha": "80318e1acb8f52d568b15a7da80d39b399b70e5b",
+          "bytes": 557
+        },
+        {
+          "path": "scripts/backfill_daily_summaries.py",
+          "sha": "0fb5541f119c03c19c42f03052301cd887302eef",
+          "bytes": 1787
+        },
+        {
+          "path": "scripts/browse_db.py",
+          "sha": "222f0ed33d25c59e148ee0f7d67efeaae4097586",
+          "bytes": 1305
+        },
+        {
+          "path": "scripts/build_workbooks.mjs",
+          "sha": "cdc3c8fdcb3048e97941d1b986c819f530c095c6",
+          "bytes": 9091
+        },
+        {
+          "path": "scripts/demo_interactive.py",
+          "sha": "23ab1cb574999d84e98001350ca234edc6d5d81a",
+          "bytes": 1977
+        },
+        {
+          "path": "scripts/demo_query.py",
+          "sha": "634fe856080d7a2f2a487367045b9cf9217cc725",
+          "bytes": 1238
+        },
+        {
+          "path": "scripts/demo_web.py",
+          "sha": "4fce6f8ea0fa555b7140b4adfdbba7e67ef524a5",
+          "bytes": 1310
+        },
+        {
+          "path": "scripts/export_excel.py",
+          "sha": "238f06e7d1fa6720513e02e363da32b42a2db73b",
+          "bytes": 824
+        },
+        {
+          "path": "scripts/generate_demo_data.py",
+          "sha": "6291db44d9ca1ff20a31ca361c0e5745cb1a04a9",
+          "bytes": 763
+        },
+        {
+          "path": "scripts/review_facts.py",
+          "sha": "65f204417d3a1153a6fe6c84698cb67524c3323a",
+          "bytes": 4076
+        },
+        {
+          "path": "scripts/run_baseline_pipeline.py",
+          "sha": "40f7e3d196acad706dac430be20aba6a13ac99e4",
+          "bytes": 1106
+        },
+        {
+          "path": "scripts/run_llm_pipeline.py",
+          "sha": "5cec325e281f0cd298be0b6d786982c3ded60e2a",
+          "bytes": 4316
+        },
+        {
+          "path": "src/carememory/__init__.py",
+          "sha": "6510d8ef1336510cf33b1b330effac6cc4a42689",
+          "bytes": 31
+        },
+        {
+          "path": "src/carememory/agent/__init__.py",
+          "sha": "c993d5a2f68f074724dad288654a004dfe171425",
+          "bytes": 254
+        },
+        {
+          "path": "src/carememory/agent/answer_composer.py",
+          "sha": "96aa9df0e5c0e34ae700c19d58276280176e4e3a",
+          "bytes": 10160
+        },
+        {
+          "path": "src/carememory/agent/goal_validator.py",
+          "sha": "4bca39ed551ad846e7081604876b3c60e3f271e3",
+          "bytes": 5200
+        },
+        {
+          "path": "src/carememory/agent/graph.py",
+          "sha": "6f4d6e0a93bb7c0dffe0ab5f9be538fd562f790a",
+          "bytes": 18015
+        },
+        {
+          "path": "src/carememory/agent/policy.py",
+          "sha": "9ce0b29ddb70ae90952e38d1510a9ca725d33d24",
+          "bytes": 735
+        },
+        {
+          "path": "src/carememory/agent/repository.py",
+          "sha": "1de51e81b03633ab5eea29fed687973702078e32",
+          "bytes": 6932
+        },
+        {
+          "path": "src/carememory/agent/runtime.py",
+          "sha": "730d67e345bc7e9104b91623127e1583a2c20948",
+          "bytes": 4496
+        },
+        {
+          "path": "src/carememory/agent/tool_agent.py",
+          "sha": "a3ce61e7fa858dff02fb5affa727cd11077b5325",
+          "bytes": 10040
+        },
+        {
+          "path": "src/carememory/agent/tools.py",
+          "sha": "4f095094060dd2886ce5f1b5b4c5d7f5b1bd4d85",
+          "bytes": 15643
+        },
+        {
+          "path": "src/carememory/agent/types.py",
+          "sha": "7d99735da9d88b92bcbefa41ffc55c7c7f0121c8",
+          "bytes": 1899
+        },
+        {
+          "path": "src/carememory/dashboard/__init__.py",
+          "sha": "3bace9958e14425368277526a112ac3937cb0ac4",
+          "bytes": 167
+        },
+        {
+          "path": "src/carememory/dashboard/app.py",
+          "sha": "cc68c603eba88e137993351d3bc7794cf5c14446",
+          "bytes": 13366
+        },
+        {
+          "path": "src/carememory/dashboard/prompt_catalog.py",
+          "sha": "01cdd8df7e17f6f5365be90cacd38c8bd525ce5d",
+          "bytes": 4925
+        },
+        {
+          "path": "src/carememory/dashboard/queries.py",
+          "sha": "ee74a55f589ac343a6c06d1ac9d5a0a93d733077",
+          "bytes": 22321
+        },
+        {
+          "path": "src/carememory/deepseek.py",
+          "sha": "58c7039f9f80dece28346209fd2fbdff30bb6211",
+          "bytes": 9761
+        },
+        {
+          "path": "src/carememory/demo_data.py",
+          "sha": "10e02515b7401f7334c1be8f7d4abd5192aae1d3",
+          "bytes": 19061
+        },
+        {
+          "path": "src/carememory/demo_service.py",
+          "sha": "ea2387c8bbb40336b34b19ac7032428893d67ac3",
+          "bytes": 51731
+        },
+        {
+          "path": "src/carememory/embeddings.py",
+          "sha": "f9d8db06fa86ba1aaa7e1fd65018d18beb536f98",
+          "bytes": 4400
+        },
+        {
+          "path": "src/carememory/evaluation.py",
+          "sha": "c8639df60b317f91dca516c50d457d88e1eb6cbf",
+          "bytes": 4544
+        },
+        {
+          "path": "src/carememory/excel_export.py",
+          "sha": "fc0e930e8329c599cbae9f7494115861f5778eb0",
+          "bytes": 683
+        },
+        {
+          "path": "src/carememory/fact_cluster.py",
+          "sha": "477f55f89f4105f9ea564a1f5f0309a7d1d63961",
+          "bytes": 18413
+        },
+        {
+          "path": "src/carememory/fact_retrieve.py",
+          "sha": "0397931f27510695bca223e2f435edadfaf46487",
+          "bytes": 3114
+        },
+        {
+          "path": "src/carememory/fact_review.py",
+          "sha": "27684e47f224c51c7ce73d4e54dd622808bd84f1",
+          "bytes": 4159
+        },
+        {
+          "path": "src/carememory/ids.py",
+          "sha": "dd8a76066ace605b69d3af2e5864bc34d2227d47",
+          "bytes": 692
+        },
+        {
+          "path": "src/carememory/interactive_demo.py",
+          "sha": "4411e320e918e87a174836ee8be2bf6dfac04d09",
+          "bytes": 34851
+        },
+        {
+          "path": "src/carememory/llm_extractor.py",
+          "sha": "8d9dfa07c826e5a22b2d87ebad641c0160e69a16",
+          "bytes": 6101
+        },
+        {
+          "path": "src/carememory/llm_memory.py",
+          "sha": "e94b5bf668c895c2c9b6cdbb6d3686c30600c3c5",
+          "bytes": 34154
+        },
+        {
+          "path": "src/carememory/llm_pipeline.py",
+          "sha": "644ad740580b46067531bc4ff31c2c990b6d9555",
+          "bytes": 34640
+        },
+        {
+          "path": "src/carememory/medical_safety.py",
+          "sha": "70e4cdc21428ff5b5b35dbb74a759d111dcc26b3",
+          "bytes": 2400
+        },
+        {
+          "path": "src/carememory/mention_resolver.py",
+          "sha": "fa1ec01e766c65ac49abc347da6a5e95eb02d780",
+          "bytes": 7322
+        },
+        {
+          "path": "src/carememory/pipeline.py",
+          "sha": "9577607725c1ce7c70fb8e776067d37eb80346dd",
+          "bytes": 18290
+        },
+        {
+          "path": "src/carememory/polarity.py",
+          "sha": "c928284826d3a75c7a97e383d6cb2db219992868",
+          "bytes": 2446
+        },
+        {
+          "path": "src/carememory/portrait.py",
+          "sha": "486d4061564dd00e623194d7721a7bb49e642fc4",
+          "bytes": 4220
+        },
+        {
+          "path": "src/carememory/retrieval.py",
+          "sha": "29e5b8430f09ef134780676dc75cd72963e2a680",
+          "bytes": 19910
+        },
+        {
+          "path": "src/carememory/retrieval_router.py",
+          "sha": "d8a1cba05e3d75bbcbb1a2b9afc5b94170ccc9df",
+          "bytes": 21340
+        },
+        {
+          "path": "src/carememory/run_store.py",
+          "sha": "20b03c0a60918a9a71e053d564f3c11d36b12961",
+          "bytes": 3956
+        },
+        {
+          "path": "src/carememory/sql/__init__.py",
+          "sha": "7763a8aeb98d962ff319312d8ba86b88f64081df",
+          "bytes": 41
+        },
+        {
+          "path": "src/carememory/sql/schema.sql",
+          "sha": "4c7efd1f386ae63d1ad9e8259768b38d0396c88c",
+          "bytes": 17634
+        },
+        {
+          "path": "src/carememory/store.py",
+          "sha": "25f2d76c1227b5bad88122b28e4f3ba3dc5283d7",
+          "bytes": 39468
+        },
+        {
+          "path": "src/carememory/trend_cluster.py",
+          "sha": "875ac9b46e0c78612d60a78315066bf184793649",
+          "bytes": 7013
+        },
+        {
+          "path": "src/carememory/web_app.py",
+          "sha": "3382c1d51fb2d291cbe17b94a0fa06003608c2a1",
+          "bytes": 8716
+        },
+        {
+          "path": "tests/test_agent_policy.py",
+          "sha": "74771d2f2730d471ee5ade525cf514ba6e0858a0",
+          "bytes": 835
+        },
+        {
+          "path": "tests/test_care_coordinator_answer.py",
+          "sha": "37c2bcb28170b766247b1f0ee8c025c9ff316a38",
+          "bytes": 13253
+        },
+        {
+          "path": "tests/test_dashboard_integration.py",
+          "sha": "1226a93e683067c465e5b3e72b2a9954a0e44842",
+          "bytes": 4724
+        },
+        {
+          "path": "tests/test_deepseek.py",
+          "sha": "a5024fdf8082a9ba9fdb34b77600936647703945",
+          "bytes": 1157
+        },
+        {
+          "path": "tests/test_demo_data.py",
+          "sha": "4218c0529f75ee80b1ed068b6b82220246dec7cf",
+          "bytes": 2282
+        },
+        {
+          "path": "tests/test_demo_service.py",
+          "sha": "ca8f4266b01168bfe951cf192d23348f413b5428",
+          "bytes": 17140
+        },
+        {
+          "path": "tests/test_fact_cluster.py",
+          "sha": "0863e0519275cd26b0d27cb2b4016fed329df753",
+          "bytes": 7936
+        },
+        {
+          "path": "tests/test_fact_semantic.py",
+          "sha": "2a6b1ee2f492f163cbbee035dfbb0773b6d6c116",
+          "bytes": 8613
+        },
+        {
+          "path": "tests/test_interactive_demo.py",
+          "sha": "aa34df6437c8428fdcb8b3b98dba8567fb220c79",
+          "bytes": 4464
+        },
+        {
+          "path": "tests/test_llm_extractor.py",
+          "sha": "1f80ab03f1e58454c94d279caa8b4f2c59cfbfa1",
+          "bytes": 3183
+        },
+        {
+          "path": "tests/test_llm_memory.py",
+          "sha": "e42236dcc0470dd19c58fec6e17f7add8a4739d0",
+          "bytes": 4091
+        },
+        {
+          "path": "tests/test_mention_resolver.py",
+          "sha": "bd9972369e8581a654664fd02723e4a1de5a7450",
+          "bytes": 1763
+        },
+        {
+          "path": "tests/test_pipeline.py",
+          "sha": "afd6fe27dea2ee6aa9dcf3ce7b30b434970587fb",
+          "bytes": 4636
+        },
+        {
+          "path": "tests/test_retrieval.py",
+          "sha": "be488d5cf15c4c15f7f16174786a266fd31a2ef2",
+          "bytes": 6801
+        },
+        {
+          "path": "tests/test_retrieval_router.py",
+          "sha": "ee4eddd830883c3c51383860d9873c004d06aedc",
+          "bytes": 4943
+        },
+        {
+          "path": "tests/test_store.py",
+          "sha": "08362e9b0e511b70e111eefebe65c3fa2c55df66",
+          "bytes": 13396
+        },
+        {
+          "path": "tests/test_trend_cluster.py",
+          "sha": "82c1046efd39d0c849232b85fdc94f889fbd4297",
+          "bytes": 4320
+        },
+        {
+          "path": "web/dashboard/static/css/dashboard.css",
+          "sha": "00c9498fe5e829866a94944504a1bcee3714c9d7",
+          "bytes": 11633
+        },
+        {
+          "path": "web/dashboard/static/js/clusters.js",
+          "sha": "7c524b5f7832b7e08264d4f953f85057310a9600",
+          "bytes": 8131
+        },
+        {
+          "path": "web/dashboard/static/js/common.js",
+          "sha": "6dc7f6482610c464cf8f094e5d324f7053c6af33",
+          "bytes": 2059
+        },
+        {
+          "path": "web/dashboard/static/js/graph.js",
+          "sha": "5c2cd922f2b491a138bf33909d574f4f5ff58cab",
+          "bytes": 6801
+        },
+        {
+          "path": "web/dashboard/static/js/overview.js",
+          "sha": "e9485d97955d0b554b40ed7ad4850c6b43adcc59",
+          "bytes": 6572
+        },
+        {
+          "path": "web/dashboard/static/js/prompts.js",
+          "sha": "601730d1f34ba6443e96e44170348205470187ba",
+          "bytes": 3594
+        },
+        {
+          "path": "web/dashboard/static/js/signals.js",
+          "sha": "7316a0d031a59cf17406b217efd86ff802ca1b3f",
+          "bytes": 6836
+        },
+        {
+          "path": "web/index.html",
+          "sha": "20be148ffc347aed826b198d92a079bbc3cf03eb",
+          "bytes": 5528
+        },
+        {
+          "path": "web/static/css/app.css",
+          "sha": "d8c523f072903192741d347bfccab6c4d759f78a",
+          "bytes": 934
+        },
+        {
+          "path": "web/static/js/app.js",
+          "sha": "2f7d33df92c2765f670eba5f66ccfdef8bd9c9d5",
+          "bytes": 53701
+        }
+      ]
+    },
+    {
+      "repository": "YinuoQIN/Rhythm-Hand-Heal",
+      "commit": null,
+      "status": "no_refs_empty_clone",
+      "review_status": "source_audit_deferred_interface_reserved"
+    }
+  ]
+}

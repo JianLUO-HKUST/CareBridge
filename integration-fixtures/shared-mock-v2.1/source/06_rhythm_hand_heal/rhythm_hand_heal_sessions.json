@@ -1,0 +1,1016 @@
+[
+  {
+    "session_id": "RHH-2026-06-02-001",
+    "started_at": "2026-06-02T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 558,
+      "left_hand_accuracy": 0.662,
+      "right_hand_accuracy": 0.743,
+      "overall_accuracy": 0.686,
+      "async_task_accuracy": 0.573,
+      "average_rhythm_deviation_ms": 337
+    },
+    "care_context": {
+      "fatigue_0_4": 0,
+      "mood_score_1_5": 4.1,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-04-002",
+    "started_at": "2026-06-04T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 547,
+      "left_hand_accuracy": 0.665,
+      "right_hand_accuracy": 0.73,
+      "overall_accuracy": 0.688,
+      "async_task_accuracy": 0.591,
+      "average_rhythm_deviation_ms": 307
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 3.6,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-06-003",
+    "started_at": "2026-06-06T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 519,
+      "left_hand_accuracy": 0.734,
+      "right_hand_accuracy": 0.736,
+      "overall_accuracy": 0.708,
+      "async_task_accuracy": 0.648,
+      "average_rhythm_deviation_ms": 312
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 3.9,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-09-004",
+    "started_at": "2026-06-09T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 570,
+      "left_hand_accuracy": 0.611,
+      "right_hand_accuracy": 0.66,
+      "overall_accuracy": 0.642,
+      "async_task_accuracy": 0.512,
+      "average_rhythm_deviation_ms": 257
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 3.3,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-11-005",
+    "started_at": "2026-06-11T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 600,
+      "left_hand_accuracy": 0.606,
+      "right_hand_accuracy": 0.669,
+      "overall_accuracy": 0.63,
+      "async_task_accuracy": 0.519,
+      "average_rhythm_deviation_ms": 293
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 3.6,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-13-006",
+    "started_at": "2026-06-13T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 577,
+      "left_hand_accuracy": 0.665,
+      "right_hand_accuracy": 0.735,
+      "overall_accuracy": 0.694,
+      "async_task_accuracy": 0.58,
+      "average_rhythm_deviation_ms": 318
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 3.8,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-16-007",
+    "started_at": "2026-06-16T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 535,
+      "left_hand_accuracy": 0.711,
+      "right_hand_accuracy": 0.714,
+      "overall_accuracy": 0.703,
+      "async_task_accuracy": 0.646,
+      "average_rhythm_deviation_ms": 280
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 3.6,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-18-008",
+    "started_at": "2026-06-18T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 533,
+      "left_hand_accuracy": 0.669,
+      "right_hand_accuracy": 0.671,
+      "overall_accuracy": 0.678,
+      "async_task_accuracy": 0.628,
+      "average_rhythm_deviation_ms": 358
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 4.0,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-20-009",
+    "started_at": "2026-06-20T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 568,
+      "left_hand_accuracy": 0.727,
+      "right_hand_accuracy": 0.748,
+      "overall_accuracy": 0.726,
+      "async_task_accuracy": 0.585,
+      "average_rhythm_deviation_ms": 269
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 4.0,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-23-010",
+    "started_at": "2026-06-23T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 602,
+      "left_hand_accuracy": 0.755,
+      "right_hand_accuracy": 0.752,
+      "overall_accuracy": 0.744,
+      "async_task_accuracy": 0.675,
+      "average_rhythm_deviation_ms": 311
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 4.1,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-25-011",
+    "started_at": "2026-06-25T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 620,
+      "left_hand_accuracy": 0.658,
+      "right_hand_accuracy": 0.71,
+      "overall_accuracy": 0.693,
+      "async_task_accuracy": 0.658,
+      "average_rhythm_deviation_ms": 335
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 3.9,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-27-012",
+    "started_at": "2026-06-27T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 593,
+      "left_hand_accuracy": 0.722,
+      "right_hand_accuracy": 0.71,
+      "overall_accuracy": 0.7,
+      "async_task_accuracy": 0.648,
+      "average_rhythm_deviation_ms": 273
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 3.8,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-06-30-013",
+    "started_at": "2026-06-30T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 539,
+      "left_hand_accuracy": 0.635,
+      "right_hand_accuracy": 0.669,
+      "overall_accuracy": 0.664,
+      "async_task_accuracy": 0.603,
+      "average_rhythm_deviation_ms": 297
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 4.0,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-02-014",
+    "started_at": "2026-07-02T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 554,
+      "left_hand_accuracy": 0.72,
+      "right_hand_accuracy": 0.734,
+      "overall_accuracy": 0.738,
+      "async_task_accuracy": 0.659,
+      "average_rhythm_deviation_ms": 312
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 4.0,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-04-015",
+    "started_at": "2026-07-04T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 546,
+      "left_hand_accuracy": 0.752,
+      "right_hand_accuracy": 0.82,
+      "overall_accuracy": 0.748,
+      "async_task_accuracy": 0.694,
+      "average_rhythm_deviation_ms": 295
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 4.2,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-07-016",
+    "started_at": "2026-07-07T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 574,
+      "left_hand_accuracy": 0.705,
+      "right_hand_accuracy": 0.738,
+      "overall_accuracy": 0.731,
+      "async_task_accuracy": 0.61,
+      "average_rhythm_deviation_ms": 259
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 4.0,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-09-017",
+    "started_at": "2026-07-09T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 538,
+      "left_hand_accuracy": 0.738,
+      "right_hand_accuracy": 0.733,
+      "overall_accuracy": 0.757,
+      "async_task_accuracy": 0.698,
+      "average_rhythm_deviation_ms": 262
+    },
+    "care_context": {
+      "fatigue_0_4": 0,
+      "mood_score_1_5": 3.7,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-11-018",
+    "started_at": "2026-07-11T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 620,
+      "left_hand_accuracy": 0.722,
+      "right_hand_accuracy": 0.812,
+      "overall_accuracy": 0.76,
+      "async_task_accuracy": 0.69,
+      "average_rhythm_deviation_ms": 241
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 4.0,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-14-019",
+    "started_at": "2026-07-14T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 543,
+      "left_hand_accuracy": 0.695,
+      "right_hand_accuracy": 0.781,
+      "overall_accuracy": 0.729,
+      "async_task_accuracy": 0.656,
+      "average_rhythm_deviation_ms": 210
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 4.0,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-16-020",
+    "started_at": "2026-07-16T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 575,
+      "left_hand_accuracy": 0.75,
+      "right_hand_accuracy": 0.781,
+      "overall_accuracy": 0.734,
+      "async_task_accuracy": 0.638,
+      "average_rhythm_deviation_ms": 220
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 4.3,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-18-021",
+    "started_at": "2026-07-18T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 567,
+      "left_hand_accuracy": 0.74,
+      "right_hand_accuracy": 0.763,
+      "overall_accuracy": 0.775,
+      "async_task_accuracy": 0.682,
+      "average_rhythm_deviation_ms": 241
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 4.1,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-21-022",
+    "started_at": "2026-07-21T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 553,
+      "left_hand_accuracy": 0.763,
+      "right_hand_accuracy": 0.806,
+      "overall_accuracy": 0.765,
+      "async_task_accuracy": 0.675,
+      "average_rhythm_deviation_ms": 303
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 3.6,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-23-023",
+    "started_at": "2026-07-23T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 502,
+      "left_hand_accuracy": 0.742,
+      "right_hand_accuracy": 0.787,
+      "overall_accuracy": 0.768,
+      "async_task_accuracy": 0.723,
+      "average_rhythm_deviation_ms": 283
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 3.7,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-25-024",
+    "started_at": "2026-07-25T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 570,
+      "left_hand_accuracy": 0.823,
+      "right_hand_accuracy": 0.822,
+      "overall_accuracy": 0.819,
+      "async_task_accuracy": 0.728,
+      "average_rhythm_deviation_ms": 232
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 4.1,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-28-025",
+    "started_at": "2026-07-28T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 555,
+      "left_hand_accuracy": 0.83,
+      "right_hand_accuracy": 0.798,
+      "overall_accuracy": 0.798,
+      "async_task_accuracy": 0.777,
+      "average_rhythm_deviation_ms": 272
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 4.2,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-07-30-026",
+    "started_at": "2026-07-30T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 572,
+      "left_hand_accuracy": 0.73,
+      "right_hand_accuracy": 0.763,
+      "overall_accuracy": 0.756,
+      "async_task_accuracy": 0.677,
+      "average_rhythm_deviation_ms": 261
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 3.7,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-01-027",
+    "started_at": "2026-08-01T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 620,
+      "left_hand_accuracy": 0.721,
+      "right_hand_accuracy": 0.815,
+      "overall_accuracy": 0.77,
+      "async_task_accuracy": 0.685,
+      "average_rhythm_deviation_ms": 233
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 3.9,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-04-028",
+    "started_at": "2026-08-04T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 551,
+      "left_hand_accuracy": 0.713,
+      "right_hand_accuracy": 0.821,
+      "overall_accuracy": 0.794,
+      "async_task_accuracy": 0.655,
+      "average_rhythm_deviation_ms": 186
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 4.2,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-06-029",
+    "started_at": "2026-08-06T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 569,
+      "left_hand_accuracy": 0.778,
+      "right_hand_accuracy": 0.8,
+      "overall_accuracy": 0.762,
+      "async_task_accuracy": 0.706,
+      "average_rhythm_deviation_ms": 206
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 4.1,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-08-030",
+    "started_at": "2026-08-08T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 565,
+      "left_hand_accuracy": 0.73,
+      "right_hand_accuracy": 0.771,
+      "overall_accuracy": 0.764,
+      "async_task_accuracy": 0.684,
+      "average_rhythm_deviation_ms": 210
+    },
+    "care_context": {
+      "fatigue_0_4": 0,
+      "mood_score_1_5": 3.9,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-11-031",
+    "started_at": "2026-08-11T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 522,
+      "left_hand_accuracy": 0.789,
+      "right_hand_accuracy": 0.867,
+      "overall_accuracy": 0.798,
+      "async_task_accuracy": 0.775,
+      "average_rhythm_deviation_ms": 235
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 3.4,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-13-032",
+    "started_at": "2026-08-13T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 565,
+      "left_hand_accuracy": 0.791,
+      "right_hand_accuracy": 0.826,
+      "overall_accuracy": 0.793,
+      "async_task_accuracy": 0.702,
+      "average_rhythm_deviation_ms": 223
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 4.1,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-15-033",
+    "started_at": "2026-08-15T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 595,
+      "left_hand_accuracy": 0.804,
+      "right_hand_accuracy": 0.85,
+      "overall_accuracy": 0.852,
+      "async_task_accuracy": 0.805,
+      "average_rhythm_deviation_ms": 217
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 4.0,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-18-034",
+    "started_at": "2026-08-18T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 566,
+      "left_hand_accuracy": 0.796,
+      "right_hand_accuracy": 0.825,
+      "overall_accuracy": 0.808,
+      "async_task_accuracy": 0.756,
+      "average_rhythm_deviation_ms": 232
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 4.5,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-20-035",
+    "started_at": "2026-08-20T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 516,
+      "left_hand_accuracy": 0.729,
+      "right_hand_accuracy": 0.777,
+      "overall_accuracy": 0.771,
+      "async_task_accuracy": 0.689,
+      "average_rhythm_deviation_ms": 228
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 3.9,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-22-036",
+    "started_at": "2026-08-22T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 8
+    },
+    "output": {
+      "training_duration_s": 326,
+      "left_hand_accuracy": 0.58,
+      "right_hand_accuracy": 0.62,
+      "overall_accuracy": 0.6,
+      "async_task_accuracy": 0.49,
+      "average_rhythm_deviation_ms": 348
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 2.9,
+      "note": "状态偏低，提前结束"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-25-037",
+    "started_at": "2026-08-25T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 594,
+      "left_hand_accuracy": 0.804,
+      "right_hand_accuracy": 0.855,
+      "overall_accuracy": 0.816,
+      "async_task_accuracy": 0.676,
+      "average_rhythm_deviation_ms": 171
+    },
+    "care_context": {
+      "fatigue_0_4": 2,
+      "mood_score_1_5": 3.1,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-27-038",
+    "started_at": "2026-08-27T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 553,
+      "left_hand_accuracy": 0.821,
+      "right_hand_accuracy": 0.844,
+      "overall_accuracy": 0.829,
+      "async_task_accuracy": 0.743,
+      "average_rhythm_deviation_ms": 203
+    },
+    "care_context": {
+      "fatigue_0_4": 1,
+      "mood_score_1_5": 3.7,
+      "note": "按计划完成或接近完成"
+    },
+    "synthetic": true
+  },
+  {
+    "session_id": "RHH-2026-08-29-039",
+    "started_at": "2026-08-29T15:00:00+08:00",
+    "input": {
+      "user_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+      "user_age": 82,
+      "cognitive_level": "mild",
+      "motor_ability": "weak",
+      "difficulty_level": "auto",
+      "target_duration": 10
+    },
+    "output": {
+      "training_duration_s": 588,
+      "left_hand_accuracy": 0.79,
+      "right_hand_accuracy": 0.83,
+      "overall_accuracy": 0.81,
+      "async_task_accuracy": 0.73,
+      "average_rhythm_deviation_ms": 214
+    },
+    "care_context": {
+      "fatigue_0_4": 0,
+      "mood_score_1_5": 4.3,
+      "note": "状态回升，节奏跟随改善"
+    },
+    "synthetic": true
+  }
+]

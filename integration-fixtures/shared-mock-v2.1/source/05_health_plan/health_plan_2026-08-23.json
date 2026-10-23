@@ -1,0 +1,167 @@
+{
+  "input": {
+    "resident": {
+      "id": 1001,
+      "name": "王奶奶",
+      "age": 82,
+      "room": "2号楼 207室",
+      "care": "二级护理",
+      "risk": "重点关注",
+      "riskClass": "risk-high",
+      "summary": "连续3天活动时长、进食量和社交参与低于个人常态，昨夜睡眠也偏短；今日应以低负担照护和观察为主。",
+      "note": "只记录可观察变化，不把较少出房解释为诊断；关注补充记录和家属沟通线索。",
+      "tags": [
+        "高血压既往记录",
+        "行动需协助",
+        "轻度认知功能下降",
+        "喜欢粤曲/粤剧选段",
+        "喜欢植物",
+        "女儿每周联系"
+      ],
+      "metrics": [
+        {
+          "label": "昨夜睡眠",
+          "value": "5.9 小时",
+          "trend": "7日均值 6.4h",
+          "kind": "bad"
+        },
+        {
+          "label": "今日进食",
+          "value": "60%",
+          "trend": "7日均值 76%",
+          "kind": "bad"
+        },
+        {
+          "label": "今日活动",
+          "value": "9 分钟",
+          "trend": "7日均值 21min",
+          "kind": "bad"
+        },
+        {
+          "label": "节奏手愈",
+          "value": "60%",
+          "trend": "最近一次整体准确率",
+          "kind": "bad"
+        }
+      ],
+      "careMemory": {
+        "activityTolerance": "8月21-24日活动明显缩短并更易疲劳，当前应降低强度、增加休息。",
+        "cognitiveTraining": "近期疲劳和参与度下降，训练应缩短至5-8分钟，若连续失误或抗拒则停止并记录。",
+        "emotionalPreference": "粤曲/粤剧选段、女儿语音、熟悉护工聊天和植物照料通常能提高参与意愿。",
+        "riskPattern": "活动、进食、社交同步下降，需要连续观察趋势，但不据此做诊断。",
+        "familyInteraction": "女儿通常每周联系约2次。",
+        "updatedAt": "2026-08-23T20:00:00+08:00"
+      }
+    },
+    "task": {
+      "id": 8231,
+      "residentId": 1001,
+      "time": "08:30",
+      "type": "状态观察",
+      "title": "晨间状态与进食观察",
+      "detail": "记录精神、早餐摄入、血压和是否愿意离房活动；以事实记录为主。",
+      "reason": "连续数日参与和进食低于个人常态。",
+      "risk": "重点",
+      "status": "pending"
+    },
+    "feedback": {
+      "id": 2026082301,
+      "taskId": 8232,
+      "residentId": 1001,
+      "completion": "部分完成",
+      "condition": "容易疲劳",
+      "note": "上午只完成短时坐姿活动，老人说有点累，午饭也比平时少。",
+      "createdAt": "2026-08-23T11:00:00+08:00"
+    }
+  },
+  "output": {
+    "generated_daily_tasks": [
+      {
+        "id": 8231,
+        "residentId": 1001,
+        "time": "08:30",
+        "type": "状态观察",
+        "title": "晨间状态与进食观察",
+        "detail": "记录精神、早餐摄入、血压和是否愿意离房活动；以事实记录为主。",
+        "reason": "连续数日参与和进食低于个人常态。",
+        "risk": "重点",
+        "status": "pending"
+      },
+      {
+        "id": 8232,
+        "residentId": 1001,
+        "time": "10:00",
+        "type": "身体活动",
+        "title": "低强度坐姿活动",
+        "detail": "安排5-8分钟坐姿伸展，中间可暂停；若老人表示疲劳或不愿继续则停止并记录。",
+        "reason": "近期活动耐受下降。",
+        "risk": "降强度",
+        "status": "pending"
+      },
+      {
+        "id": 8233,
+        "residentId": 1001,
+        "time": "15:00",
+        "type": "认知训练",
+        "title": "节奏手愈短时训练",
+        "detail": "使用slow/auto匹配本次固定档位，目标5-8分钟，以参与意愿和疲劳为优先观察。",
+        "reason": "近期疲劳较明显，避免增加负担。",
+        "risk": "短时",
+        "status": "pending"
+      },
+      {
+        "id": 8234,
+        "residentId": 1001,
+        "time": "19:00",
+        "type": "情绪陪伴",
+        "title": "偏好陪伴与家属联系线索",
+        "detail": "可播放熟悉粤曲或粤剧选段，或聊家常；如老人愿意，可询问是否想听女儿语音。",
+        "reason": "近期社交和参与下降，偏好活动可作为低负担陪伴。",
+        "risk": "偏好项",
+        "status": "pending"
+      }
+    ],
+    "care_memory_update": {
+      "residentId": 1001,
+      "careMemory": {
+        "activityTolerance": "8月21-24日活动明显缩短并更易疲劳，当前应降低强度、增加休息。",
+        "cognitiveTraining": "近期疲劳和参与度下降，训练应缩短至5-8分钟，若连续失误或抗拒则停止并记录。",
+        "emotionalPreference": "粤曲/粤剧选段、女儿语音、熟悉护工聊天和植物照料通常能提高参与意愿。",
+        "riskPattern": "活动、进食、社交同步下降，需要连续观察趋势，但不据此做诊断。",
+        "familyInteraction": "女儿通常每周联系约2次。",
+        "updatedAt": "2026-08-23T20:00:00+08:00"
+      }
+    },
+    "family_summary": {
+      "residentId": 1001,
+      "summaryText": "王奶奶这几天活动和食量比平时少，今天会以短时、低负担活动和观察为主，护理人员会继续记录变化。",
+      "familyActionSuggestion": "如方便，可发送一段熟悉的语音或打个短电话，内容以家常和轻松话题为主。"
+    },
+    "group_care_suggestion": {
+      "groupName": "暂不合组观察",
+      "residentIds": [
+        1001
+      ],
+      "reason": "当前需要先观察个体状态变化。",
+      "suggestedTask": {
+        "time": "10:00",
+        "title": "轻度坐姿伸展",
+        "location": "房间",
+        "detail": "由护工根据当日状态决定是否参加小组或个体活动。"
+      }
+    },
+    "execution_progress": {
+      "residentId": 1001,
+      "completedCount": 1,
+      "totalCount": 4,
+      "progressPercent": 25
+    }
+  },
+  "integration_context": {
+    "garden_care": {
+      "source": "07_garden_care/pattern_summaries.json",
+      "routing_rule": "仅使用跨多次活动且人工确认的模式；单次园艺表现不直接进入健康结论。",
+      "confirmed_pattern_ids": []
+    }
+  }
+}
