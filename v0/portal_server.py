@@ -16,6 +16,7 @@ import manage
 from nursing import NursingService, WorkflowError, latest_day
 from care_loop import CareLoop
 from rhythm import RhythmService
+from capture import CaptureService
 
 ROOT = Path(__file__).resolve().parent
 DATA = manage.WORKSPACE / 'integration-fixtures/shared-mock-v2.1/source'
@@ -77,6 +78,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
     nursing = nursing_service or NursingService()
     loop = CareLoop(nursing, data.master, health_port, garden_port)
     rhythm = RhythmService(nursing)
+    capture = CaptureService(nursing)
     upstream = {'health_plan': f'http://127.0.0.1:{health_port}', 'plantcog': f'http://127.0.0.1:{garden_port}'}
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -144,15 +146,18 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
         def do_PATCH(self):
             self.handle_request()
 
-        def read_payload(self):
+        def check_origin(self):
             origin = self.headers.get('Origin')
             allowed = {f'http://127.0.0.1:{self.server.server_port}', f'http://localhost:{self.server.server_port}'}
             if origin and origin not in allowed:
                 raise WorkflowError('不接受其他站点提交的护理数据', 403)
+
+        def read_payload(self, max_bytes=65536):
+            self.check_origin()
             if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
                 raise WorkflowError('请使用JSON格式提交', 415)
             length = int(self.headers.get('Content-Length', '0'))
-            if not 0 < length <= 65536:
+            if not 0 < length <= max_bytes:
                 raise WorkflowError('提交内容为空或过大', 413)
             try:
                 payload = json.loads(self.rfile.read(length))
@@ -166,10 +171,13 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
             data.valid_day(day)
             parts = path.strip('/').split('/')
             if self.command in {'GET', 'HEAD'}:
-                if path == '/api/v0/nursing': return self.json(200, nursing.list(day))
+                if path == '/api/v0/nursing':
+                    result=nursing.list(day)
+                    result['items']=[capture.summary(row) for row in result['items']]
+                    return self.json(200,result)
                 if path == '/api/v0/memory': return self.json(200, nursing.memory(day))
                 if len(parts) == 5 and parts[:4] == ['api', 'v0', 'nursing', 'intakes']:
-                    return self.json(200, nursing.get(parts[4], day))
+                    return self.json(200, capture.enrich(nursing.get(parts[4], day)))
                 return self.json(404, {'error': '未找到对应记录'})
             if self.command != 'POST': return self.json(405, {'error': '不支持此操作'})
             payload = self.read_payload()
@@ -179,7 +187,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                 row = nursing.create(payload)
                 if payload.get('generate_draft', True) and row['stage'] == 'saved':
                     row = nursing.start_extract(row['observation_id'], row['revision'])
-                return self.json(201, row)
+                return self.json(201, capture.enrich(row))
             if len(parts) == 6 and parts[:4] == ['api', 'v0', 'nursing', 'intakes']:
                 observation_id, action = parts[4:]
                 nursing.get(observation_id, day)
@@ -187,7 +195,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                 elif action == 'draft': result = nursing.save_draft(observation_id, payload.get('revision'), payload.get('events'))
                 elif action == 'confirm': result = nursing.confirm(observation_id, payload.get('revision'))
                 else: return self.json(404, {'error': '不支持此操作'})
-                return self.json(200, result)
+                return self.json(200, capture.enrich(result))
             return self.json(404, {'error': '不支持此操作'})
 
         def handle_request(self):
@@ -196,6 +204,40 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
             query = parse_qs(url.query)
             day = query.get('as_of', ['2026-08-28'])[0]
             try:
+                if path=='/api/v0/captures' or path.startswith('/api/v0/captures/'):
+                    parts=path.strip('/').split('/')
+                    if self.command in {'GET','HEAD'}:
+                        if len(parts)==4:return self.json(200,capture.get(parts[3]))
+                        if path=='/api/v0/captures':return self.json(200,{'capabilities':capture.capabilities()})
+                    elif self.command=='POST':
+                        if len(parts)==5 and parts[4]=='files':
+                            self.check_origin()
+                            length=int(self.headers.get('Content-Length','0'))
+                            if not 0<length<=capture.config['max_file_bytes']:raise WorkflowError('文件为空或超过20MB',413)
+                            blob=self.rfile.read(length)
+                            if len(blob)!=length:raise WorkflowError('上传未完整接收，请用同一文件重试',400)
+                            return self.json(201,capture.upload(parts[3],self.headers.get('X-Upload-Key'),unquote(self.headers.get('X-File-Name','')),self.headers.get('Content-Type',''),blob))
+                        payload=self.read_payload(131072)
+                        if path=='/api/v0/captures':return self.json(201,capture.create(payload))
+                        if len(parts)==5 and parts[4]=='draft':return self.json(200,capture.save(parts[3],payload))
+                        if len(parts)==5 and parts[4]=='commit':return self.json(200,capture.commit(parts[3],payload))
+                        if len(parts)==7 and parts[4]=='media' and parts[6]=='recognize':return self.json(202,capture.recognize(parts[3],parts[5],payload))
+                    return self.json(404,{'error':'采集接口不存在'})
+                if path.startswith('/api/v0/media/'):
+                    if self.command not in {'GET','HEAD'}:return self.json(405,{'error':'原始材料只读'})
+                    file,mime=capture.file(path.rsplit('/',1)[-1])
+                    span=self.headers.get('Range')
+                    if span:
+                        import re
+                        size=file.stat().st_size;match=re.fullmatch(r'bytes=(\d+)-(\d*)',span)
+                        if not match:return self.json(416,{'error':'资源范围无效'})
+                        start=int(match[1]);end=min(int(match[2]) if match[2] else size-1,size-1)
+                        if start>end:return self.json(416,{'error':'资源范围无效'})
+                        self.send_response(206);self.send_header('Content-Type',mime);self.send_header('Content-Range',f'bytes {start}-{end}/{size}');self.send_header('Content-Length',str(end-start+1));self.send_header('Accept-Ranges','bytes');self.send_header('X-Content-Type-Options','nosniff');self.end_headers()
+                        if self.command!='HEAD':
+                            with file.open('rb') as stream:stream.seek(start);self.wfile.write(stream.read(end-start+1))
+                        return
+                    return self.send_bytes(200,file.read_bytes(),mime)
                 if path == '/api/v0/rhythm' or path.startswith('/api/v0/rhythm/'):
                     data.valid_day(day)
                     parts=path.strip('/').split('/')
@@ -310,6 +352,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
     server = ThreadingHTTPServer((host, port), Handler)
     server.nursing = nursing
     server.care_loop = loop
+    server.capture = capture
     close = server.server_close
     def server_close():
         close()

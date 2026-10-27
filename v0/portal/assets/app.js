@@ -71,13 +71,14 @@ function connections() {
 }
 function render() {
  if(!S.overview) return;
- const route=page(), pages={home,resident,plans,activities,records,memory,connections,rhythm:RhythmUI.panel,compose:NursingUI.compose};
+ const route=page(), pages={home,resident,plans,activities,records,memory,connections,rhythm:RhythmUI.panel,compose:CaptureUI.compose};
  $('#app').innerHTML=route.startsWith('garden-run/')?LoopUI.garden():route.startsWith('review/')?NursingUI.review():(pages[route] || home)();
  const active=['records','memory','compose'].includes(route)||route.startsWith('review/')?'home':route.startsWith('garden-run/')||route==='rhythm'?'activities':route;
  $('.bottom-nav').innerHTML=[['home','home','首页'],['resident','person','档案'],['plans','calendar','计划'],['activities','leaf','活动']].map(([id,i,label])=>`<a href="#${id}" class="${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${icon(i)}<span>${label}</span></a>`).join('');
  $('#connection-button').innerHTML=icon('link');
  NursingUI.mount(route);
  LoopUI.mount(route);
+ CaptureUI.mount(route);
  if(route==='connections' && !S.modules) refreshModules();
 }
 async function request(path, signal) { const r=await fetch(path,{signal}); const d=await r.json(); if(!r.ok) throw Error(d.error || '数据暂时无法读取'); return d; }
