@@ -58,7 +58,9 @@ class LoopTests(unittest.TestCase):
         original = self.loop.rpc
         def fixture(module, path, payload=None):
             if path != '/api/generate-plan': return original(module,path,payload)
-            evidence = payload['careMemory']['evidence_events'][-1]['memory_id']
+            sessions = payload['careMemory']['session_support']
+            # Same-second events have UUID tie order, not semantic recency.
+            evidence = sessions[-1]['event_ids'][0] if sessions else payload['careMemory']['evidence_events'][-1]['memory_id']
             return {'model':'isolated-test-fixture','dailyTasks':[dict(type='认知训练' if i==0 else '情绪陪伴',time=f'{10+i}:00',title='观察薄荷' if i==0 else '轻松交流',detail='坐姿观察，5分钟，随时休息',risk='留意疲劳',reason='根据已确认的活动观察安排',evidenceIds=[evidence],feedbackIds=[],module='plantcog' if i==0 else None,durationMinutes=5) for i in range(3)]}
         with patch.object(self.loop,'rpc',side_effect=fixture):
             row = self.loop.generate(self.day,{'request_key':str(uuid.uuid4()),'actor':'测试护工'})

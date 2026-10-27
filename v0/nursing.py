@@ -327,11 +327,13 @@ class NursingService:
             store.commit()
             return self._public(self._row(store, observation_id))
 
-    def memory(self, as_of):
+    def memory(self, as_of, day_only=False):
         with self.store() as store:
             items = []
             for event in store.load_events():
                 if event['resident_id'] != RESIDENT_ID or event['occurred_at'][:10] > as_of:
+                    continue
+                if day_only and event['occurred_at'][:10] != as_of:
                     continue
                 sources = []
                 for obs_id in event['source_observation_ids']:
@@ -358,5 +360,5 @@ class NursingService:
                     sources.append(source)
                 items.append({**event, 'sources': sources})
             states = [s for s in store.load_daily_states() if s['resident_id'] == RESIDENT_ID and s['date'] <= as_of]
-            return {'resident_id': RESIDENT_ID, 'as_of': as_of, 'events': items[-100:], 'daily_states': states,
+            return {'resident_id': RESIDENT_ID, 'as_of': as_of, 'events': items if day_only else items[-100:], 'daily_states': states,
                     'event_count': len(items), 'daily_state_count': len(states), 'long_term_consolidation': 'not_run'}

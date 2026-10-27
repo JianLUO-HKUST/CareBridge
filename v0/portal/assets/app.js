@@ -41,6 +41,7 @@ function home() {
  <section class="section">${section('当日照护计划','全部计划','plans')}<div class="plan-card">${o.plan?taskRows(o.plan.tasks.slice(0,3)):empty('这个日期暂未提供计划样例，可切换演示日期。')}</div></section>
  <section class="section">${section('一起参与，一点进步')}<div class="module-grid"><a class="module-card" href="#activities" data-tab="garden">${badge('园艺共护')}<div class="plant-art">${icon('leaf')}</div><h3>让照护自然发生</h3><p>观察 · 回忆 · 共同决定</p><span>查看 ${o.garden_count} 次活动 ${icon('arrow')}</span></a><a class="module-card purple" href="#activities" data-tab="rhythm">${badge('节奏手愈','purple')}<div class="rhythm-art"><i></i><i></i><i></i><i></i><i></i></div><h3>跟着节奏动起来</h3><p>双手协同 · 节奏训练</p><span>查看 ${o.rhythm_count} 次记录 ${icon('arrow')}</span></a></div></section>
  <a class="capture-card" href="#handover">${icon('record')}<span><strong>交班待办卡</strong><small>核对事项，留下接班记录</small></span>${icon('arrow')}</a>
+ <a class="capture-card" href="#family">${icon('person')}<span><strong>家属今日摘要</strong><small>核对已确认内容，整理今日照护小记</small></span>${icon('arrow')}</a>
  <a class="memory-link" href="#memory">${icon('memory')}<span>照护记忆<small>连接长期档案与日常观察</small></span>${icon('arrow')}</a><p class="source-note">共享合成数据 v2.1 · 页面随演示日期更新</p>`;
 }
 function resident() {
@@ -74,7 +75,7 @@ function connections() {
 }
 function render() {
  if(!S.overview) return;
- const route=page(), pages={home,resident,plans,activities,records,memory,connections,rhythm:RhythmUI.panel,compose:CaptureUI.compose,handover:HandoverUI.panel};
+ const route=page(), pages={home,resident,plans,activities,records,memory,connections,rhythm:RhythmUI.panel,compose:CaptureUI.compose,handover:HandoverUI.panel,family:FamilyUI.panel};
  $('#app').innerHTML=route.startsWith('garden-run/')?LoopUI.garden():route.startsWith('review/')?NursingUI.review():(pages[route] || home)();
  const active=['records','memory','compose'].includes(route)||route.startsWith('review/')?'home':route.startsWith('garden-run/')||route==='rhythm'?'activities':route;
  $('.bottom-nav').innerHTML=[['home','home','首页'],['resident','person','档案'],['plans','calendar','计划'],['activities','leaf','活动']].map(([id,i,label])=>`<a href="#${id}" class="${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${icon(i)}<span>${label}</span></a>`).join('');
@@ -83,6 +84,7 @@ function render() {
  LoopUI.mount(route);
  CaptureUI.mount(route);
  HandoverUI.mount(route);
+ FamilyUI.mount(route);
  if(route==='connections' && !S.modules) refreshModules();
 }
 async function request(path, signal) { const r=await fetch(path,{signal}); const d=await r.json(); if(!r.ok) throw Error(d.error || '数据暂时无法读取'); return d; }

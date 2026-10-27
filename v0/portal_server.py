@@ -18,6 +18,7 @@ from care_loop import CareLoop
 from rhythm import RhythmService
 from capture import CaptureService
 from handover import HandoverService
+from family import family_summary
 
 ROOT = Path(__file__).resolve().parent
 DATA = manage.WORKSPACE / 'integration-fixtures/shared-mock-v2.1/source'
@@ -206,6 +207,10 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
             query = parse_qs(url.query)
             day = query.get('as_of', ['2026-08-28'])[0]
             try:
+                if path == '/api/v0/family':
+                    data.valid_day(day)
+                    if self.command in {'GET','HEAD'}: return self.json(200,family_summary(nursing,day,data.master))
+                    return self.json(405,{'error':'家属摘要只读'})
                 if path == '/api/v0/handover':
                     data.valid_day(day)
                     if self.command in {'GET','HEAD'}: return self.json(200,handover.board(day))
