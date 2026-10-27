@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import manage
 from nursing import NursingService, WorkflowError, latest_day
 from care_loop import CareLoop
+from rhythm import RhythmService
 
 ROOT = Path(__file__).resolve().parent
 DATA = manage.WORKSPACE / 'integration-fixtures/shared-mock-v2.1/source'
@@ -75,6 +76,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
     data = PortalData()
     nursing = nursing_service or NursingService()
     loop = CareLoop(nursing, data.master, health_port, garden_port)
+    rhythm = RhythmService(nursing)
     upstream = {'health_plan': f'http://127.0.0.1:{health_port}', 'plantcog': f'http://127.0.0.1:{garden_port}'}
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -93,7 +95,8 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
         if db.exists():
             with closing(sqlite3.connect(db.as_uri() + '?mode=ro', uri=True)) as conn:
                 counts = {t: conn.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0] for t in ['residents', 'intakes', 'events', 'facts']}
-        modules += [{'module': 'carememory', 'title': '照护记忆', 'status': 'ready' if counts else 'unavailable', 'integration_status': 'reviewed_nursing_connected', 'counts': counts}, {'module': 'rhythm_hand_heal', 'title': '节奏手愈', 'status': 'mock_history', 'integration_status': 'not_connected'}]
+        rhythm_ready=(ROOT/'runtime/modules/rhythm_hand_heal/js/carebridge-bridge.js').is_file()
+        modules += [{'module': 'carememory', 'title': '照护记忆', 'status': 'ready' if counts else 'unavailable', 'integration_status': 'reviewed_nursing_connected', 'counts': counts}, {'module': 'rhythm_hand_heal', 'title': '节奏手愈', 'status': 'ready' if rhythm_ready else 'unavailable', 'integration_status': 'rhythm_review_connected' if rhythm_ready else 'not_connected', 'camera_verified':False}]
         return {'modules': modules, 'cross_module_loop_connected': all(m['status']=='ready' for m in modules[:3])}
 
     class Handler(BaseHTTPRequestHandler):
@@ -193,6 +196,41 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
             query = parse_qs(url.query)
             day = query.get('as_of', ['2026-08-28'])[0]
             try:
+                if path == '/api/v0/rhythm' or path.startswith('/api/v0/rhythm/'):
+                    data.valid_day(day)
+                    parts=path.strip('/').split('/')
+                    if self.command in {'GET','HEAD'}:
+                        if path=='/api/v0/rhythm':return self.json(200,rhythm.list(day))
+                        if len(parts)==5 and parts[3]=='runs':return self.json(200,rhythm.get(parts[4]))
+                    elif self.command=='POST':
+                        payload=self.read_payload()
+                        if path=='/api/v0/rhythm/runs':return self.json(201,rhythm.launch(payload))
+                        if len(parts)==6 and parts[3]=='runs' and parts[5]=='trials':return self.json(200,rhythm.submit(parts[4],payload))
+                    return self.json(404,{'error':'训练接口不存在'})
+                if path.startswith('/modules/rhythm/'):
+                    if self.command not in {'GET','HEAD'}:return self.json(405,{'error':'此路径只读'})
+                    base=ROOT/'runtime/modules/rhythm_hand_heal'
+                    relative=path[len('/modules/rhythm/'): ] or 'index.html'
+                    file=(base/relative).resolve()
+                    if not file.is_relative_to(base.resolve()) or not file.is_file() or file.suffix not in {'.html','.js','.css','.png','.jpg','.mp4','.m4a'}:
+                        return self.json(404,{'error':'训练资源不存在'})
+                    mime=mimetypes.guess_type(file.name)[0] or 'application/octet-stream'
+                    if file.suffix in {'.html','.js','.css'}:mime+='; charset=utf-8'
+                    # Browser video seeking uses a single byte range.
+                    span=self.headers.get('Range')
+                    if span:
+                        import re
+                        match=re.fullmatch(r'bytes=(\d+)-(\d*)',span)
+                        size=file.stat().st_size
+                        if not match:return self.json(416,{'error':'不支持该资源范围'})
+                        start=int(match[1]);end=min(int(match[2]) if match[2] else size-1,size-1)
+                        if start>end:return self.json(416,{'error':'资源范围无效'})
+                        self.send_response(206);self.send_header('Content-Type',mime);self.send_header('Accept-Ranges','bytes');self.send_header('Content-Range',f'bytes {start}-{end}/{size}');self.send_header('Content-Length',str(end-start+1));self.end_headers()
+                        if self.command!='HEAD':
+                            with file.open('rb') as stream:
+                                stream.seek(start);self.wfile.write(stream.read(end-start+1))
+                        return
+                    return self.send_bytes(200,file.read_bytes(),mime)
                 if path.startswith('/api/v0/'):
                     if path == '/api/v0/loop' or path.startswith('/api/v0/loop/'):
                         data.valid_day(day)

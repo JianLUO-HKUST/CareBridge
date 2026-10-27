@@ -18,7 +18,7 @@ const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" width="21" height=
 const badge = (s, type='') => `<span class="badge ${type}">${esc(s)}</span>`;
 const fmtDate = s => `${Number(s.slice(5,7))}月${Number(s.slice(8,10))}日`;
 const pct = v => Number.isFinite(v) ? `${Math.round(v * 100)}%` : '未记录';
-const S = {day:new URLSearchParams(location.search).get('as_of') || '2026-08-28', overview:null, activities:null, records:[], nursing:null, memory:null, loop:null, tab:'garden', modules:null};
+const S = {day:new URLSearchParams(location.search).get('as_of') || '2026-08-28', overview:null, activities:null, records:[], nursing:null, memory:null, loop:null, rhythm:null, tab:'garden', modules:null};
 let controller;
 function page() { return location.hash.slice(1) || 'home'; }
 function heading(title, sub) { return `<div class="page-heading"><div><h1>${title}</h1><p>${sub}</p></div><button class="date-button" data-action="scene">${icon('calendar')} ${fmtDate(S.day)}</button></div><div class="replay-label">${S.day <= '2026-08-30'?'共享历史回放 · 本次录入单独标记':'本次演示录入 · 共享历史保留原日期'}</div>`; }
@@ -54,8 +54,8 @@ function plans() {
 }
 function activities() {
  const a=S.activities, garden=S.tab==='garden', list=[...(garden?a.garden:a.rhythm)].reverse();
- return heading('活动与训练','从参与中，发现细小而持续的变化')+LoopUI.activities()+`<section class="section"><h2>共享历史活动</h2></section><div class="activity-tabs"><button data-tab="garden" class="${garden?'active':''}">${icon('leaf')} 园艺共护</button><button data-tab="rhythm" class="${!garden?'active':''}">${icon('music')} 节奏手愈</button></div>
- <div class="section-head"><h2>${garden?'共同照料，自然参与':'双手协同，跟随节奏'}</h2>${badge(garden?'共享活动档案':'历史 Mock',garden?'':'purple')}</div><p class="module-description">${garden?'观察植物、唤起回忆，把老人的选择留在每一次活动里。':'训练功能待队友源码接入；先用共享数据回看训练表现。'}</p>
+ return heading('活动与训练','从参与中，发现细小而持续的变化')+`<a class="button secondary" href="#rhythm">${icon('music')} 进入节奏手愈与结果核对 ${icon('arrow')}</a>`+LoopUI.activities()+`<section class="section"><h2>共享历史活动</h2></section><div class="activity-tabs"><button data-tab="garden" class="${garden?'active':''}">${icon('leaf')} 园艺共护</button><button data-tab="rhythm" class="${!garden?'active':''}">${icon('music')} 节奏手愈</button></div>
+ <div class="section-head"><h2>${garden?'共同照料，自然参与':'双手协同，跟随节奏'}</h2>${badge(garden?'共享活动档案':'历史 Mock',garden?'':'purple')}</div><p class="module-description">${garden?'观察植物、唤起回忆，把老人的选择留在每一次活动里。':'实时训练入口已接入，以下保留共享Mock历史，不与新训练混合。'}</p>
  ${garden?`<a class="button secondary" href="/workbench/garden?as_of=${S.day}">${icon('leaf')} 打开园艺活动工作台 ${icon('arrow')}</a><p class="source-note">独立活动演示 · 新活动结果暂未回写主平台</p>`:''}
  <div class="section-head"><h2>活动记录</h2><span class="activity-count">截至 ${fmtDate(S.day)} · ${list.length} 次</span></div>${list.map(s=>garden?`<button class="activity-item" data-garden="${esc(s.activity_id)}"><div class="activity-top"><span class="tile-icon">${icon('leaf')}</span><div><h3>${esc(s.input.garden_context.plant_name)} · 园艺共护</h3><span class="activity-date">${fmtDate(s.activity_time)} ${esc(s.activity_time.slice(11,16))}</span></div>${icon('arrow')}</div><p>${esc(s.output.activity_record.elder_confirmed_decision)}</p><div class="inline-stats"><span>${s.input.session_context.planned_duration_min} 分钟计划时长</span><span>${s.output.activity_record.completed_blocks.length} 个活动环节</span>${badge(s.output.activity_record.confirmation.status==='confirmed'?'已确认':'待确认')}</div></button>`:`<button class="activity-item" data-rhythm="${esc(s.session_id)}"><div class="activity-top"><span class="tile-icon">${icon('music')}</span><div><h3>双手节奏训练</h3><span class="activity-date">${fmtDate(s.started_at)} ${esc(s.started_at.slice(11,16))}</span></div>${icon('arrow')}</div><div class="inline-stats"><span>总准确率 <strong>${pct(s.output.overall_accuracy)}</strong></span><span>训练 ${Math.floor(s.output.training_duration_s/60)}分${s.output.training_duration_s%60}秒</span></div><p>${esc(s.care_context.note)}</p></button>`).join('') || empty('截至这个日期，尚无活动记录。')}`;
 }
@@ -67,13 +67,13 @@ function records() {
 function memory() { return NursingUI.memory(); }
 function connections() {
  const m=S.modules;
- return heading('应用连接','逐步连接，保留每个模块已有的能力')+`<div class="list-card">${m?m.modules.map(x=>`<div class="status-item"><span class="tile-icon">${icon(x.module==='plantcog'?'leaf':x.module==='carememory'?'memory':x.module==='health_plan'?'calendar':'music')}</span><div class="status-copy"><strong>${esc(x.title)}</strong><p>${esc({independent_workspace:'独立工作台已接入入口',reviewed_loop_connected:'计划审核、园艺确认与结果回写已连通',reviewed_nursing_connected:'护理确认、事件与日记忆已连通',not_connected:x.module==='carememory'?'长期存储已准备，分析接口待接入':'预留训练接口，共享历史可查看'}[x.integration_status])}</p></div>${badge({ready:'可打开',storage_ready:'已准备',mock_history:'待接入',unavailable:'未启动'}[x.status],x.status==='unavailable'?'amber':'gray')}</div>`).join(''):empty('正在检查本地模块…')}</div><p class="module-description">护理录入、护工确认和照护记忆已连通。动态健康计划与园艺结果回写已接通；节奏手愈保留接口及共享历史。</p><button class="button secondary" data-action="refresh-modules">${icon('link')} 重新检查连接</button>`;
+ return heading('应用连接','逐步连接，保留每个模块已有的能力')+`<div class="list-card">${m?m.modules.map(x=>`<div class="status-item"><span class="tile-icon">${icon(x.module==='plantcog'?'leaf':x.module==='carememory'?'memory':x.module==='health_plan'?'calendar':'music')}</span><div class="status-copy"><strong>${esc(x.title)}</strong><p>${esc({independent_workspace:'独立工作台已接入入口',reviewed_loop_connected:'计划审核、园艺确认与结果回写已连通',reviewed_nursing_connected:'护理确认、事件与日记忆已连通',rhythm_review_connected:'三种训练入口、结果回传与护工确认已接入',not_connected:x.module==='carememory'?'长期存储已准备，分析接口待接入':'预留训练接口，共享历史可查看'}[x.integration_status])}</p></div>${badge({ready:'可打开',storage_ready:'已准备',mock_history:'待接入',unavailable:'未启动'}[x.status],x.status==='unavailable'?'amber':'gray')}</div>`).join(''):empty('正在检查本地模块…')}</div><p class="module-description">护理录入、护工确认和照护记忆已连通。动态健康计划与园艺结果回写已接通；节奏手愈已接入训练与结果确认，共享历史独立保留。</p><button class="button secondary" data-action="refresh-modules">${icon('link')} 重新检查连接</button>`;
 }
 function render() {
  if(!S.overview) return;
- const route=page(), pages={home,resident,plans,activities,records,memory,connections,compose:NursingUI.compose};
+ const route=page(), pages={home,resident,plans,activities,records,memory,connections,rhythm:RhythmUI.panel,compose:NursingUI.compose};
  $('#app').innerHTML=route.startsWith('garden-run/')?LoopUI.garden():route.startsWith('review/')?NursingUI.review():(pages[route] || home)();
- const active=['records','memory','compose'].includes(route)||route.startsWith('review/')?'home':route.startsWith('garden-run/')?'activities':route;
+ const active=['records','memory','compose'].includes(route)||route.startsWith('review/')?'home':route.startsWith('garden-run/')||route==='rhythm'?'activities':route;
  $('.bottom-nav').innerHTML=[['home','home','首页'],['resident','person','档案'],['plans','calendar','计划'],['activities','leaf','活动']].map(([id,i,label])=>`<a href="#${id}" class="${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${icon(i)}<span>${label}</span></a>`).join('');
  $('#connection-button').innerHTML=icon('link');
  NursingUI.mount(route);
@@ -85,8 +85,8 @@ async function load() {
  controller?.abort(); controller=new AbortController();
  try {
  const q=`?as_of=${encodeURIComponent(S.day)}`;
- const [o,a,r,n,m,l]=await Promise.all(['/api/v0/overview','/api/v0/activities','/api/v0/records','/api/v0/nursing','/api/v0/memory','/api/v0/loop'].map(p=>request(p+q,controller.signal)));
- S.overview=o; S.activities=a; S.records=r.items; S.nursing=n; S.memory=m; S.loop=l; render();
+ const [o,a,r,n,m,l,rh]=await Promise.all(['/api/v0/overview','/api/v0/activities','/api/v0/records','/api/v0/nursing','/api/v0/memory','/api/v0/loop','/api/v0/rhythm'].map(p=>request(p+q,controller.signal)));
+ S.overview=o; S.activities=a; S.records=r.items; S.nursing=n; S.memory=m; S.loop=l; S.rhythm=rh; render();
  } catch(e) { if(e.name!=='AbortError') $('#app').innerHTML=`<div class="empty"><h2>暂时无法读取数据</h2><p>${esc(e.message)}</p><a class="button" href="/?as_of=2026-08-28">回到默认演示</a></div>`; }
 }
 async function refreshModules() { try { S.modules=await request('/api/v0/modules'); if(page()==='connections')render(); } catch(e) { toast(e.message); } }
@@ -135,7 +135,7 @@ document.addEventListener('click',async e=>{
  }
  if(b.dataset.task) {const t=S.overview.plan.tasks.find(x=>String(x.id)===b.dataset.task);detail(t.title,block(`${t.time} · ${t.type}`,esc(t.detail))+block('任务理由',esc(t.reason))+block('记录状态',S.overview.plan.feedback.taskId===t.id?esc(S.overview.plan.feedback.note):'样例计划中尚无该任务的执行反馈。'));}
  if(b.dataset.garden) {const s=S.activities.garden.find(x=>x.activity_id===b.dataset.garden),o=s.output;detail(`${s.input.garden_context.plant_name} · 园艺记录`,block('老人确认的选择',esc(o.activity_record.elder_confirmed_decision))+block('本次活动观察',o.activity_record.confirmed_activity_facts.map(x=>`<p>${esc(x)}</p>`).join(''))+block('下次接续',esc(o.next_session_hook.opening_prompt))+block('确认状态',o.activity_record.confirmation.status==='confirmed'?'老人及护工已确认':'待确认'));}
- if(b.dataset.rhythm) {const s=S.activities.rhythm.find(x=>x.session_id===b.dataset.rhythm),o=s.output;detail('节奏训练 · 历史样例',block(fmtDate(s.started_at),`<dl class="info-grid"><dt>左手准确率</dt><dd>${pct(o.left_hand_accuracy)}</dd><dt>右手准确率</dt><dd>${pct(o.right_hand_accuracy)}</dd><dt>总体准确率</dt><dd>${pct(o.overall_accuracy)}</dd><dt>异步任务准确率</dt><dd>${pct(o.async_task_accuracy)}</dd><dt>平均节奏偏差</dt><dd>${o.average_rhythm_deviation_ms} ms</dd><dt>实际训练时长</dt><dd>${o.training_duration_s} 秒</dd></dl>`)+block('护理观察',esc(s.care_context.note))+`<p class="source-note">共享合成训练数据 · 摄像头训练功能尚未接入</p>`);}
+ if(b.dataset.rhythm) {const s=S.activities.rhythm.find(x=>x.session_id===b.dataset.rhythm),o=s.output;detail('节奏训练 · 历史样例',block(fmtDate(s.started_at),`<dl class="info-grid"><dt>左手准确率</dt><dd>${pct(o.left_hand_accuracy)}</dd><dt>右手准确率</dt><dd>${pct(o.right_hand_accuracy)}</dd><dt>总体准确率</dt><dd>${pct(o.overall_accuracy)}</dd><dt>异步任务准确率</dt><dd>${pct(o.async_task_accuracy)}</dd><dt>平均节奏偏差</dt><dd>${o.average_rhythm_deviation_ms} ms</dd><dt>实际训练时长</dt><dd>${o.training_duration_s} 秒</dd></dl>`)+block('护理观察',esc(s.care_context.note))+`<p class="source-note">共享合成训练历史 · 本次摄像头训练请从节奏手愈入口开展</p>`);}
  if(b.dataset.record) {const {raw:r,draft:d}=S.records.find(x=>x.raw.input_id===b.dataset.record);detail('护理记录详情',block('原始观察',esc(r.content))+block('整理状态',review(d))+block('结构化结果',friendlyObject(d?.structured_record))+`<p class="source-note">此处为共享样例回看，原有审核状态保留。本次新增护理记录请从上方入口填写并审核。</p>`);}
 });
 $('#connection-button').addEventListener('click',()=>{location.hash='connections';});

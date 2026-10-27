@@ -770,6 +770,222 @@
           "bytes": 53701
         }
       ]
+    },
+    "rhythm_hand_heal": {
+      "repository": "YinuoQIN/Rhythm-Hand-Heal",
+      "commit": "656722206ddba9a3e63ab2646375053b1dca4838",
+      "path": "tmp/integration-audit-2026-10-27/rhythm-hand-heal",
+      "checkout_type": "git",
+      "files": [
+        {
+          "path": ".gitignore",
+          "sha256": "27a7f80d34cc72d45bd83665e384ee8a1c91da2b99edf855a6095de2d93eaa98"
+        },
+        {
+          "path": "CHANGELOG.md",
+          "sha256": "c6fc3012ba4f1a9547e78a948db9cd5f020b81d9c79418bfd8c6b744f8d7990e"
+        },
+        {
+          "path": "README.md",
+          "sha256": "913b508425146428f283949f0eb516c20509e7f93115c1811f8deafa98a4db81"
+        },
+        {
+          "path": "camera/gesture.js",
+          "sha256": "5e1be808e0e79113e57b4d39e3b01b6de912c34d981ae529a5ff90af9af6ec3c"
+        },
+        {
+          "path": "camera/hands.js",
+          "sha256": "99748ae955ea845846f60c910cec195db2f6948bf05256206bdeab2fa0f69462"
+        },
+        {
+          "path": "camera/index.js",
+          "sha256": "b08658f337f429e9e206973d5ce97b57b501d7c9ca58e98171a1cc5ddd3d7d2e"
+        },
+        {
+          "path": "camera/stream.js",
+          "sha256": "dcc3fdc31c503068e371820690cdc8acf5867a19a1fddbfdb47f3f31650dce27"
+        },
+        {
+          "path": "css/common.css",
+          "sha256": "e715653dd6e0f4d0e08b3f468118e76e966724d9f64d7ccab0c7cb077f8f8165"
+        },
+        {
+          "path": "css/experiment.css",
+          "sha256": "690762f1db9b25702d99552dcfe71d41541ec84f43c783c340522866acd21a18"
+        },
+        {
+          "path": "css/home.css",
+          "sha256": "e181c94ee60745a7f25d37e1a4957bbf41dea918aec39176e0f5b0b60c3f848a"
+        },
+        {
+          "path": "css/settings.css",
+          "sha256": "3855c5f4889b521b348757e61f1b651b114a19dd910b84985b710a4a2bd2e738"
+        },
+        {
+          "path": "css/side-panel.css",
+          "sha256": "e1383d09b3a2477d711783e70facff2e30be126c4514bbbf69579b9ec0156711"
+        },
+        {
+          "path": "css/speed.css",
+          "sha256": "77e55b5f54a5baf0dfd0094feba5847801860772ad5d5886403e1e8603c49a57"
+        },
+        {
+          "path": "css/train-async.css",
+          "sha256": "fd0cc883e900be9c0ab6870ef61b0d81ac9427699d79a3b3332feceed7ea5c45"
+        },
+        {
+          "path": "css/train-sync.css",
+          "sha256": "341b7bfc2b528e7af5789e941352ff3f5026e70519cd64018311ae8f3836e3cc"
+        },
+        {
+          "path": "index.html",
+          "sha256": "2706aefc58ee0447c04b6adf7ab7b53d47356e45dccd73a242291b96d010ef67"
+        },
+        {
+          "path": "js/audio.js",
+          "sha256": "c0a17cc570a4afe37de79bceb8457135867b2121e2ea849867856a80e208b986"
+        },
+        {
+          "path": "js/constants.js",
+          "sha256": "d44e8c57e421946d59481e2205ebba3935adc7a82cb1b6948b493977a91dcccd"
+        },
+        {
+          "path": "js/experiment-page.js",
+          "sha256": "c0bde805ad485ba3e4f84688edb581bd2c0eaa18bc45ce0158d6089d3470fccf"
+        },
+        {
+          "path": "js/experiment.js",
+          "sha256": "a3514a41d8d54fbcb7530b47fabdbb2545e561125a91aa95e152e85e7509b354"
+        },
+        {
+          "path": "js/input.js",
+          "sha256": "39802d2d3d6f0a6b4341e16aed2cc82d645bace0a447baf255175d8a61ec41c0"
+        },
+        {
+          "path": "js/metrics.js",
+          "sha256": "767bef3d0678032843e3b1c68145c20d8b779ba06a42898c94382ffe37590b6a"
+        },
+        {
+          "path": "js/phase1.js",
+          "sha256": "1e554020f945741eec50c96e630cd1e861f1f94a59ecbfd903a5651fe540afcb"
+        },
+        {
+          "path": "js/phase2.js",
+          "sha256": "5e5f55eef8a0881600eab6c8593b667ca2c191c4a60fa1dd0e836001856ee450"
+        },
+        {
+          "path": "js/phase3.js",
+          "sha256": "1dbc345115e8b04fe69ed840d4f282bfdf8960a91bf0fffaf21ee04782c75b9c"
+        },
+        {
+          "path": "js/phone-shell.js",
+          "sha256": "7b8e24d20f90f5111dc1a304f4729309d1834222ca6de0276664715d090bba07"
+        },
+        {
+          "path": "js/round-stats.js",
+          "sha256": "1706e3b1231c3143babf99a49cff460063a012331e3c5936d33dd07db8976101"
+        },
+        {
+          "path": "js/settings.js",
+          "sha256": "3a50b284c765b765a0a1d8d33354eb8e1df86c1581d5da9c46a724ffd14e7655"
+        },
+        {
+          "path": "js/speed.js",
+          "sha256": "c116701da0d067c591384c857271398104f009ebef3ad76d518a4906b75cf9ca"
+        },
+        {
+          "path": "js/train-async.js",
+          "sha256": "ad99a226ea8cb96a16a53fd7d4ccca449854f0836982dd9b8d6990f4dee4763a"
+        },
+        {
+          "path": "js/train-sync.js",
+          "sha256": "0382f91ed90a07fc931df1e2d1ff27cf1ccebeb6ac24a04a5c98b7c0fcbf8b9b"
+        },
+        {
+          "path": "pages/experiment.html",
+          "sha256": "7f2b70f35975d609b8827a7a2576c94ee1d44d559b0a6cd1608e512482b0b073"
+        },
+        {
+          "path": "pages/settings.html",
+          "sha256": "df8f7dfe7c1696ecc86f69b87bb1b820e3cc42bc0077f4197696aaa6696d0239"
+        },
+        {
+          "path": "pages/speed.html",
+          "sha256": "cf3ca66a4cef7d173ee9190559325e8769028600520549d21839acc6cdbb5fed"
+        },
+        {
+          "path": "pages/train-async-advanced.html",
+          "sha256": "4bf2dcf925213876c691a994d322c238b832f33d762d38a0b5af038e2dfa23bc"
+        },
+        {
+          "path": "pages/train-async-basic.html",
+          "sha256": "703b708976777d29fccf34cacfa327efb7886a0b8c86d215e3b5c889672bcd2c"
+        },
+        {
+          "path": "pages/train-sync.html",
+          "sha256": "ada4d540a42878e76038c35ab5f2008086af78491aa52f4c03342fb54b18948a"
+        },
+        {
+          "path": "static/audio/bgm/kid.m4a",
+          "sha256": "d8367855f26574ade4484d7c7e7be2819aeb8458bd92fc7d362ee1c093404f1c"
+        },
+        {
+          "path": "static/audio/bgm/music.m4a",
+          "sha256": "220e99779f493d7e4c9a71af26bea73d88a5f6b2656c95ace9fe04b9c672f21f"
+        },
+        {
+          "path": "static/images/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "static/images/clap1.png",
+          "sha256": "0b4bc71b8c8a0688972665c6891233e7e3b573b5c94a2001b2ae52a83c6c65b7"
+        },
+        {
+          "path": "static/images/clap2.png",
+          "sha256": "1a8ebdadc5907d3ab12789d89992b6f105f3b9d47f754ef15ea9819f147ddc6c"
+        },
+        {
+          "path": "static/images/dot.png",
+          "sha256": "82777423d67274070dcda60c0949a2e02a0319a7fa6fd105f97b1ed7f819c7d9"
+        },
+        {
+          "path": "static/images/fist1.png",
+          "sha256": "f911f3a42d7e752322bfdcb0008336ee6a1d55a3e7c1d7a75b7c11cc04937cae"
+        },
+        {
+          "path": "static/images/fist2.png",
+          "sha256": "83622c292bcec2911dab8393a5e47b8cc1090866549c7340c50517748206c50f"
+        },
+        {
+          "path": "static/images/kid.jpg",
+          "sha256": "458f8a74d1e126140aafe6bbcb9e7cb009684b3db6c8fe1203d6ebd72fab1eb7"
+        },
+        {
+          "path": "static/images/kid.mp4",
+          "sha256": "1ae4e2e71fc906b29265c5f7e8e6ef2126fae33f8a68a5752176ac5c2f0e71dc"
+        },
+        {
+          "path": "static/images/kid1.png",
+          "sha256": "100d941abc774f185f72e133e23359ea89aa94fb110fd74c999b367f63737bf9"
+        },
+        {
+          "path": "static/images/kid2.jpg",
+          "sha256": "d69f8644ad4394cdf6cce64d34dc5e170f1f15774ead546d171244ecfcc2c881"
+        },
+        {
+          "path": "static/images/kid3.jpg",
+          "sha256": "298cc3766c54e9f785d660c65add84ef5342343c5076d884c9a656f59a4775e2"
+        },
+        {
+          "path": "static/images/kid4.jpg",
+          "sha256": "9b7da61012b136cc2f32a4f22ec2f50f1bddd292ce986c16f3b7060ee46efbe6"
+        },
+        {
+          "path": "static/images/rhythm-hand-healing-ui-schematic.png",
+          "sha256": "faf4c81ef6bd782c02379b13ba5b8ad299d3009f9ac535f43ffa5720172226ae"
+        }
+      ]
     }
   }
 }

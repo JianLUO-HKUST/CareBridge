@@ -13,7 +13,7 @@ from unittest.mock import patch
 import launch
 import manage
 from care_loop import CareLoop, BLOCKS
-from nursing import NursingService, RESIDENT_ID, WorkflowError, latest_day
+from nursing import NursingService, RESIDENT_ID, WorkflowError, latest_day, now
 from portal_server import PortalData
 
 
@@ -31,6 +31,7 @@ class LoopTests(unittest.TestCase):
         self.service = NursingService(self.root / 'carememory.sqlite')
         self.children = []
         self.log = (self.root / 'nodes.log').open('w', encoding='utf-8')
+        self.addCleanup(self.cleanup_resources)
         modules = launch.prepare_modules(manage.read_json(manage.V0 / 'config/repositories.lock.json'), self.root / 'modules')
         ports = [port(), port()]
         env = {k:v for k,v in os.environ.items() if not k.startswith(('OPENAI_', 'DEEPSEEK_', 'SUPABASE_', 'AI_', 'GARDEN_AI_'))}
@@ -41,11 +42,11 @@ class LoopTests(unittest.TestCase):
             launch.wait_ready(f'http://127.0.0.1:{number}{endpoint}', child)
         self.loop = CareLoop(self.service, PortalData().master, *ports)
         self.day = latest_day()
-        row = self.service.create(dict(resident_id=RESIDENT_ID, observed_at=self.day+'T09:00:00+08:00', note='【隔离测试】观察薄荷', caregiver_label='测试护工', idempotency_key=str(uuid.uuid4()), generate_draft=False))
+        row = self.service.create(dict(resident_id=RESIDENT_ID, observed_at=now(), note='【隔离测试】观察薄荷', caregiver_label='测试护工', idempotency_key=str(uuid.uuid4()), generate_draft=False))
         row = self.service.save_draft(row['observation_id'],row['revision'],[dict(category='activity',predicate='活动观察',value='观察薄荷',source_excerpt='观察薄荷')])
         self.service.confirm(row['observation_id'], row['revision'])
 
-    def tearDown(self):
+    def cleanup_resources(self):
         for child in self.children:
             child.terminate()
             child.wait(timeout=10)

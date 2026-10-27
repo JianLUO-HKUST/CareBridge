@@ -135,9 +135,18 @@ class CareLoop:
                      'source_refs':[s['source_ref'] for s in e['sources']]} for e in memory['events']]
         with self.nursing.store() as store:
             sessions = [json.loads(r[0]) for r in store.execute('SELECT normalized_json FROM v0_activity_memory WHERE substr(occurred_at,1,10)<=? ORDER BY occurred_at,activity_id', (day,))]
-        projection = {'evidence_events':evidence, 'session_support':sessions,
+            exists=store.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='v0_rhythm_trials'").fetchone()
+            training=[json.loads(r[0]) for r in store.execute("SELECT t.raw_json FROM v0_rhythm_trials t JOIN v0_nursing n USING(observation_id) WHERE n.stage='confirmed' AND substr(t.occurred_at,1,10)<=? ORDER BY t.occurred_at",(day,))] if exists else []
+        # Plan from the caregiver-confirmed interpretation, never silently override
+        # an edited observation with the original camera metric snapshot.
+        reviewed_training=[]
+        for trial in training[-10:]:
+            source='rhythm:trial:'+trial['trial_id']
+            linked=[e for e in evidence if source in e['source_refs']]
+            if linked:reviewed_training.append({'trial_id':trial['trial_id'],'phase_code':trial['phase_code'],'started_at':trial['started_at'],'ended_at':trial['ended_at'],'source_ref':source,'evidenceIds':[e['memory_id'] for e in linked],'confirmed_observations':[e['statement'] for e in linked]})
+        projection = {'evidence_events':evidence, 'session_support':sessions, 'training_results':reviewed_training,
                       'activityTolerance':self.master['usual']['activity'],
-                      'cognitiveTraining':'只把本次园艺支持情况用于下一次照护，不是认知诊断；实时节奏训练未接入。',
+                      'cognitiveTraining':'本次园艺支持情况和已确认的节奏训练表现只用于日常任务建议，不是认知诊断；准确率为0–100百分数，时间偏差是相对本轮首拍的平均绝对延迟。',
                       'emotionalPreference':'；'.join(self.master['preferences']),
                       'riskPattern':'当日测量未由本接口提供，禁止编造。',
                       'familyInteraction':self.master['emergency_contact']['usual_contact_pattern']}

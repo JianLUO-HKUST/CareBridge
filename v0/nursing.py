@@ -348,7 +348,11 @@ class NursingService:
                     row = self._row(store, obs_id)
                     if row['stage'] != 'confirmed':
                         continue
-                    sources.append({k: self._public(row)[k] for k in ('observation_id', 'source_ref', 'note', 'observed_at', 'caregiver_label', 'confirmed_at', 'draft_origin')})
+                    source={k: self._public(row)[k] for k in ('observation_id', 'source_ref', 'note', 'observed_at', 'caregiver_label', 'confirmed_at', 'draft_origin')}
+                    exists=store.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='v0_rhythm_trials'").fetchone()
+                    training=store.execute('SELECT trial_id FROM v0_rhythm_trials WHERE observation_id=?',(obs_id,)).fetchone() if exists else None
+                    if training:source.update(module='rhythm_hand_heal',draft_origin='rhythm_hand_heal',source_ref='rhythm:trial:'+training[0])
+                    sources.append(source)
                 items.append({**event, 'sources': sources})
             states = [s for s in store.load_daily_states() if s['resident_id'] == RESIDENT_ID and s['date'] <= as_of]
             return {'resident_id': RESIDENT_ID, 'as_of': as_of, 'events': items[-100:], 'daily_states': states,

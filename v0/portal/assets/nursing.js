@@ -2,7 +2,7 @@
 const NursingUI = (() => {
  const categories={activity:'活动',health:'健康观察',sleep:'睡眠',social:'社交',mood_signal:'情绪与参与',care_delivery:'照护记录',context:'环境情境'};
  const stages={saved:'原文已保存',extracting:'AI整理中',draft_ready:'待护工确认',extraction_failed:'整理待完成',confirmed:'已写入记忆'};
- const originLabel=o=>({llm:'AI草稿',llm_edited:'AI草稿经护工调整',manual:'人工整理',plantcog:'园艺确认结果'}[o] || '待整理');
+ const originLabel=o=>({llm:'AI草稿',llm_edited:'AI草稿经护工调整',manual:'人工整理',plantcog:'园艺确认结果',rhythm_hand_heal:'节奏训练结果'}[o] || '待整理');
  const cache=new Map(), fetching=new Set(), dirty=new Set(), editing=new Map(), errors=new Map();
  let timer, composeDraft=null, saving=false, lastRoute=null;
  const q=()=>`?as_of=${encodeURIComponent(S.day)}`;

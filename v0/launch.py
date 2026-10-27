@@ -73,7 +73,8 @@ def prepare_modules(lock, modules=None):
     modules = Path(modules or HERE / 'runtime/modules').resolve()
     if not modules.is_relative_to((HERE / 'runtime').resolve()):
         raise RuntimeError('模块运行副本必须位于独立运行目录')
-    for key in ('health_plan', 'plantcog'):
+    for key in ('health_plan', 'plantcog', 'rhythm_hand_heal'):
+        if key not in lock['repositories']: continue
         entry = lock['repositories'][key]
         source = manage.workspace_path(entry['path'])
         target = modules / key
@@ -107,6 +108,9 @@ def prepare_modules(lock, modules=None):
         raise RuntimeError('园艺服务启动方式变化，需重新核对')
     index.write_text(code.replace('app.listen(PORT, () =>', "app.listen(PORT, '127.0.0.1', () =>"), encoding='utf-8')
     adapt_modules(modules)
+    if 'rhythm_hand_heal' in lock['repositories']:
+        from rhythm_adapter import adapt_rhythm
+        adapt_rhythm(modules / 'rhythm_hand_heal')
     return modules
 
 
