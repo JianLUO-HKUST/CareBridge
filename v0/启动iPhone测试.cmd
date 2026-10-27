@@ -1,15 +1,23 @@
 @echo off
-chcp 65001 >nul
 setlocal
-set PYTHONIOENCODING=utf-8
+chcp 65001 >nul
+set "PYTHONIOENCODING=utf-8"
 pushd "%~dp0.."
-echo 此操作会经Cloudflare生成临时HTTPS地址，供iPhone访问合成演示数据。
-echo 请先关闭普通CareBridge启动窗口。原始音频、图片和页面请求会经过Cloudflare。
-echo 测试需临时账号密码；不要填写真实老人信息或转发密码。
-choice /c YN /n /m "是否开启本次外网测试入口？[Y/N] "
-if errorlevel 2 goto done
-python v0/iphone_test.py --connect
-pause
+if errorlevel 1 goto path_error
+where python >nul 2>nul
+if errorlevel 1 goto python_error
+python -u v0/iphone_test.py --prompt
+set "CAREBRIDGE_PHONE_EXIT=%ERRORLEVEL%"
+echo.
+echo CareBridge phone test stopped. Exit code: %CAREBRIDGE_PHONE_EXIT%
+goto done
+:python_error
+echo Python was not found. Please contact the project maintainer.
+goto done
+:path_error
+echo The CareBridge project folder could not be opened.
 :done
+echo This window stays open so you can read any error above.
+pause
 popd
 endlocal

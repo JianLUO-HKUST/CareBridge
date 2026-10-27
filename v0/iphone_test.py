@@ -21,8 +21,19 @@ from phone_gateway import create_gateway
 def main():
     parser=argparse.ArgumentParser(description='受保护的iPhone临时HTTPS测试入口')
     parser.add_argument('--connect',action='store_true',help='明确允许经Cloudflare开放本次受密码保护的合成演示服务')
+    parser.add_argument('--prompt',action='store_true',help='在Python中显示中文说明并由用户确认开启')
     parser.add_argument('--cloudflared',type=Path)
     args=parser.parse_args()
+    if args.prompt and not args.connect:
+        print('此操作会经Cloudflare生成临时HTTPS地址，供iPhone访问合成演示数据。',flush=True)
+        print('请先关闭普通CareBridge启动窗口。页面、照片和录音请求会经过Cloudflare。',flush=True)
+        print('测试需临时账号密码；请只使用合成数据，不转发密码。',flush=True)
+        try:answer=input('是否开启本次外网测试入口？[Y/N] ').strip().lower()
+        except (EOFError,KeyboardInterrupt):
+            print('\n未获得确认，没有建立外部连接。');return 0
+        if answer not in {'y','yes'}:
+            print('已取消，没有建立外部连接。');return 0
+        args.connect=True
     client=args.cloudflared or shutil.which('cloudflared') or launch.HERE.parent/'tmp/iphone-test-tools/cloudflared.exe'
     if not args.connect:
         print('未建立外部连接。开启需显式使用--connect；访问流量将经过Cloudflare。')

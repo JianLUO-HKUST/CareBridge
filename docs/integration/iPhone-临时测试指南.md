@@ -38,6 +38,8 @@
 
 49项完整回归通过；交班实时链接修改后4项交班专项通过。HTTP Basic在真实Safari上的登录、Cloudflare连通性与硬件权限仍待开启入口后验证。
 
+启动修复：Windows实际cmd复现UTF-8中文/LF批处理解析错误，会把中文提示片段误当命令并退出。现改为ASCII＋CRLF薄启动器，中文与确认交给Python处理；所有正常退出/报错路径保留pause与退出码。新增真实cmd取消路径回归，输入N可正确取消、保留诊断并且不联网；`.gitattributes`固定cmd为CRLF。外网连通性仍不因启动脚本修复而视为已验收。
+
 补修交班旧计划来源链接：加入`live=1`，使手机和电脑均返回对应日期的实时账本，而非工作台默认历史样例。
 
 参考：[Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)、[官方发行与校验值](https://github.com/cloudflare/cloudflared/releases/tag/2026.10.4)、[Safari MediaRecorder说明](https://webkit.org/blog/11353/mediarecorder-api/)。
