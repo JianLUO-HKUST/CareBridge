@@ -151,5 +151,15 @@ const CaptureUI=(()=>{
  });
  window.addEventListener('hashchange',()=>{if(!atCompose()){micGeneration++;clearTimeout(pollTimer);if(recorder?.state==='recording')stopRecording();if(dirty)persist().catch(()=>{});}});
  window.addEventListener('beforeunload',e=>{if(recorder?.state==='recording'||uploading||retryFile||dirty){e.preventDefault();e.returnValue='';}});
- return {compose,mount,evidence,eventLinks};
+ async function resume(id){
+  if(uploading||submitting||micStarting||recorder?.state==='recording')throw Error('请先完成当前采集操作');
+  await persist();await queue;
+  const row=await api('/'+encodeURIComponent(id));
+  if(row.stage==='committed')throw Error('材料已提交，请刷新交班卡查看审核记录');
+  clearTimeout(saveTimer);clearTimeout(pollTimer);captureGeneration++;
+  bundle=null;draft=null;touched.clear();dirty=false;retryFile=null;
+  merge(row);localStorage.setItem(keyName,id);error='';
+  if(atCompose())render();else location.hash='compose';
+ }
+ return {compose,mount,evidence,eventLinks,resume};
 })();

@@ -17,6 +17,7 @@ from nursing import NursingService, WorkflowError, latest_day
 from care_loop import CareLoop
 from rhythm import RhythmService
 from capture import CaptureService
+from handover import HandoverService
 
 ROOT = Path(__file__).resolve().parent
 DATA = manage.WORKSPACE / 'integration-fixtures/shared-mock-v2.1/source'
@@ -79,6 +80,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
     loop = CareLoop(nursing, data.master, health_port, garden_port)
     rhythm = RhythmService(nursing)
     capture = CaptureService(nursing)
+    handover = HandoverService(nursing, loop)
     upstream = {'health_plan': f'http://127.0.0.1:{health_port}', 'plantcog': f'http://127.0.0.1:{garden_port}'}
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -204,6 +206,11 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
             query = parse_qs(url.query)
             day = query.get('as_of', ['2026-08-28'])[0]
             try:
+                if path == '/api/v0/handover':
+                    data.valid_day(day)
+                    if self.command in {'GET','HEAD'}: return self.json(200,handover.board(day))
+                    if self.command == 'POST': return self.json(200,handover.receive(day,self.read_payload()))
+                    return self.json(405,{'error':'不支持此操作'})
                 if path=='/api/v0/captures' or path.startswith('/api/v0/captures/'):
                     parts=path.strip('/').split('/')
                     if self.command in {'GET','HEAD'}:
