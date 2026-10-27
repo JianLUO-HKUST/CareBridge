@@ -75,6 +75,7 @@ class HandoverTests(unittest.TestCase):
         board=service.board('2026-08-29')
         self.assertTrue(board['error'])
         self.assertEqual(board['items'][0]['source_day'],'2026-08-28')
+        self.assertIn('live=1',board['items'][0]['href'])
         loop.rpc.side_effect=None
         loop.rpc.return_value={'tasks':[{'id':'old','residentId':1001,'title':'遗留任务','status':'completed'}]}
         self.assertFalse(service.board('2026-08-29')['items'])

@@ -42,7 +42,7 @@ class HandoverService:
                     if task.get('residentId') == 1001 and task.get('status') != 'completed':
                         items.append(dict(key='task:'+plan_day+':'+str(task['id']),kind='task',title=task['title'],
                             text=task.get('description') or task.get('reason') or '请在健康计划中核对执行情况',
-                            time=plan_day+' '+task.get('time',''),source_day=plan_day,href='/workbench/health-plan?as_of='+plan_day))
+                            time=plan_day+' '+task.get('time',''),source_day=plan_day,href='/workbench/health-plan?live=1&as_of='+plan_day))
             except (WorkflowError, OSError, KeyError, ValueError):
                 error = '健康计划暂时无法读取，待办列表可能不完整，请恢复连接后重试。'
         memory = self.nursing.memory(day)
