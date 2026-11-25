@@ -276,6 +276,9 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                         return self.json(404,{'error':'训练资源不存在'})
                     mime=mimetypes.guess_type(file.name)[0] or 'application/octet-stream'
                     if file.suffix in {'.html','.js','.css'}:mime+='; charset=utf-8'
+                    if file.suffix == '.html':
+                        styles = b'<link rel="stylesheet" href="/assets/theme.css"><link rel="stylesheet" href="/assets/rhythm-theme.css">'
+                        return self.send_bytes(200, file.read_bytes().replace(b'</head>', styles + b'</head>', 1), mime)
                     # Browser video seeking uses a single byte range.
                     span=self.headers.get('Range')
                     if span:

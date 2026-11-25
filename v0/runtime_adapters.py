@@ -9,6 +9,11 @@ def replace_once(code, needle, replacement):
 
 
 def adapt_modules(modules: Path):
+    ui = modules / 'health_plan/app.js'
+    view = ui.read_text(encoding='utf-8')
+    view = view.replace('演示版本 · v0.1<br />', '').replace('当前数据均为模拟数据，用于养老院工作人员体验流程和收集产品反馈。', '')
+    ui.write_text(view, encoding='utf-8')
+
     file = modules / 'health_plan/server.js'
     code = file.read_text(encoding='utf-8')
     code = replace_once(code, '    result.feedbackIds =', '''    result.evidenceIds = Array.isArray(task.evidenceIds) ? task.evidenceIds.filter(id => typeof id === 'string') : [];

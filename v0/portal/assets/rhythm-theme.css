@@ -1,0 +1,15 @@
+.cb-rhythm-bar {
+  background: var(--cb-surface-secondary);
+  color: var(--cb-ink);
+  border-bottom: 1px solid var(--cb-line);
+  font-family: var(--cb-font);
+}
+.cb-rhythm-bar a { color: var(--cb-primary); }
+body:has(.home-page, .settings-page, .speed-page) {
+  --color-bg: var(--cb-bg);
+  --color-accent: var(--cb-primary);
+  --color-neutral-dark: var(--cb-ink);
+  font-family: var(--cb-font);
+}
+.settings-save, .exp-form button { background: var(--cb-primary); color: white; }
+.settings-body, .exp-section, .home-header { border: 1px solid var(--cb-line); box-shadow: var(--cb-shadow-card); }
