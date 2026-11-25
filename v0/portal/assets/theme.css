@@ -1,0 +1,17 @@
+:root {
+  --cb-primary: #198CFE;
+  --cb-primary-deep: #0B6ED4;
+  --cb-primary-soft: #EAF3FE;
+  --cb-green: #0BA878;
+  --cb-green-soft: #E2F8F0;
+  --cb-ink: #313133;
+  --cb-muted: #818B9A;
+  --cb-line: #E5EAF1;
+  --cb-bg: #F2F5F8;
+  --cb-paper: #FFFFFF;
+  --cb-r-lg: 20px;
+  --cb-r-md: 14px;
+  --cb-r-sm: 10px;
+  --cb-shadow-card: 0 4px 16px rgba(23, 43, 77, .05);
+  --cb-font: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}

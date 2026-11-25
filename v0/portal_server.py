@@ -121,7 +121,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
         def json(self, status, obj):
             self.send_bytes(status, json.dumps(obj, ensure_ascii=False).encode(), 'application/json; charset=utf-8')
 
-        def proxy(self, module, path):
+        def proxy(self, module, path, theme=False):
             length = int(self.headers.get('Content-Length', '0'))
             if length > 12 * 1024 * 1024:
                 return self.json(413, {'error': '上传内容过大'})
@@ -135,7 +135,13 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
             except OSError:
                 return self.json(503, {'error': '模块暂时无法连接，请返回主平台查看运行状态'})
             with response:
-                self.send_bytes(response.status, response.read(), response.headers.get('Content-Type', 'application/octet-stream'))
+                content_type = response.headers.get('Content-Type', 'application/octet-stream')
+                blob = response.read()
+                if theme and response.status == 200 and content_type.startswith('text/html'):
+                    styles = (f'<link rel="stylesheet" href="/assets/theme.css">'
+                              f'<link rel="stylesheet" href="/assets/module-theme.css" data-module="{module}">')
+                    blob = blob.replace(b'</head>', styles.encode() + b'</head>', 1)
+                self.send_bytes(response.status, blob, content_type)
 
         def do_GET(self):
             self.handle_request()
@@ -334,11 +340,11 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                         return self.json(200, {'items': sorted(shared + actual, key=lambda e: e['occurred_at'])[-24:]})
                     return self.json(404, {'error': '未找到对应记录'})
                 if path in {'/modules/health-plan', '/modules/health-plan/'}:
-                    return self.proxy('health_plan', '/index.html' + ('?' + url.query if url.query else ''))
+                    return self.proxy('health_plan', '/index.html' + ('?' + url.query if url.query else ''), theme=True)
                 if path in {'/modules/health-plan/app.js', '/modules/health-plan/styles.css', '/modules/health-plan/care-policy.js'}:
                     return self.proxy('health_plan', '/' + path.rsplit('/', 1)[-1])
                 if path in {'/modules/garden', '/modules/garden/'}:
-                    return self.proxy('plantcog', '/')
+                    return self.proxy('plantcog', '/', theme=True)
                 if path.startswith('/api/v1/garden/') or path.startswith(('/js/', '/css/', '/img/', '/uploads/', '/seed-media/')):
                     return self.proxy('plantcog', self.path)
                 if path in {'/api/health', '/api/date', '/api/day', '/api/state', '/api/generate-plan'}:

@@ -1,18 +1,41 @@
+@import url("./theme.css");
+
+.workflow-entry {
+  display: flex; align-items: center; gap: 12px; margin: 10px 0;
+  padding: 12px; min-height: 60px; border: 1px solid var(--line);
+  border-radius: var(--r-lg); background: var(--paper); color: var(--ink);
+}
+.workflow-entry > :nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.workflow-entry strong, .workflow-entry small { display: block; }
+.workflow-entry small { font-size: 13px; color: #606d7d; margin-top: 3px; }
+.workflow-entry > :last-child { flex-shrink: 0; }
+.home-capture { margin-top: 16px; }
+.hero-link { display: inline-flex; align-items: center; white-space: nowrap; font-size: 12px; }
+.hero-link .icon { width: 16px; }
+.disclosure { padding: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.disclosure > summary { cursor: pointer; padding: 7px 0; font-weight: 650; }
+.subtle-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--primary-deep); }
+.activity-task .button { margin-top: 12px; }
+.handover-item { margin: 10px 0; overflow-wrap: anywhere; }
+.handover-item h3 { margin: 8px 0 4px; }
+.handover-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.handover-actions .button { width: auto; min-height: 44px; }
+.handover-actions .text-button { min-height: 44px; text-align: left; }
 /* CareBridge V0 设计系统
    配色参考站酷案例一「好健康」健康管理 APP（主色 #198CFE，医疗信任感）；
    结构与图标语言参考案例二「Pofit」（卡片分区、描边图标、大数字指标卡）。
    仅视觉与必要交互整理，不改变业务语义。 */
 :root {
   /* 主色：医疗蓝 */
-  --primary: #198CFE;
-  --primary-deep: #0B6ED4;
+  --primary: var(--cb-primary);
+  --primary-deep: var(--cb-primary-deep);
   --primary-mid: #61A9F1;
   --primary-tint: #BBDDFF;
-  --primary-soft: #EAF3FE;
+  --primary-soft: var(--cb-primary-soft);
   /* 辅助色：确认绿 / 节奏蓝紫 / 待确认琥珀 / 提醒橙 */
-  --green: #0BA878;
+  --green: var(--cb-green);
   --green-bright: #0CD59F;
-  --green-soft: #E2F8F0;
+  --green-soft: var(--cb-green-soft);
   --peri: #5E81F4;
   --peri-deep: #4763D6;
   --peri-soft: #EBEFFE;
@@ -22,19 +45,19 @@
   --orange: #EF6430;
   --orange-soft: #FDEBE4;
   /* 中性色 */
-  --ink: #313133;
-  --muted: #818B9A;
+  --ink: var(--cb-ink);
+  --muted: var(--cb-muted);
   --faint: #A6AEBA;
-  --line: #E5EAF1;
-  --bg: #F2F5F8;
-  --paper: #FFFFFF;
+  --line: var(--cb-line);
+  --bg: var(--cb-bg);
+  --paper: var(--cb-paper);
   /* 形状与层级 */
-  --r-lg: 20px;
-  --r-md: 14px;
-  --r-sm: 10px;
-  --shadow-card: 0 4px 16px rgba(23, 43, 77, .05);
+  --r-lg: var(--cb-r-lg);
+  --r-md: var(--cb-r-md);
+  --r-sm: var(--cb-r-sm);
+  --shadow-card: var(--cb-shadow-card);
   --shadow-pop: 0 12px 28px rgba(11, 110, 212, .22);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--cb-font);
   color: var(--ink);
   color-scheme: light;
   background: #E4EAF1;

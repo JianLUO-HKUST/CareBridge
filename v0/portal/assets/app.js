@@ -20,10 +20,11 @@ const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" width="21" height=
 const badge = (s, type='') => `<span class="badge ${type}">${esc(s)}</span>`;
 const fmtDate = s => `${Number(s.slice(5,7))}月${Number(s.slice(8,10))}日`;
 const pct = v => Number.isFinite(v) ? `${Math.round(v * 100)}%` : '未记录';
-const S = {day:new URLSearchParams(location.search).get('as_of') || '2026-08-28', overview:null, activities:null, records:[], nursing:null, memory:null, loop:null, rhythm:null, tab:'garden', modules:null};
+const defaultDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
+const S = {day:new URLSearchParams(location.search).get('as_of') || defaultDay, overview:null, activities:null, records:[], nursing:null, memory:null, loop:null, rhythm:null, tab:'garden', modules:null};
 let controller;
 function page() { return location.hash.slice(1) || 'home'; }
-function heading(title, sub) { return `<div class="page-heading"><div><h1>${title}</h1><p>${sub}</p></div><button class="date-button" data-action="scene">${icon('calendar')} ${fmtDate(S.day)}</button></div><div class="replay-label">${S.day <= '2026-08-30'?'共享历史回放 · 本次录入单独标记':'本次演示录入 · 共享历史保留原日期'}</div>`; }
+function heading(title, sub) { return `<div class="page-heading"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><button class="date-button" data-action="scene">${icon('calendar')} ${fmtDate(S.day)}</button></div><div class="replay-label">${S.day <= '2026-08-30'?'共享历史回放 · 本次录入单独标记':'本次演示录入 · 共享历史保留原日期'}</div>`; }
 function section(title, more='', target='') { return `<div class="section-head"><h2>${title}</h2>${more ? `<a class="text-link" href="#${target}">${more} ${icon('arrow')}</a>` : ''}</div>`; }
 function empty(text) { return `<div class="empty">${icon('record')}<p>${text}</p></div>`; }
 function taskRows(tasks) {
@@ -32,41 +33,49 @@ function taskRows(tasks) {
  return `<button class="task-row" data-task="${t.id}"><span class="task-time">${esc(t.time)}</span><span class="task-copy"><strong>${esc(t.title)}</strong><small>${esc(t.type)}</small></span><span class="task-state ${done?'done':''}">${done?icon('check'):icon('arrow')}</span></button>`;
  }).join('');
 }
+function entry(target, glyph, title, caption, state='') {
+ return `<a class="workflow-entry" href="#${target}">
+  <span class="tile-icon">${icon(glyph)}</span><span><strong>${title}</strong><small>${caption}</small></span>
+  ${state ? badge(state,'amber') : icon('arrow')}
+ </a>`;
+}
 function home() {
- const o=S.overview, r=o.resident, d=o.daily || {}, livePlan=[...(S.loop?.plans || [])].reverse().find(p=>p.stage==='approved');
- return heading('照护，从了解开始','每一个小变化，都值得被看见') + `
- <a class="hero" href="#resident"><div class="hero-top"><div class="avatar">王<span></span></div><div class="hero-meta"><span>正在照护</span><h2>${esc(r.display_name)} <small>${esc(r.full_name)}</small></h2><p>${esc(r.age_on_2026_08_30)}岁 · ${esc(r.room)} ${esc(r.bed)}</p></div>${icon('arrow')}</div><div class="hero-bottom"><span>${esc(r.care_level)}</span><span>${esc(r.locale_context.preferred_spoken_language)}优先</span><span>查看完整档案 ${icon('arrow')}</span></div></a>
- <div class="metrics"><div class="metric"><span class="metric-label">活动时长</span><div class="metric-value">${esc(d.activity_minutes ?? '—')}<small>分钟</small></div><span class="metric-note">当日累计，含园艺</span></div><div class="metric"><span class="metric-label">平均进食</span><div class="metric-value">${esc(d.meal_intake_avg_pct ?? '—')}<small>%</small></div><span class="metric-note">三餐平均摄入</span></div><div class="metric"><span class="metric-label">夜间睡眠</span><div class="metric-value">${esc(d.sleep_hours ?? '—')}<small>小时</small></div><span class="metric-note">夜醒 ${esc(d.night_awakenings ?? '—')} 次</span></div></div>
- <a class="capture-card" href="#records"><span class="tile-icon">${icon('record')}</span><span><strong>护理记录</strong><small>新增观察，或回看原文与整理结果</small></span>${o.interactive_pending_count ? badge(`${o.interactive_pending_count}条待确认`,'amber') : o.pending_count ? badge(`历史${o.pending_count}条待确认`,'gray') : icon('arrow')}</a>
- <section class="section">${section('照护计划','全部计划','plans')}<div class="plan-card">${livePlan?`<a class="list-row" href="#plans"><strong>本次照护计划已审核</strong><p>${esc(livePlan.plan_date)} · ${livePlan.tasks.length}项任务，查看执行与反馈 ${icon('arrow')}</p></a>`:o.plan?taskRows(o.plan.tasks.slice(0,3)):empty('当天暂无共享计划样例，进入全部计划可查看或生成本次计划。')}</div></section>
- <section class="section">${section('一起参与，一点进步')}<div class="module-grid"><a class="module-card" href="#activities" data-tab="garden">${badge('园艺共护')}<div class="plant-art">${icon('leaf')}</div><h3>让照护自然发生</h3><p>观察 · 回忆 · 共同决定</p><span>查看 ${o.garden_count} 次共享活动 ${icon('arrow')}</span></a><a class="module-card purple" href="#activities" data-tab="rhythm">${badge('节奏手愈','purple')}<div class="rhythm-art"><i></i><i></i><i></i><i></i><i></i></div><h3>跟着节奏动起来</h3><p>双手协同 · 节奏训练</p><span>查看 ${o.rhythm_count} 次共享记录 ${icon('arrow')}</span></a></div></section>
- <a class="capture-card" href="#handover">${icon('record')}<span><strong>交班待办卡</strong><small>核对事项，留下接班记录</small></span>${icon('arrow')}</a>
- <a class="capture-card" href="#family">${icon('person')}<span><strong>家属今日摘要</strong><small>核对已确认内容，整理今日照护小记</small></span>${icon('arrow')}</a>
- <a class="memory-link" href="#memory">${icon('memory')}<span>照护记忆<small>连接长期档案与日常观察</small></span>${icon('arrow')}</a><p class="source-note">共享合成数据 v2.1 · 页面随演示日期更新</p>`;
+ const {resident:r,interactive_pending_count:pending}=S.overview;
+ return heading('照护工作台','')+`
+ <a class="hero" href="#resident"><div class="hero-top"><div class="avatar">王</div>
+ <div class="hero-meta"><h2>${esc(r.display_name)}</h2><p>${esc(r.room)} ${esc(r.bed)}</p></div>
+ <span class="hero-link">老人档案 ${icon('arrow')}</span></div></a>
+ <a class="button home-capture" href="#compose">${icon('plus')} 记照护</a>
+ ${pending ? entry('records','record','核对护理记录','确认后写入老人档案',pending+' 条待核对') : ''}
+ <section class="section">${section('协作')}
+ ${entry('handover','link','交班待办','查看需要跟进的事项')}
+ ${entry('family','person','家属摘要','从已确认记录整理今日小记')}
+ </section>`;
 }
 function resident() {
  const r=S.overview.resident, d=S.overview.daily;
  const rows=S.overview.recent_daily || [], max=Math.max(35,...rows.map(x=>x.activity_minutes));
- return heading('老人档案','熟悉她的日常，让照护更贴近')+`<div class="profile-card"><div class="profile-person"><div class="avatar">王</div><div><h2>${esc(r.full_name)} <small>${esc(r.display_name)}</small></h2><p>${r.age_on_2026_08_30}岁 · ${esc(r.sex)} · ${esc(r.room)} ${esc(r.bed)}</p></div></div><div class="tag-row">${badge(r.care_level)}${badge('粤语优先','gray')}</div><dl class="info-grid"><dt>出生日期</dt><dd>${esc(r.birth_date)}</dd><dt>入院日期</dt><dd>${esc(r.admission_date)}</dd><dt>沟通习惯</dt><dd>${esc(r.locale_context.secondary_language)}</dd><dt>家属联系</dt><dd>${esc(r.emergency_contact.relationship)} · ${esc(r.emergency_contact.display_name)}</dd></dl></div>
+ return heading('老人档案','')+`<div class="profile-card"><div class="profile-person"><div class="avatar">王</div><div><h2>${esc(r.full_name)} <small>${esc(r.display_name)}</small></h2><p>${r.age_on_2026_08_30}岁 · ${esc(r.sex)} · ${esc(r.room)} ${esc(r.bed)}</p></div></div><div class="tag-row">${badge(r.care_level)}${badge('粤语优先','gray')}</div><dl class="info-grid"><dt>出生日期</dt><dd>${esc(r.birth_date)}</dd><dt>入院日期</dt><dd>${esc(r.admission_date)}</dd><dt>沟通习惯</dt><dd>${esc(r.locale_context.secondary_language)}</dd><dt>家属联系</dt><dd>${esc(r.emergency_contact.relationship)} · ${esc(r.emergency_contact.display_name)}</dd></dl></div>
  <section class="section">${section('她喜欢的事')}<div class="preference">${r.preferences.map(x=>`<p>${icon('leaf')}<span>${esc(x)}</span></p>`).join('')}</div></section>
  <section class="section">${section('最近 7 天活动')}<div class="chart-card"><div class="bar-chart">${rows.map(x=>`<div class="bar-col"><b>${x.activity_minutes}</b><i style="height:${Math.max(3,x.activity_minutes/max*90)}px;${x.date===S.day?'background:var(--primary)':''}"></i><small>${Number(x.date.slice(8))}日</small></div>`).join('') || '<p class="form-help">最近7天暂无共享活动统计</p>'}</div><p class="source-note">共享每日总活动时长 / 分钟 · 不重复加计园艺活动</p></div></section>
- <section class="section">${section('日常照护要点')}<div class="list-card"><div class="list-row"><span class="row-label">行动与转移</span><p>${esc(r.mobility.usual)}</p></div><div class="list-row"><span class="row-label">既往档案</span><p>${r.health_background.known_conditions.map(esc).join('；')}</p></div><div class="list-row"><span class="row-label">饮食偏好</span><p>${esc(r.health_background.dentition_diet)}</p></div><div class="list-row"><span class="row-label">当日血压</span><p>${d?`${d.morning_sbp}/${d.morning_dbp} mmHg（早） · ${d.evening_sbp}/${d.evening_dbp} mmHg（晚）`:'未记录'}</p></div></div></section><button class="button secondary" data-action="timeline">${icon('clock')} 查看近期照护时间线</button>`;
+ <section class="section">${section('日常照护要点')}<div class="list-card"><div class="list-row"><span class="row-label">行动与转移</span><p>${esc(r.mobility.usual)}</p></div><div class="list-row"><span class="row-label">既往档案</span><p>${r.health_background.known_conditions.map(esc).join('；')}</p></div><div class="list-row"><span class="row-label">饮食偏好</span><p>${esc(r.health_background.dentition_diet)}</p></div><div class="list-row"><span class="row-label">当日血压</span><p>${d?`${d.morning_sbp}/${d.morning_dbp} mmHg（早） · ${d.evening_sbp}/${d.evening_dbp} mmHg（晚）`:'未记录'}</p></div></div></section><button class="button secondary" data-action="timeline">${icon('clock')} 查看近期照护时间线</button>${entry('memory','memory','照护记忆','查看已确认事件与原始依据')}`;
 }
 function plans() {
  const p=S.overview.plan;
- return heading('照护计划','将了解，变成每天的具体行动')+LoopUI.panel()+`<section class="section"><h2>共享历史计划</h2></section><div class="section-head"><h2>${fmtDate(S.day)}的安排</h2>${badge('共享样例')}</div><div class="plan-card">${p?taskRows(p.tasks):empty('当前日期没有健康计划快照。请选择 8 月18日、23日或28日。')}</div>${p?`<section class="section">${section('已记录的执行反馈')}<div class="list-card"><div class="list-row"><span class="row-label">${esc(p.feedback.completion)} · ${esc(p.feedback.condition)}</span><p>${esc(p.feedback.note)}</p></div></div></section><a class="button" href="/workbench/health-plan?as_of=${S.day}">${icon('calendar')} 打开健康计划工作台 ${icon('arrow')}</a>`:''}<p class="module-description">这里展示组内共享的计划与反馈样例。工作台保留队友已实现的计划功能；本次计划与园艺结果通过上方审核流程同步，历史样例保持原始记录。</p>`;
+ return heading('照护计划','')+LoopUI.panel()+`<details class="disclosure section"><summary>共享历史计划</summary><div class="section-head"><h2>${fmtDate(S.day)}的安排</h2>${badge('共享样例')}</div><div class="plan-card">${p?taskRows(p.tasks):empty('当前日期没有健康计划快照。请选择 8 月18日、23日或28日。')}</div>${p?`<section class="section">${section('已记录的执行反馈')}<div class="list-card"><div class="list-row"><span class="row-label">${esc(p.feedback.completion)} · ${esc(p.feedback.condition)}</span><p>${esc(p.feedback.note)}</p></div></div></section><a class="button" href="/workbench/health-plan?as_of=${S.day}">${icon('calendar')} 打开健康计划工作台 ${icon('arrow')}</a>`:''}</details>`;
 }
 function activities() {
  const a=S.activities, garden=S.tab==='garden', list=[...(garden?a.garden:a.rhythm)].reverse();
- return heading('活动与训练','从参与中，发现细小而持续的变化')+`<a class="button secondary" href="#rhythm">${icon('music')} 进入节奏手愈与结果核对 ${icon('arrow')}</a>`+LoopUI.activities()+`<section class="section"><h2>共享历史活动</h2></section><div class="activity-tabs"><button data-tab="garden" class="${garden?'active':''}">${icon('leaf')} 园艺共护</button><button data-tab="rhythm" class="${!garden?'active':''}">${icon('music')} 节奏手愈</button></div>
+ return heading('活动与训练','')+LoopUI.activities()+
+ entry('rhythm','music','节奏手愈','开始训练或核对结果')+
+ `<details id="activity-history" class="disclosure section"><summary>共享历史活动</summary><div class="activity-tabs"><button data-tab="garden" class="${garden?'active':''}">${icon('leaf')} 园艺共护</button><button data-tab="rhythm" class="${!garden?'active':''}">${icon('music')} 节奏手愈</button></div>
  <div class="section-head"><h2>${garden?'共同照料，自然参与':'双手协同，跟随节奏'}</h2>${badge(garden?'共享活动档案':'历史 Mock',garden?'':'purple')}</div><p class="module-description">${garden?'观察植物、唤起回忆，把老人的选择留在每一次活动里。':'实时训练入口已接入，以下保留共享Mock历史，不与新训练混合。'}</p>
- ${garden?`<a class="button secondary" href="/workbench/garden?as_of=${S.day}">${icon('leaf')} 打开园艺活动工作台 ${icon('arrow')}</a><p class="source-note">独立活动演示 · 新活动结果暂未回写主平台</p>`:''}
- <div class="section-head"><h2>活动记录</h2><span class="activity-count">截至 ${fmtDate(S.day)} · ${list.length} 次</span></div>${list.map(s=>garden?`<button class="activity-item" data-garden="${esc(s.activity_id)}"><div class="activity-top"><span class="tile-icon">${icon('leaf')}</span><div><h3>${esc(s.input.garden_context.plant_name)} · 园艺共护</h3><span class="activity-date">${fmtDate(s.activity_time)} ${esc(s.activity_time.slice(11,16))}</span></div>${icon('arrow')}</div><p>${esc(s.output.activity_record.elder_confirmed_decision)}</p><div class="inline-stats"><span>${s.input.session_context.planned_duration_min} 分钟计划时长</span><span>${s.output.activity_record.completed_blocks.length} 个活动环节</span>${badge(s.output.activity_record.confirmation.status==='confirmed'?'已确认':'待确认')}</div></button>`:`<button class="activity-item" data-rhythm="${esc(s.session_id)}"><div class="activity-top"><span class="tile-icon">${icon('music')}</span><div><h3>双手节奏训练</h3><span class="activity-date">${fmtDate(s.started_at)} ${esc(s.started_at.slice(11,16))}</span></div>${icon('arrow')}</div><div class="inline-stats"><span>总准确率 <strong>${pct(s.output.overall_accuracy)}</strong></span><span>训练 ${Math.floor(s.output.training_duration_s/60)}分${s.output.training_duration_s%60}秒</span></div><p>${esc(s.care_context.note)}</p></button>`).join('') || empty('截至这个日期，尚无活动记录。')}`;
+ <div class="section-head"><h2>活动记录</h2><span class="activity-count">截至 ${fmtDate(S.day)} · ${list.length} 次</span></div>${list.map(s=>garden?`<button class="activity-item" data-garden="${esc(s.activity_id)}"><div class="activity-top"><span class="tile-icon">${icon('leaf')}</span><div><h3>${esc(s.input.garden_context.plant_name)} · 园艺共护</h3><span class="activity-date">${fmtDate(s.activity_time)} ${esc(s.activity_time.slice(11,16))}</span></div>${icon('arrow')}</div><p>${esc(s.output.activity_record.elder_confirmed_decision)}</p><div class="inline-stats"><span>${s.input.session_context.planned_duration_min} 分钟计划时长</span><span>${s.output.activity_record.completed_blocks.length} 个活动环节</span>${badge(s.output.activity_record.confirmation.status==='confirmed'?'已确认':'待确认')}</div></button>`:`<button class="activity-item" data-rhythm="${esc(s.session_id)}"><div class="activity-top"><span class="tile-icon">${icon('music')}</span><div><h3>双手节奏训练</h3><span class="activity-date">${fmtDate(s.started_at)} ${esc(s.started_at.slice(11,16))}</span></div>${icon('arrow')}</div><div class="inline-stats"><span>总准确率 <strong>${pct(s.output.overall_accuracy)}</strong></span><span>训练 ${Math.floor(s.output.training_duration_s/60)}分${s.output.training_duration_s%60}秒</span></div><p>${esc(s.care_context.note)}</p></button>`).join('') || empty('截至这个日期，尚无活动记录。')}</details>`;
 }
 const modality={voice_transcript:'语音转写',paper_form_photo_description:'表单照片',text:'文字记录',free_text:'文字记录'};
 function review(d) { return d?.review_status==='pending_review' ? badge('待确认','amber') : badge(d?.review_status==='edited_then_confirmed'?'修改后确认':'已确认'); }
 function records() {
- return heading('护理记录','保留原始观察，也看见整理后的信息')+NursingUI.list()+`<div class="section-head"><h2>当日共享历史样例</h2><span class="activity-count">${S.records.length} 条</span></div>${S.records.map(({raw:r,draft:d})=>`<button class="record-card" data-record="${esc(r.input_id)}"><div class="record-card-header"><span>${icon('record')} ${esc(modality[r.modality] || '护理记录')} · ${esc(r.captured_at.slice(11,16))}</span>${review(d)}</div><p>${esc(r.content)}</p><footer><span>查看原始记录与整理结果</span>${icon('arrow')}</footer></button>`).join('') || empty('当天没有护理录入。')}<div class="list-card"><div class="list-row"><span class="row-label">共享历史保留原貌</span><p>上方为你本次录入的护理记录；下方共享样例保留组内原有审核状态，不会自动写入本次照护记忆。</p></div></div>`;
+ return heading('护理记录','')+NursingUI.list()+`<details class="disclosure section"><summary>共享历史样例 · ${S.records.length} 条</summary>${S.records.map(({raw:r,draft:d})=>`<button class="record-card" data-record="${esc(r.input_id)}"><div class="record-card-header"><span>${icon('record')} ${esc(modality[r.modality] || '护理记录')} · ${esc(r.captured_at.slice(11,16))}</span>${review(d)}</div><p>${esc(r.content)}</p><footer><span>查看原始记录与整理结果</span>${icon('arrow')}</footer></button>`).join('') || empty('当天没有护理录入。')}</details>`;
 }
 function memory() { return NursingUI.memory(); }
 function connections() {
@@ -77,8 +86,10 @@ function render() {
  if(!S.overview) return;
  const route=page(), pages={home,resident,plans,activities,records,memory,connections,rhythm:RhythmUI.panel,compose:CaptureUI.compose,handover:HandoverUI.panel,family:FamilyUI.panel};
  $('#app').innerHTML=route.startsWith('garden-run/')?LoopUI.garden():route.startsWith('review/')?NursingUI.review():(pages[route] || home)();
- const active=['records','memory','compose'].includes(route)||route.startsWith('review/')?'home':route.startsWith('garden-run/')||route==='rhythm'?'activities':route;
- $('.bottom-nav').innerHTML=[['home','home','首页'],['resident','person','档案'],['plans','calendar','计划'],['activities','leaf','活动']].map(([id,i,label])=>`<a href="#${id}" class="${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${icon(i)}<span>${label}</span></a>`).join('');
+ const active=route.startsWith('review/')||route==='compose'?'records':
+  route.startsWith('garden-run/')||route==='rhythm'?'activities':
+  ['resident','memory','family','handover','connections'].includes(route)?'home':route;
+ $('.bottom-nav').innerHTML=[['home','home','工作台'],['records','record','记录'],['plans','calendar','计划'],['activities','leaf','活动']].map(([id,i,label])=>`<a href="#${id}" class="${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${icon(i)}<span>${label}</span></a>`).join('');
  $('#connection-button').innerHTML=icon('link');
  NursingUI.mount(route);
  LoopUI.mount(route);
@@ -129,7 +140,7 @@ function friendlyObject(obj) {
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button,a'); if(!b)return;
  if(b.dataset.close) return $(`#${b.dataset.close}`).close();
- if(b.dataset.tab) { S.tab=b.dataset.tab; if(page()==='activities')render(); }
+ if(b.dataset.tab) { S.tab=b.dataset.tab; if(page()==='activities'){render();$('#activity-history').open=true;} }
  if(b.dataset.date) return changeDate(b.dataset.date);
  const action=b.dataset.action;
  if(action==='scene')scene();
@@ -147,6 +158,6 @@ document.addEventListener('click',async e=>{
 });
 $('#connection-button').addEventListener('click',()=>{location.hash='connections';});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);});
-window.addEventListener('popstate',()=>{const d=new URLSearchParams(location.search).get('as_of') || '2026-08-28'; if(d!==S.day){S.day=d;load();}});
+window.addEventListener('popstate',()=>{const d=new URLSearchParams(location.search).get('as_of') || defaultDay; if(d!==S.day){S.day=d;load();}});
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});
 load();

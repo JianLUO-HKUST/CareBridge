@@ -1,0 +1,54 @@
+/* Applied after each module's own styles, inside the CareBridge workbench. */
+:root {
+  --bg: var(--cb-bg);
+  --surface: var(--cb-paper);
+  --surface-soft: var(--cb-primary-soft);
+  --text: var(--cb-ink);
+  --ink: var(--cb-ink);
+  --muted: #606d7d;
+  --line: var(--cb-line);
+  --primary: var(--cb-primary-deep);
+  --primary-dark: #095ba9;
+  --primary-soft: var(--cb-primary-soft);
+  --teal: var(--cb-primary-deep);
+  --teal-deep: var(--primary-dark);
+  --teal-soft: var(--cb-primary-soft);
+  --card: var(--cb-paper);
+  --radius-lg: var(--cb-r-lg);
+  --radius-md: var(--cb-r-md);
+  --radius-sm: var(--cb-r-sm);
+  --shadow: var(--cb-shadow-card);
+}
+
+html, body { background: var(--cb-bg); font-family: var(--cb-font); color: var(--cb-ink); }
+button, input, textarea, select { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--cb-primary-deep); outline-offset: 2px; }
+.hero-card, .garden-hero, .capture-hero, .plan-card.training {
+  background: linear-gradient(135deg,#1564bc,#0878dc);
+  border-radius: var(--cb-r-lg);
+}
+.card, .resident-card, .task-card, .insight-card, .panel, .profile-card,
+.plan-card, .prompt-card, .hook-banner, .revisit-card, .route-card {
+  border-color: var(--cb-line);
+  border-radius: var(--cb-r-lg);
+  box-shadow: var(--cb-shadow-card);
+}
+.profile-card.garden-profile, .plan-card.garden-plan, .prompt-card, .hook-banner,
+.plan-card.plan, .route-card.pattern {
+  background: var(--cb-paper);
+  border-color: var(--cb-line);
+}
+.primary-button, .task-actions .primary-action, .button.primary {
+  min-height: 44px;
+  border-radius: var(--cb-r-md);
+  box-shadow: none;
+}
+.page-header h2, .greeting { color: var(--cb-ink); }
+.statusbar { display: none; }
+.bottom-nav { background: var(--cb-paper); border-color: var(--cb-line); }
+.nav-item { color: #606d7d; }
+.nav-item.active, .nav-item.is-active { color: var(--cb-primary-deep); }
+.app-shell, .page-content { background: var(--cb-bg); }
+.revisit-card:not(.is-overdue) .revisit-date {
+  background: linear-gradient(135deg,#1564bc,#0878dc);
+}
