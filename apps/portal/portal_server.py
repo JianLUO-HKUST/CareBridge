@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import sqlite3
 import urllib.error
 import urllib.request
@@ -90,6 +91,10 @@ class PortalData:
     def records(self, day):
         self.valid_day(day)
         return [{'raw': r, 'draft': self.drafts.get(r['input_id'])} for r in self.raw if r['captured_at'][:10] == day]
+
+    def records_upto(self, day):
+        self.valid_day(day)
+        return [{'raw': r, 'draft': self.drafts.get(r['input_id'])} for r in self.raw if r['captured_at'][:10] <= day]
 
     def activities(self, day):
         self.valid_day(day)
@@ -179,7 +184,12 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
         def check_origin(self):
             origin = self.headers.get('Origin')
             allowed = {f'http://127.0.0.1:{self.server.server_port}', f'http://localhost:{self.server.server_port}'}
-            if origin and origin not in allowed:
+            extra = os.environ.get('CAREBRIDGE_ALLOWED_ORIGINS', '')
+            for item in extra.split(','):
+                cleaned = item.strip().rstrip('/')
+                if cleaned:
+                    allowed.add(cleaned)
+            if origin and origin.rstrip('/') not in allowed:
                 raise WorkflowError('不接受其他站点提交的护理数据', 403)
 
         def read_payload(self, max_bytes=65536):
@@ -197,20 +207,30 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                 raise WorkflowError('提交内容格式不正确')
             return payload
 
-        def nursing_route(self, path, day):
+        def nursing_route(self, path, day, query=None):
             data.valid_day(day)
+            query = query or {}
             parts = path.strip('/').split('/')
             if self.command in {'GET', 'HEAD'}:
                 if path == '/api/v0/nursing':
                     result=nursing.list(day)
                     result['items']=[capture.summary(row) for row in result['items']]
                     return self.json(200,result)
+                if path == '/api/v0/nursing/history':
+                    filter_key = query.get('filter', ['all'])[0]
+                    author = query.get('author', [''])[0]
+                    return self.json(200, nursing.history(day, filter_key=filter_key, author=author, static_records=data.records_upto(day), capture_service=capture))
                 if path == '/api/v0/memory': return self.json(200, nursing.memory(day))
+                if path == '/api/v0/memory/insights': return self.json(200, nursing.insights(day))
                 if len(parts) == 5 and parts[:4] == ['api', 'v0', 'nursing', 'intakes']:
                     return self.json(200, capture.enrich(nursing.get(parts[4], day)))
                 return self.json(404, {'error': '未找到对应记录'})
             if self.command != 'POST': return self.json(405, {'error': '不支持此操作'})
             payload = self.read_payload()
+            if path == '/api/v0/nursing/preview':
+                return self.json(200, nursing.preview_mentions(payload.get('note', '')))
+            if len(parts) == 6 and parts[:4] == ['api', 'v0', 'memory', 'facts'] and parts[5] == 'review':
+                return self.json(200, nursing.review_fact(parts[4], payload.get('action')))
             if path == '/api/v0/nursing/intakes':
                 if payload.get('generate_draft', True) is not True and payload.get('generate_draft') is not False:
                     raise WorkflowError('请选择是否整理草稿', 422)
@@ -223,6 +243,8 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                 nursing.get(observation_id, day)
                 if action == 'extract': result = nursing.start_extract(observation_id, payload.get('revision'))
                 elif action == 'draft': result = nursing.save_draft(observation_id, payload.get('revision'), payload.get('events'))
+                elif action == 'summary': result = nursing.save_summary(observation_id, payload.get('revision'), payload.get('summary'))
+                elif action == 'publish': result = nursing.publish(observation_id, payload.get('revision'), payload.get('summary'))
                 elif action == 'confirm': result = nursing.confirm(observation_id, payload.get('revision'))
                 else: return self.json(404, {'error': '不支持此操作'})
                 return self.json(200, capture.enrich(result))
@@ -343,8 +365,8 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                                 if action=='confirm': return self.json(200,loop.confirm_activity(record_id,payload))
                                 if action=='sync': return self.json(200,loop.sync(record_id))
                         return self.json(404,{'error':'不支持此操作'})
-                    if path.startswith('/api/v0/nursing') or path == '/api/v0/memory':
-                        return self.nursing_route(path, day)
+                    if path.startswith('/api/v0/nursing') or path == '/api/v0/memory' or path.startswith('/api/v0/memory/'):
+                        return self.nursing_route(path, day, query)
                     if self.command not in {'GET', 'HEAD'}:
                         return self.json(405, {'error': '此接口仅供历史浏览'})
                     if path == '/api/v0/health': return self.json(200, {'ok': True, 'phase': 4, 'nursing_memory_connected': True, 'cross_module_loop_connected': module_status()['cross_module_loop_connected']})

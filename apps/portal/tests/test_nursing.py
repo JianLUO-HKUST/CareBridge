@@ -195,8 +195,73 @@ class NursingTests(unittest.TestCase):
             status, confirmed = post(root+'/confirm', {'revision':draft['revision']})
             self.assertEqual(status, 200)
             self.assertEqual(confirmed['stage'], 'confirmed')
+            # Configurable Origin for mobile/browser deployment
+            with patch.dict(os.environ, {'CAREBRIDGE_ALLOWED_ORIGINS': 'https://care.example.com'}):
+                self.assertEqual(post('/api/v0/nursing/preview', {'note': '王奶奶今日精神不错'}, 'https://care.example.com')[0], 200)
+                self.assertEqual(post('/api/v0/nursing/preview', {'note': '王奶奶今日精神不错'}, 'https://other.example.com')[0], 403)
         finally:
             server.shutdown(); server.server_close(); thread.join(timeout=2)
+
+    def test_summary_draft_publish_and_unified_history(self):
+        # Dataset intakes should have resolved mentions after prepare()
+        self.assertEqual(self.count('intake_mentions'), 30)
+        row = self.service.create(self.payload('午饭后主动去看薄荷，情绪愉快。'))
+        self.assertFalse(row['published'])
+        self.assertIn('basic_info', row['summary_draft'])
+        self.assertEqual(row['summary_draft']['basic_info']['caregiver_label'], '测试护工')
+        # Unpublished draft must not enter history
+        before = self.service.history('2026-08-28')
+        self.assertFalse(any(x['id'] == row['observation_id'] for x in before['items']))
+        # Edit summary and publish
+        edited = self.service.save_summary(row['observation_id'], row['revision'], {
+            'status_text': '午后情绪平稳愉快，主动照看薄荷。',
+            'completed': ['观察薄荷状态'],
+            'pending': ['晚间继续关注饮水'],
+        })
+        self.assertEqual(edited['summary_draft']['status_text'], '午后情绪平稳愉快，主动照看薄荷。')
+        published = self.service.publish(edited['observation_id'], edited['revision'])
+        self.assertTrue(published['published'])
+        after = self.service.history('2026-08-28')
+        found = next((x for x in after['items'] if x['id'] == row['observation_id']), None)
+        self.assertIsNotNone(found)
+        self.assertEqual(found['status'], '已发布')
+        self.assertEqual(found['status_text'], '午后情绪平稳愉快，主动照看薄荷。')
+        # Date isolation
+        earlier = self.service.history('2026-08-27')
+        self.assertFalse(any(x['id'] == row['observation_id'] for x in earlier['items']))
+        mine = self.service.history('2026-08-28', filter_key='mine', author='测试护工')
+        self.assertTrue(any(x['id'] == row['observation_id'] for x in mine['items']))
+
+    def test_fact_review_and_preview_mentions(self):
+        preview = self.service.preview_mentions('王奶奶今天上午去园艺角照看薄荷。')
+        self.assertTrue(len(preview['mentions']) >= 1)
+        fact_id = str(uuid.uuid4())
+        with self.service.store() as store:
+            store.upsert_fact({
+                'memory_id': fact_id,
+                'resident_id': RESIDENT_ID,
+                'predicate': 'prefers_gardening',
+                'value': '喜欢照看薄荷',
+                'fact_type': 'preference',
+                'valid_from': '2026-08-20',
+                'valid_to': None,
+                'support_count': 3,
+                'confidence': 0.85,
+                'relation': 'new',
+                'status': 'candidate',
+                'as_of': '2026-08-28',
+                'review_status': 'pending_review',
+            })
+            store.commit()
+        ins_before = self.service.insights('2026-08-28')
+        self.assertEqual(len(ins_before['pending_facts']), 1)
+        self.assertEqual(len(ins_before['confirmed_facts']), 0)
+        res = self.service.review_fact(fact_id, 'confirm')
+        self.assertTrue(res['ok'])
+        self.assertEqual(res['status'], 'confirmed')
+        ins_after = self.service.insights('2026-08-28')
+        self.assertEqual(len(ins_after['pending_facts']), 0)
+        self.assertEqual(len(ins_after['confirmed_facts']), 1)
 
 
 if __name__ == '__main__': unittest.main()

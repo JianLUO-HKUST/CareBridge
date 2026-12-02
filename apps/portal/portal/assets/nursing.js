@@ -1,20 +1,533 @@
 'use strict';
 const NursingUI = (() => {
  const categories={activity:'活动',health:'健康观察',sleep:'睡眠',social:'社交',mood_signal:'情绪与参与',care_delivery:'照护记录',context:'环境情境'};
- const stages={saved:'原文已保存',extracting:'AI整理中',draft_ready:'待护工确认',extraction_failed:'整理待完成',confirmed:'已写入记忆'};
- const originLabel=o=>({llm:'AI草稿',llm_edited:'AI草稿经护工调整',manual:'人工整理',plantcog:'园艺确认结果',rhythm_hand_heal:'节奏训练结果'}[o] || '待整理');
+ const stages={saved:'待发布',extracting:'AI整理中',draft_ready:'待发布',extraction_failed:'待发布',confirmed:'已发布'};
+ const originLabel=o=>({llm:'AI整理',llm_edited:'AI草稿经护工调整',manual:'人工整理',plantcog:'园艺确认结果',rhythm_hand_heal:'节奏训练结果'}[o] || '原文留存');
  const cache=new Map(), fetching=new Set(), dirty=new Set(), editing=new Map(), errors=new Map();
  let timer, composeDraft=null, saving=false, lastRoute=null;
+
+ // CareMemory-aligned conversational multimodal workspace state
+ const caregiverKey='carebridgeCaregiverLabel';
+ const ws={
+  text:'',
+  caregiver:localStorage.getItem(caregiverKey) || '当班护工',
+  observedAt:'',
+  bundle:null,
+  mediaNotes:{},
+  uploading:false,
+  submitting:false,
+  publishing:false,
+  editingSummary:false,
+  activeId:null,
+  previewText:'',
+  error:'',
+  recorder:null,
+  stream:null,
+  recordTimer:null,
+  recordStarted:0,
+  micStarting:false,
+  mediaPoll:null,
+  extractPoll:null,
+  previewTimer:null,
+  historyFilter:'all'
+ };
+
  const q=()=>`?as_of=${encodeURIComponent(S.day)}`;
  const endpoint=id=>`/api/v0/nursing/intakes/${encodeURIComponent(id)}`;
  const dateTime=s=>s?.slice(0,16).replace('T',' ') || '—';
+ const defaultObserved=()=>`${S.overview?.latest_day || S.day}T${new Date().toLocaleTimeString('sv-SE',{hour12:false,timeZone:'Asia/Shanghai'}).slice(0,5)}`;
  function currentId(){return page().startsWith('review/')?page().slice(7):null;}
+
  async function send(path, payload) {
   const response=await fetch(path+q(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const body=await response.json();
   if(!response.ok)throw Error(body.error || '请求未完成，请重试核对');
   return body;
  }
+
+ async function captureApi(path, data) {
+  const r=await fetch('/api/v0/captures'+path,{method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});
+  const out=await r.json();
+  if(!r.ok)throw Error(out.error || '采集请求未完成');
+  return out;
+ }
+
+ async function ensureBundle() {
+  if(ws.bundle && ws.bundle.stage==='open') return ws.bundle;
+  const row=await captureApi('',{request_key:crypto.randomUUID(),resident_id:S.overview.resident.resident_id});
+  ws.bundle=row;
+  return row;
+ }
+
+ function syncMediaNotes(bundle) {
+  if(!bundle?.media) return;
+  for(const m of bundle.media) {
+   if(m.stage==='ready' && m.result?.text && !(m.media_id in ws.mediaNotes)) {
+    ws.mediaNotes[m.media_id]={text:m.result.text.slice(0,5000),exclude:false};
+   } else if(!(m.media_id in ws.mediaNotes)) {
+    ws.mediaNotes[m.media_id]={text:'',exclude:false};
+   }
+  }
+ }
+
+ async function pollWorkspaceMedia() {
+  clearTimeout(ws.mediaPoll);
+  if(page()!=='records' || !ws.bundle || ws.bundle.stage!=='open') return;
+  if(!ws.bundle.media?.some(m=>m.stage==='recognizing')) return;
+  try {
+   const row=await captureApi('/'+ws.bundle.capture_id);
+   ws.bundle=row;
+   syncMediaNotes(row);
+   if(page()==='records') repaintWorkspace();
+  } catch {}
+  if(ws.bundle?.media?.some(m=>m.stage==='recognizing')) {
+   ws.mediaPoll=setTimeout(pollWorkspaceMedia,1200);
+  }
+ }
+
+ async function pollWorkspaceExtract(id) {
+  clearTimeout(ws.extractPoll);
+  if(!id) return;
+  try {
+   const row=await request(endpoint(id)+q());
+   cache.set(id,row);
+   if(page()==='records' && ws.activeId===id) repaintWorkspace();
+   if(row.stage==='extracting') {
+    ws.extractPoll=setTimeout(()=>pollWorkspaceExtract(id),1400);
+   }
+  } catch {}
+ }
+
+ function repaintWorkspace() {
+  if(page()!=='records') return;
+  const active=document.activeElement;
+  if(active && active.id==='ws-input') {
+   const start=active.selectionStart, end=active.selectionEnd;
+   render();
+   const next=$('#ws-input');
+   if(next) { next.focus({preventScroll:true}); try{next.setSelectionRange(start,end);}catch{} }
+   return;
+  }
+  render();
+ }
+
+ async function uploadWorkspaceFile(file) {
+  if(!file || ws.uploading) return;
+  ws.uploading=true; ws.error=''; render();
+  try {
+   const b=await ensureBundle();
+   const mime=file.type || ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',m4a:'audio/mp4',wav:'audio/wav',mp3:'audio/mpeg',ogg:'audio/ogg',webm:'audio/webm',flac:'audio/flac'}[file.name.split('.').pop().toLowerCase()] || '');
+   const res=await fetch('/api/v0/captures/'+b.capture_id+'/files',{
+    method:'POST',
+    headers:{'Content-Type':mime,'X-Upload-Key':crypto.randomUUID(),'X-File-Name':encodeURIComponent(file.name)},
+    body:file
+   });
+   const m=await res.json();
+   if(!res.ok) throw Error(m.error || '材料上传失败');
+   ws.bundle=await captureApi('/'+b.capture_id);
+   syncMediaNotes(ws.bundle);
+   if(m.stage==='uploaded' || m.stage==='failed') {
+    ws.bundle=await captureApi('/'+b.capture_id+'/media/'+m.media_id+'/recognize',{revision:m.revision});
+    syncMediaNotes(ws.bundle);
+    pollWorkspaceMedia();
+   }
+  } catch(err) {
+   ws.error=err.message;
+  } finally {
+   ws.uploading=false;
+   if(page()==='records') render();
+  }
+ }
+
+ function stopWorkspaceRecord() {
+  if(ws.recorder && ws.recorder.state==='recording') ws.recorder.stop();
+  clearInterval(ws.recordTimer);
+  ws.stream?.getTracks().forEach(t=>t.stop());
+  ws.stream=null;
+ }
+
+ async function toggleWorkspaceRecord() {
+  if(ws.recorder?.state==='recording') { stopWorkspaceRecord(); return; }
+  if(ws.uploading || ws.micStarting) return;
+  ws.micStarting=true; ws.error=''; render();
+  try {
+   if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    throw Error('当前访问地址不支持直接录音（手机端需 HTTPS），请点击「上传音频」或输入文字。');
+   }
+   ws.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   const type=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));
+   ws.recorder=new MediaRecorder(ws.stream,type?{mimeType:type}:undefined);
+   const chunks=[];
+   ws.recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   ws.recorder.onstop=()=>{
+    clearInterval(ws.recordTimer);
+    ws.stream?.getTracks().forEach(t=>t.stop());
+    ws.stream=null;
+    const blob=new Blob(chunks,{type:ws.recorder.mimeType});
+    const suffix=ws.recorder.mimeType.includes('mp4')?'m4a':ws.recorder.mimeType.includes('ogg')?'ogg':'webm';
+    ws.recorder=null;
+    if(blob.size) uploadWorkspaceFile(new File([blob],'护理录音-'+Date.now()+'.'+suffix,{type:blob.type}));
+    else { ws.error='未录到声音，请重试或上传音频'; render(); }
+   };
+   ws.recordStarted=Date.now();
+   ws.recorder.start(1000);
+   render();
+   ws.recordTimer=setInterval(()=>{
+    const sec=Math.floor((Date.now()-ws.recordStarted)/1000);
+    const el=$('#ws-record-label');
+    if(el) el.textContent=`录音中 ${sec}s · 点击结束`;
+    if(sec>=178) stopWorkspaceRecord();
+   },500);
+  } catch(err) {
+   ws.stream?.getTracks().forEach(t=>t.stop());
+   ws.stream=null;
+   ws.error=err.name==='NotAllowedError'?'未获得麦克风权限，可改用上传音频或文字输入。':err.message;
+  } finally {
+   ws.micStarting=false;
+   if(page()==='records') render();
+  }
+ }
+
+ async function submitWorkspace() {
+  if(ws.submitting || ws.uploading || ws.recorder?.state==='recording') return;
+  const note=ws.text.trim();
+  const activeMedia=(ws.bundle?.media || []).filter(m=>!ws.mediaNotes[m.media_id]?.exclude);
+  if(!note && !activeMedia.length) {
+   ws.error='请输入文字观察，或先录音、拍照/选择图片后再发送。';
+   render(); return;
+  }
+  if(activeMedia.some(m=>m.stage==='recognizing')) {
+   ws.error='语音或图片正在识别中，请稍候几秒再发送。';
+   render(); return;
+  }
+  const caregiver=(ws.caregiver || '当班护工').trim().slice(0,40) || '当班护工';
+  localStorage.setItem(caregiverKey,caregiver);
+  const observed=(ws.observedAt || defaultObserved())+':00+08:00';
+  ws.submitting=true; ws.error=''; ws.editingSummary=false; render();
+  try {
+   let row;
+   if(ws.bundle && ws.bundle.stage==='open' && ws.bundle.media?.length) {
+    const sources={};
+    for(const m of ws.bundle.media) {
+     const entry=ws.mediaNotes[m.media_id] || {text:'',exclude:false};
+     const fallbackText=m.result?.text || (m.kind==='image'?`已附现场图片（${m.filename}）`:`已附现场录音（${m.filename}）`);
+     sources[m.media_id]={text:(entry.text || fallbackText).trim().slice(0,5000),exclude:!!entry.exclude};
+    }
+    const draft={
+     caregiver_label:caregiver,
+     observed_at:observed,
+     note,
+     quick:{water_ml:'',meal_pct:'',meal:'',activity_min:'',mood:''},
+     sources,
+     reviewed:true
+    };
+    const saved=await captureApi('/'+ws.bundle.capture_id+'/draft',{revision:ws.bundle.revision,draft});
+    row=await captureApi('/'+ws.bundle.capture_id+'/commit',{revision:saved.revision,draft,generate_draft:true});
+    ws.bundle=null;
+    ws.mediaNotes={};
+   } else {
+    row=await send('/api/v0/nursing/intakes',{
+     resident_id:S.overview.resident.resident_id,
+     caregiver_label:caregiver,
+     observed_at:observed,
+     note,
+     idempotency_key:crypto.randomUUID(),
+     generate_draft:true
+    });
+   }
+   ws.text='';
+   ws.previewText='';
+   ws.activeId=row.observation_id;
+   cache.set(row.observation_id,row);
+   S.day=row.observed_at.slice(0,10);
+   const url=new URL(location.href);
+   url.searchParams.set('as_of',S.day);
+   history.replaceState(null,'',url);
+   await load();
+   if(row.stage==='extracting') pollWorkspaceExtract(row.observation_id);
+  } catch(err) {
+   ws.error=err.message;
+  } finally {
+   ws.submitting=false;
+   if(page()==='records') render();
+  }
+ }
+
+ async function publishActive(row) {
+  if(!row || ws.publishing) return;
+  ws.publishing=true; ws.error=''; render();
+  try {
+   const updated=await send(endpoint(row.observation_id)+'/publish',{revision:row.revision,summary:row.summary_draft});
+   cache.set(updated.observation_id,updated);
+   ws.editingSummary=false;
+   S.modules=null;
+   await load();
+   toast('已发布到历史护理记录，护工交班可直接查看');
+  } catch(err) {
+   ws.error=err.message;
+   render();
+  } finally {
+   ws.publishing=false;
+   if(page()==='records') render();
+  }
+ }
+
+ async function saveActiveSummary(row, form) {
+  const splitLines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const summary={
+   status_text:form.elements.namedItem('status_text').value.trim(),
+   key_changes:splitLines(form.elements.namedItem('key_changes').value),
+   completed:splitLines(form.elements.namedItem('completed').value),
+   pending:splitLines(form.elements.namedItem('pending').value),
+   tips:splitLines(form.elements.namedItem('tips').value)
+  };
+  try {
+   const updated=await send(endpoint(row.observation_id)+'/summary',{revision:row.revision,summary});
+   cache.set(updated.observation_id,updated);
+   ws.editingSummary=false;
+   toast('摘要草稿已更新，确认无误后点击发布');
+   render();
+  } catch(err) {
+   ws.error=err.message;
+   render();
+  }
+ }
+
+ function activeWorkspaceRow() {
+  if(ws.activeId) {
+   return cache.get(ws.activeId) || S.nursing?.items?.find(x=>x.observation_id===ws.activeId) || null;
+  }
+  const latestOpen=(S.nursing?.items || []).find(x=>x.stage!=='confirmed');
+  if(latestOpen) {
+   ws.activeId=latestOpen.observation_id;
+   if(!cache.has(latestOpen.observation_id)) cache.set(latestOpen.observation_id,latestOpen);
+   return cache.get(latestOpen.observation_id);
+  }
+  return null;
+ }
+
+ function pendingFactCard(f) {
+  return `<article class="fact-card">
+   <div class="fact-card-head">
+    <strong>${esc(f.display_name || '王奶奶')} · ${esc(f.predicate)}</strong>
+    ${badge(f.status_zh || '待确认','amber')}
+   </div>
+   <p>${esc(f.value)}</p>
+   ${f.cluster_span?`<small class="muted">证据跨度：${esc(f.cluster_span)}</small>`:''}
+   <div class="fact-card-actions">
+    <button type="button" class="button" data-fact-review="confirm" data-fact-id="${esc(f.memory_id)}">确认</button>
+    <button type="button" class="button secondary" data-fact-review="reject" data-fact-id="${esc(f.memory_id)}">驳回</button>
+    ${f.supersedes?`<button type="button" class="button secondary" data-fact-review="supersede" data-fact-id="${esc(f.memory_id)}">取代旧事实</button>`:''}
+   </div>
+  </article>`;
+ }
+
+ function renderHandoffCard(row) {
+  const s=row.summary_draft || {};
+  const info=s.basic_info || {};
+  const busy=row.stage==='extracting';
+  const published=row.stage==='confirmed';
+  const mediaList=row.capture?.media || [];
+  const bubbleMedia=mediaList.map(m=>m.kind==='image'
+   ? `<a href="${m.url}" target="_blank" rel="noopener" class="chat-thumb"><img src="${m.url}" alt="${esc(m.filename)}"></a>`
+   : `<audio class="chat-audio" controls preload="metadata" src="${m.url}"></audio>`).join('');
+
+  return `<div class="chat-turn">
+   <div class="chat-bubble-row">
+    <div class="chat-bubble">
+     <div class="chat-bubble-meta">${esc(row.caregiver_label)} · ${dateTime(row.observed_at)}</div>
+     <p>${esc(row.note)}</p>
+     ${bubbleMedia?`<div class="chat-bubble-media">${bubbleMedia}</div>`:''}
+    </div>
+   </div>
+   <section class="handoff-card">
+    <div class="handoff-card-head">
+     <span class="handoff-title">${icon('spark')} <strong>AI 工作记录摘要</strong></span>
+     ${badge(published?'已发布':busy?'整理中…':'待发布', published?'':'amber')}
+    </div>
+    ${busy?`<div class="loading processing"><span class="loader"></span>正在分析记录并生成交班摘要…<p>原文已安全保存，请稍候几秒。</p></div>`:
+    ws.editingSummary?`<form id="ws-summary-form" class="nursing-form handoff-edit-form">
+     <label>整体状况<textarea name="status_text" rows="2" required>${esc(s.status_text || '')}</textarea></label>
+     <label>关键变化（每行一条）<textarea name="key_changes" rows="2">${esc((s.key_changes || []).join('\n'))}</textarea></label>
+     <label>已完成事项（每行一条）<textarea name="completed" rows="3">${esc((s.completed || []).join('\n'))}</textarea></label>
+     <label>待跟进（每行一条）<textarea name="pending" rows="2">${esc((s.pending || []).join('\n'))}</textarea></label>
+     <label>照护提示（每行一条）<textarea name="tips" rows="2">${esc((s.tips || []).join('\n'))}</textarea></label>
+     <div class="handoff-actions">
+      <button type="submit" class="button">保存摘要修改</button>
+      <button type="button" class="button secondary" data-ws-action="cancel-edit">取消</button>
+     </div>
+    </form>`:`
+    <div class="handoff-meta-grid">
+     <div><span>涉及长者</span><strong>${esc(info.resident_name || S.overview.resident.display_name)}</strong></div>
+     <div><span>房号床位</span><strong>${esc(info.room_bed || (S.overview.resident.room+' '+S.overview.resident.bed))}</strong></div>
+     <div><span>记录时间</span><strong>${esc(info.observed_at || dateTime(row.observed_at))}</strong></div>
+     <div><span>记录人与来源</span><strong>${esc(info.caregiver_label || row.caregiver_label)} · ${esc((info.sources || ['文字']).join('/'))}</strong></div>
+    </div>
+    <div class="handoff-section">
+     <h3>整体状况</h3>
+     <p>${esc(s.status_text || '已整理本次照护观察，请确认后发布。')}</p>
+    </div>
+    <div class="handoff-section">
+     <h3>关键变化</h3>
+     <ul>${(s.key_changes || []).length ? s.key_changes.map(x=>`<li>${esc(x)}</li>`).join('') : '<li class="muted">本轮未见显著异常变化</li>'}</ul>
+    </div>
+    <div class="handoff-section">
+     <h3>已完成事项</h3>
+     <ul>${(s.completed || []).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    </div>
+    <div class="handoff-section">
+     <h3>下一班待跟进</h3>
+     <ul>${(s.pending || []).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    </div>
+    ${(s.tips || []).length?`<div class="handoff-section">
+     <h3>照护提示</h3>
+     <ul>${s.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    </div>`:''}
+    ${row.error?`<p class="workflow-notice">${esc(row.error)}</p>`:''}
+    <details class="capture-fragments">
+     <summary>查看抽取要点与原文证据（${(row.events || []).length} 条）</summary>
+     ${(row.events || []).map(e=>`<div class="draft-point"><div class="section-head">${badge(categories[e.category] || '照护观察')}<span class="muted">${esc(e.predicate)}</span></div><p>${esc(e.value)}</p><blockquote>“${esc(e.source_excerpt)}”</blockquote>${CaptureUI.eventLinks(e,row)}</div>`).join('') || '<p class="form-help">当前无独立抽取要点，发布时将按本次摘要与原文归档。</p>'}
+     ${!published?`<a class="text-button" href="#review/${row.observation_id}">进入详细要点编辑 ${icon('arrow')}</a>`:''}
+    </details>
+    ${published?`<div class="confirmation-card">${icon('check')}<div><strong>已发布到历史护理记录</strong><p>团队护工可在顶部「历史护理记录」随时查阅交班</p><small>${esc(row.confirmation?.confirmed_by || row.caregiver_label)} 于 ${dateTime(row.confirmed_at)} 发布</small></div></div>
+    <div class="handoff-actions">
+     <a class="button secondary" href="#records-history">${icon('clock')} 查看历史护理记录</a>
+     <button type="button" class="button" data-ws-action="new-turn">${icon('plus')} 记下一条</button>
+    </div>`:`<div class="handoff-actions">
+     <button type="button" class="button" data-ws-action="publish" ${ws.publishing?'disabled':''}>${icon('check')} ${ws.publishing?'正在发布…':'发布到历史护理记录'}</button>
+     <button type="button" class="button secondary" data-ws-action="edit-summary">编辑摘要</button>
+     <button type="button" class="text-button" data-ws-action="new-turn">暂不发布，另记一条</button>
+    </div>`}`}
+   </section>
+  </div>`;
+ }
+
+ function workspace() {
+  const row=activeWorkspaceRow();
+  const pendingFacts=S.insights?.pending_facts || [];
+  const media=ws.bundle?.media || [];
+  const chips=['午饭后主动去看薄荷，情绪愉快，喝水约200毫升','下午散步15分钟后说有点累，已回房休息'];
+  return `<div class="chat-workspace">
+   <div class="page-heading compact-heading">
+    <div><h1>照护记录</h1><p>说一说、拍一拍或打字，AI 自动生成交班摘要</p></div>
+    <button class="date-button" data-action="scene">${icon('calendar')} ${fmtDate(S.day)}</button>
+   </div>
+   <div class="chat-stream">
+    ${row ? renderHandoffCard(row) : `<div class="chat-welcome">
+     <div class="tile-icon">${icon('spark')}</div>
+     <h2>随时记下当班观察</h2>
+     <p>支持 <strong>语音录音、拍照、相册选图、文字</strong> 混合输入。AI 将自动提取基本信息与交班要点，你确认点击「发布」后同步到历史护理记录。</p>
+     <div class="chat-chips">${chips.map(c=>`<button type="button" class="chat-chip" data-ws-sample="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    </div>`}
+    ${pendingFacts.length?`<section class="section fact-section">
+     <div class="section-head"><h2>本轮待确认洞察</h2>${badge(pendingFacts.length+' 条','amber')}</div>
+     ${pendingFacts.map(pendingFactCard).join('')}
+    </section>`:''}
+   </div>
+   <div class="composer-dock">
+    <details class="composer-meta-toggle">
+     <summary>记录人：${esc(ws.caregiver || '当班护工')} · 涉及：${esc(S.overview.resident.display_name)}（点击调整或用表单卡）</summary>
+     <div class="composer-meta-grid">
+      <label>记录人<input id="ws-caregiver" maxlength="40" value="${esc(ws.caregiver)}"></label>
+      <label>发生时间<input id="ws-observed" type="datetime-local" min="2026-06-01T00:00" max="${S.overview.latest_day}T23:59" value="${esc(ws.observedAt || defaultObserved())}"></label>
+     </div>
+     <a class="text-button" href="#compose">打开完整便捷护理卡（饮水/进食/活动数值） ${icon('arrow')}</a>
+    </details>
+    ${media.length?`<div class="composer-attachments">${media.map(m=>{
+     const st={uploaded:'已保存',recognizing:'识别中…',ready:'已识别',failed:'需补充文字'}[m.stage] || '已附';
+     const noteVal=ws.mediaNotes[m.media_id]?.text || '';
+     return `<div class="composer-chip ${m.stage==='failed'?'warn':''}">
+      <div class="composer-chip-top">
+       ${m.kind==='image'?`<img src="${m.url}" alt="${esc(m.filename)}">`:`<span class="chip-icon">${icon('mic')}</span>`}
+       <div class="composer-chip-info"><strong>${m.kind==='image'?'图片':'语音'} · ${esc(m.filename)}</strong><small>${esc(st)}${m.result?.text?'：'+esc(m.result.text.slice(0,36)):''}</small></div>
+       <button type="button" class="text-button" data-ws-toggle-exclude="${m.media_id}">${ws.mediaNotes[m.media_id]?.exclude?'恢复':'移除'}</button>
+      </div>
+      ${m.kind==='audio'?`<audio class="chat-audio" controls preload="metadata" src="${m.url}"></audio>`:''}
+      ${!ws.mediaNotes[m.media_id]?.exclude?`<input class="chip-text-input" data-ws-media-text="${m.media_id}" placeholder="识别文字将自动填入，也可在此微调或补充…" value="${esc(noteVal)}">`:''}
+     </div>`;
+    }).join('')}</div>`:''}
+    ${ws.previewText?`<div class="composer-preview">${esc(ws.previewText)}</div>`:''}
+    ${ws.error?`<div class="form-error composer-error" role="alert">${esc(ws.error)}</div>`:''}
+    <div class="composer-toolbar">
+     <button type="button" class="composer-tool ${ws.recorder?.state==='recording'?'recording':''}" data-ws-action="record" ${ws.uploading||ws.micStarting?'disabled':''}>${icon(ws.recorder?.state==='recording'?'check':'mic')}<span id="ws-record-label">${ws.recorder?.state==='recording'?'结束录音':'语音'}</span></button>
+     <label class="composer-tool">${icon('camera')}<span>拍照</span><input class="capture-file" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-ws-file ${ws.uploading?'disabled':''}></label>
+     <label class="composer-tool">${icon('photo')}<span>图片</span><input class="capture-file" type="file" accept="image/jpeg,image/png,image/webp" data-ws-file ${ws.uploading?'disabled':''}></label>
+     <label class="composer-tool">${icon('upload')}<span>音频</span><input class="capture-file" type="file" accept="audio/webm,audio/ogg,audio/wav,audio/mpeg,audio/mp4,audio/flac,.m4a,.mp3,.wav,.ogg,.webm,.flac" data-ws-file ${ws.uploading?'disabled':''}></label>
+    </div>
+    <form id="ws-form" class="composer-row">
+     <textarea id="ws-input" rows="2" maxlength="5000" placeholder="输入护理观察、交班备注，或配合语音/拍照发送…" ${ws.submitting?'disabled':''}>${esc(ws.text)}</textarea>
+     <button type="submit" class="composer-send" aria-label="发送并生成摘要" ${ws.submitting||ws.uploading||ws.recorder?.state==='recording'?'disabled':''}>${icon('send')}</button>
+    </form>
+   </div>
+  </div>`;
+ }
+
+ function historyView() {
+  const allItems=S.history?.items || [];
+  const author=(ws.caregiver || '').trim();
+  const filtered=allItems.filter(item=>{
+   if(ws.historyFilter==='today') return String(item.observed_at || '').slice(0,10)===S.day;
+   if(ws.historyFilter==='mine') return author ? item.author===author : item.source_type==='interactive';
+   return true;
+  });
+  const tabs=[['all','全部'],['today','今日'],['mine','我发布的']];
+  return heading('历史护理记录','护工团队协作与交班记录')
+   +`<a class="page-back" href="#records">${icon('back')} 返回照护记录</a>`
+   +`<div class="history-filters">${tabs.map(([k,label])=>`<button type="button" class="history-filter ${ws.historyFilter===k?'active':''}" data-history-filter="${k}">${label}</button>`).join('')}</div>`
+   +`<div class="history-banner">${icon('check')}<span>以下均为已发布或已归档的护理记录，可直接查阅交班，无需再次核对。</span></div>`
+   +`<div class="history-timeline">${filtered.map((item,i)=>`<article class="history-item">
+    <div class="history-dot ${i===0?'latest':''}"></div>
+    <div class="record-card history-card">
+     <div class="record-card-header">
+      <span>${icon('clock')} ${esc(item.time_label)}</span>
+      ${badge(item.status || '已发布')}
+     </div>
+     <h3>${esc(item.title)}</h3>
+     ${item.status_text?`<p class="history-summary-text">${esc(item.status_text)}</p>`:''}
+     ${(item.bullets || []).length?`<ul class="history-bullets">${item.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+     <footer>
+      <span>${esc(item.author)} 发布${item.capture_summary?.media_count?` · ${item.capture_summary.media_count}份附件`:''}</span>
+      <button type="button" class="text-button" data-history-detail="${esc(item.id)}">查看详情 ${icon('arrow')}</button>
+     </footer>
+    </div>
+   </article>`).join('') || empty('当前筛选条件下暂无历史护理记录。')}</div>`;
+ }
+
+ async function showHistoryDetail(id) {
+  const item=(S.history?.items || []).find(x=>x.id===id);
+  if(!item) return;
+  let extraMedia='';
+  if(item.source_type==='interactive') {
+   try {
+    const full=await request(endpoint(item.id)+q());
+    cache.set(item.id,full);
+    if(full.capture?.media?.length) {
+     extraMedia=block('原始语音 / 图片附件',full.capture.media.map(m=>m.kind==='image'
+      ? `<a href="${m.url}" target="_blank" rel="noopener" class="capture-image-link"><img src="${m.url}" alt="${esc(m.filename)}"></a>`
+      : `<audio class="capture-audio" controls preload="metadata" src="${m.url}"></audio>`).join(''));
+    }
+   } catch {}
+  }
+  const s=item.summary_draft;
+  const info=s?.basic_info;
+  let body='';
+  if(info) {
+   body+=block('基本信息',`<dl class="info-grid"><dt>涉及长者</dt><dd>${esc(info.resident_name || item.resident_name)}</dd><dt>房号床位</dt><dd>${esc(info.room_bed || '—')}</dd><dt>记录时间</dt><dd>${esc(info.observed_at || item.time_label)}</dd><dt>记录人</dt><dd>${esc(info.caregiver_label || item.author)}</dd></dl>`);
+  }
+  if(s) {
+   body+=block('整体状况',esc(s.status_text || ''));
+   if((s.key_changes || []).length) body+=block('关键变化',`<ul>${s.key_changes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+   if((s.completed || []).length) body+=block('已完成事项',`<ul>${s.completed.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+   if((s.pending || []).length) body+=block('待跟进',`<ul>${s.pending.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+   if((s.tips || []).length) body+=block('照护提示',`<ul>${s.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+  } else if(item.structured_record) {
+   body+=block('结构化归档',friendlyObject(item.structured_record));
+  }
+  body+=block('原始记录',esc(item.note || ''));
+  body+=extraMedia;
+  detail(item.title,body);
+ }
+
  function list(){
   const notes=S.nursing?.items || [];
   return `<a class="button" href="#compose">${icon('plus')} 新增护理记录</a><p class="source-note compact-note">文字 / 语音 / 图片 / 便捷护理卡 · 护工确认后入记忆</p><section class="section">${section('照护记录')}<div>${notes.map(r=>`<a class="record-card interactive-record" href="#review/${r.observation_id}"><div class="record-card-header"><span>${icon('record')} ${dateTime(r.observed_at)}</span>${badge(stages[r.stage],r.stage==='confirmed'?'':'amber')}</div><p>${esc(r.note)}</p><footer><span>${esc(r.caregiver_label)}${r.capture_summary?.media_count?' · '+r.capture_summary.media_count+'份原始材料':''} · ${r.draft_origin?originLabel(r.draft_origin):'原文留存'}</span>${icon('arrow')}</footer></a>`).join('') || empty('还没有本次录入，记下一条观察开始。')}</div></section>`;
@@ -31,9 +544,9 @@ const NursingUI = (() => {
   if(row&&!cache.has(id))cache.set(id,row);
   if(!row){fetchRow(id);return heading('护理记录','读取原文与整理进度')+(errors.has(id)?empty(esc(errors.get(id))):'<div class="loading"><span class="loader"></span>正在读取记录…</div>');}
   const done=row.stage==='confirmed', busy=row.stage==='extracting', edit=editing.has(id), points=edit?editing.get(id):row.events;
-  return heading(done?'照护已记下':'核对照护记录',done?'从原文到记忆，每一条都有来源':'先核对，再让观察进入长期照护')+`<a class="page-back" href="#records">${icon('back')} 返回护理记录</a><div class="review-meta">${badge(stages[row.stage],done?'':'amber')}<span>${esc(row.caregiver_label)} · ${dateTime(row.observed_at)}</span></div><div class="source-card"><span class="eyebrow">${row.capture?'合并后的护理原文':'原始观察'}</span><p>${esc(row.note)}</p></div>${CaptureUI.evidence(row)}${row.error?`<p class="workflow-notice" role="status">${esc(row.error)}</p>`:''}${busy?`<div class="loading processing"><span class="loader"></span>正在从原文中整理照护要点…<p>原文已保存，可以离开后再回来查看。</p></div>`:''}
+  return heading(done?'照护已记下':'核对照护记录',done?'从原文到记忆，每一条都有来源':'先核对，再让观察进入长期照护')+`<a class="page-back" href="#records">${icon('back')} 返回照护记录</a><div class="review-meta">${badge(stages[row.stage],done?'':'amber')}<span>${esc(row.caregiver_label)} · ${dateTime(row.observed_at)}</span></div><div class="source-card"><span class="eyebrow">${row.capture?'合并后的护理原文':'原始观察'}</span><p>${esc(row.note)}</p></div>${CaptureUI.evidence(row)}${row.error?`<p class="workflow-notice" role="status">${esc(row.error)}</p>`:''}${busy?`<div class="loading processing"><span class="loader"></span>正在从原文中整理照护要点…<p>原文已保存，可以离开后再回来查看。</p></div>`:''}
   ${done?`<div class="confirmation-card">${icon('check')}<div><strong>已写入 CareMemory</strong><p>${row.confirmation.event_ids.length} 个事件 · 日记忆已更新</p><small>${esc(row.confirmation.confirmed_by)}于 ${dateTime(row.confirmed_at)} 确认</small></div></div>`:''}
-  ${!busy?`<section class="section">${section(done?'已确认的照护要点':edit?'编辑整理要点':'整理草稿')}<p class="form-help">${row.draft_origin?originLabel(row.draft_origin)+(done?'，已由护工核对确认。':'，仍是候选内容，确认前不会进入正式记忆。'):'尚未整理，请根据原文填写要点或使用AI整理。'}</p><form id="nursing-review" class="nursing-form">${points.map((e,i)=>edit?eventEdit(e,i):eventRead(e,row)).join('') || empty('尚无整理要点。可请求AI整理，或根据原文人工填写。')}<div id="review-error" class="form-error" role="status"></div>${!done?`<div class="review-actions">${edit?`<button type="button" class="button secondary" data-nursing-action="add-point">${icon('plus')} 添加要点</button><button type="submit" class="button">保存草稿</button>`:`<button type="button" class="button secondary" data-nursing-action="edit">${points.length?'调整草稿':'人工整理'}</button>${!['manual','llm_edited'].includes(row.draft_origin) && row.stage!=='draft_ready'?`<button type="button" class="button secondary" data-nursing-action="extract">${icon('spark')} ${row.stage==='saved'?'AI整理':'重试AI整理'}</button>`:''}`}<button type="button" class="button" data-nursing-action="confirm" ${edit||!points.length?'disabled':''}>${icon('check')} 确认并写入记忆</button><p class="source-note compact-note">${edit?'修改后请先保存草稿，再确认入记忆。':'请核对要点与原文证据，确认后保留此版本。'}</p></div>`:`<a class="button" href="#memory">${icon('memory')} 查看照护记忆与证据</a>`}</form></section>`:''}<p class="source-note">${done?'原文与确认版本已保存':'尚未写入正式记忆'}</p>`;
+  ${!busy?`<section class="section">${section(done?'已确认的照护要点':edit?'编辑整理要点':'整理草稿')}<p class="form-help">${row.draft_origin?originLabel(row.draft_origin)+(done?'，已由护工核对确认。':'，仍是候选内容，确认前不会进入正式记忆。'):'尚未整理，请根据原文填写要点或使用AI整理。'}</p><form id="nursing-review" class="nursing-form">${points.map((e,i)=>edit?eventEdit(e,i):eventRead(e,row)).join('') || empty('尚无整理要点。可请求AI整理，或根据原文人工填写。')}<div id="review-error" class="form-error" role="status"></div>${!done?`<div class="review-actions">${edit?`<button type="button" class="button secondary" data-nursing-action="add-point">${icon('plus')} 添加要点</button><button type="submit" class="button">保存草稿</button>`:`<button type="button" class="button secondary" data-nursing-action="edit">${points.length?'调整草稿':'人工整理'}</button>${!['manual','llm_edited'].includes(row.draft_origin) && row.stage!=='draft_ready'?`<button type="button" class="button secondary" data-nursing-action="extract">${icon('spark')} ${row.stage==='saved'?'AI整理':'重试AI整理'}</button>`:''}`}<button type="button" class="button" data-nursing-action="confirm" ${edit||!points.length?'disabled':''}>${icon('check')} 确认并发布</button><p class="source-note compact-note">${edit?'修改后请先保存草稿，再确认入记忆。':'请核对要点与原文证据，确认后保留此版本。'}</p></div>`:`<a class="button" href="#memory">${icon('memory')} 查看照护记忆与证据</a>`}</form></section>`:''}<p class="source-note">${done?'原文与确认版本已保存':'尚未写入正式记忆'}</p>`;
  }
  async function fetchRow(id){
   if(!id||fetching.has(id))return;
@@ -45,6 +558,11 @@ const NursingUI = (() => {
  function mount(route){
   clearTimeout(timer);
   const entering=route!==lastRoute;lastRoute=route;
+  if(route==='records') {
+   const row=activeWorkspaceRow();
+   if(row?.stage==='extracting') pollWorkspaceExtract(row.observation_id);
+   if(ws.bundle?.media?.some(m=>m.stage==='recognizing')) pollWorkspaceMedia();
+  }
   if(route.startsWith('review/')){
    const id=route.slice(7), row=cache.get(id);
    if(entering)fetchRow(id);
@@ -52,7 +570,7 @@ const NursingUI = (() => {
   }
  }
  function collect(){return [...document.querySelectorAll('.draft-editor')].map(el=>Object.fromEntries(['category','predicate','value','source_excerpt'].map(k=>[k,el.querySelector(`[name="${k}"]`).value])));}
- async function navigate(row){cache.set(row.observation_id,row);S.day=row.observed_at.slice(0,10);const url=new URL(location.href);url.searchParams.set('as_of',S.day);url.hash='review/'+row.observation_id;history.pushState(null,'',url);await load();window.scrollTo(0,0);fetchRow(row.observation_id);}
+ async function navigate(row){cache.set(row.observation_id,row);ws.activeId=row.observation_id;S.day=row.observed_at.slice(0,10);const url=new URL(location.href);url.searchParams.set('as_of',S.day);url.hash='review/'+row.observation_id;history.pushState(null,'',url);await load();window.scrollTo(0,0);fetchRow(row.observation_id);}
  async function create(generate){
   const form=$('#nursing-compose');if(saving || !form.reportValidity())return;
   Object.assign(composeDraft,Object.fromEntries(new FormData(form)));
@@ -74,13 +592,51 @@ const NursingUI = (() => {
    const cards = events.map(e=>`<button class="record-card" data-memory-event="${e.memory_id}"><div class="record-card-header"><span>${esc(categories[e.category] || '照护观察')} · ${fmtDate(e.occurred_at)} ${e.occurred_at.slice(11,16)}</span>${badge('护工已确认')}</div><h3>${esc(e.predicate)}</h3><p>${esc(e.value)}</p><footer><span>查看原文证据与确认来源</span>${icon('arrow')}</footer></button>`).join('');
    return `<details class="disclosure section" ${index===0?'open':''}><summary>${fmtDate(day)} · ${events.length} 条观察</summary>${cards}</details>`;
   }).join('');
-  return heading('照护记忆','')+`<a class="page-back" href="#resident">${icon('back')} 返回老人档案</a><div class="memory-overview"><span class="tile-icon">${icon('memory')}</span><div><strong>${m?.event_count || 0} 个正式照护事件</strong><p>${m?.daily_state_count || 0} 份日记忆 · 截至${fmtDate(S.day)}</p></div></div><section class="section">${section('已确认的观察')}${groups || empty('还没有正式事件。先录入一条观察，并核对确认。')}</section>`;
+  const facts=(m?.facts || []).map(f=>`<div class="list-row"><span class="row-label">${esc(f.predicate)}</span><p>${esc(f.value)}</p></div>`).join('');
+  const trends=(m?.trends || []).map(t=>`<div class="list-row"><span class="row-label">${esc(t.dimension_zh || t.dimension)} · ${esc(t.window_start)}～${esc(t.window_end)}</span><p>${esc(t.content || '')}</p></div>`).join('');
+  return heading('照护记忆','')+`<a class="page-back" href="#resident">${icon('back')} 返回老人档案</a><div class="memory-overview"><span class="tile-icon">${icon('memory')}</span><div><strong>${m?.event_count || 0} 个正式照护事件</strong><p>${m?.daily_state_count || 0} 份日记忆 · ${(m?.facts || []).length} 条长期事实 · ${(m?.trends || []).length} 条趋势</p></div></div>${facts?`<section class="section">${section('已确认的长期事实')}<div class="list-card">${facts}</div></section>`:''}${trends?`<section class="section">${section('跨日变化趋势')}<div class="list-card">${trends}</div></section>`:''}<section class="section">${section('已确认的观察')}${groups || empty('还没有正式事件。先录入一条观察，并发布确认。')}</section>`;
  }
+
  document.addEventListener('input',e=>{
+  if(e.target.id==='ws-input') {
+   ws.text=e.target.value;
+   clearTimeout(ws.previewTimer);
+   ws.previewTimer=setTimeout(async()=>{
+    const t=ws.text.trim();
+    if(!t) { ws.previewText=''; const p=$('.composer-preview'); if(p) p.textContent=''; return; }
+    try {
+     const res=await send('/api/v0/nursing/preview',{note:t});
+     const names=(res.mentions || []).map(x=>x.display_name).filter(Boolean);
+     ws.previewText=names.length?`将写入：${names.join('、')}`:'';
+     const p=$('.composer-preview');
+     if(p) p.textContent=ws.previewText;
+    } catch {}
+   },350);
+   return;
+  }
+  if(e.target.id==='ws-caregiver') { ws.caregiver=e.target.value; localStorage.setItem(caregiverKey,ws.caregiver); return; }
+  if(e.target.id==='ws-observed') { ws.observedAt=e.target.value; return; }
+  if(e.target.dataset.wsMediaText) {
+   const id=e.target.dataset.wsMediaText;
+   ws.mediaNotes[id] ||= {text:'',exclude:false};
+   ws.mediaNotes[id].text=e.target.value;
+   return;
+  }
   if(e.target.closest('#nursing-compose')){const values=Object.fromEntries(new FormData($('#nursing-compose')));Object.assign(composeDraft,values);composeDraft.idempotency_key=crypto.randomUUID();}
   if(e.target.closest('#nursing-review')){dirty.add(currentId());editing.set(currentId(),collect());}
  });
+
+ document.addEventListener('change',e=>{
+  if(e.target.matches('[data-ws-file]')) {
+   const file=e.target.files[0];
+   e.target.value='';
+   if(file) uploadWorkspaceFile(file);
+  }
+ });
+
  document.addEventListener('submit',async e=>{
+  if(e.target.id==='ws-form'){e.preventDefault();return submitWorkspace();}
+  if(e.target.id==='ws-summary-form'){e.preventDefault();const row=activeWorkspaceRow();if(row)return saveActiveSummary(row,e.target);return;}
   if(e.target.id==='nursing-compose'){e.preventDefault();return create(true);}
   if(e.target.id!=='nursing-review')return;
   e.preventDefault();const id=currentId(),row=cache.get(id),form=e.target;if(!form.reportValidity())return;
@@ -88,8 +644,44 @@ const NursingUI = (() => {
   try{const saved=await send(endpoint(id)+'/draft',{revision:row.revision,events});cache.set(id,saved);editing.delete(id);dirty.delete(id);render();toast('草稿已保存，尚未写入记忆');}
   catch(err){$('#review-error').textContent=err.message;form.querySelectorAll('button').forEach(b=>b.disabled=false);form.querySelector('[data-nursing-action="confirm"]').disabled=true;}
  });
+
  document.addEventListener('click',async e=>{
   const b=e.target.closest('button,a');if(!b)return;
+  if(b.dataset.wsSample) {
+   ws.text=b.dataset.wsSample; ws.error=''; render();
+   const input=$('#ws-input'); if(input) input.focus();
+   return;
+  }
+  if(b.dataset.wsToggleExclude) {
+   const id=b.dataset.wsToggleExclude;
+   ws.mediaNotes[id] ||= {text:'',exclude:false};
+   ws.mediaNotes[id].exclude=!ws.mediaNotes[id].exclude;
+   render(); return;
+  }
+  if(b.dataset.wsAction) {
+   const act=b.dataset.wsAction;
+   if(act==='record') return toggleWorkspaceRecord();
+   if(act==='publish') return publishActive(activeWorkspaceRow());
+   if(act==='edit-summary') { ws.editingSummary=true; render(); return; }
+   if(act==='cancel-edit') { ws.editingSummary=false; render(); return; }
+   if(act==='new-turn') { ws.activeId=null; ws.editingSummary=false; ws.error=''; render(); return; }
+  }
+  if(b.dataset.factReview && b.dataset.factId) {
+   b.disabled=true;
+   try {
+    const res=await send(`/api/v0/memory/facts/${encodeURIComponent(b.dataset.factId)}/review`,{action:b.dataset.factReview});
+    toast(res.message || '已处理');
+    await load();
+   } catch(err) { toast(err.message); b.disabled=false; }
+   return;
+  }
+  if(b.dataset.historyFilter) {
+   ws.historyFilter=b.dataset.historyFilter;
+   render(); return;
+  }
+  if(b.dataset.historyDetail) {
+   return showHistoryDetail(b.dataset.historyDetail);
+  }
   const action=b.dataset.nursingAction,id=currentId(),row=cache.get(id);
   if(action==='save-only')return create(false);
   if(b.dataset.nursingRemove!==undefined){const values=collect();values.splice(Number(b.dataset.nursingRemove),1);editing.set(id,values);dirty.add(id);render();return;}
@@ -102,5 +694,5 @@ const NursingUI = (() => {
   }
   if(b.dataset.memoryEvent){const event=S.memory.events.find(x=>x.memory_id===b.dataset.memoryEvent);detail('照护记忆与原始证据',block('已确认观察',esc(event.predicate+'：'+event.value))+block('原文证据',esc(event.source_excerpt))+event.sources.map(source=>block(source.module==='plantcog'?'活动摘要与参与记录':'完整原始记录',esc(source.note)+(source.capture_id?`<br><button class="text-button" data-capture-review="${source.observation_id}">回看原始录音 / 图片与修订稿</button>`:''))+block('确认来源',`${esc(source.caregiver_label)} · ${dateTime(source.confirmed_at)}<br>${originLabel(source.draft_origin)+'，护工已确认'}<br>观察发生于 ${dateTime(source.observed_at)}`)).join(''));}
  });
- return {list,compose,review,mount,memory,navigate,getCached:id=>cache.get(id)};
+ return {workspace,historyView,list,compose,review,mount,memory,navigate,getCached:id=>cache.get(id)};
 })();

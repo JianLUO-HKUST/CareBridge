@@ -149,10 +149,39 @@ def prepare(runtime_dir=None, dataset=None):
             store.upsert_resident(profile)
         existing_ids = {r['observation_id'] for r in store.load_intakes()}
         inserted = 0
+        display_name = profile.get('form_of_address') or profile.get('full_name') or '长者'
         for item in observations:
-            if item['observation_id'] not in existing_ids:
-                store.upsert_intake(item, resolve_status='pending')
+            obs_id = item['observation_id']
+            if obs_id not in existing_ids:
+                store.upsert_intake(item, resolve_status='resolved')
+                store.replace_mentions(obs_id, [{
+                    'resident_id': profile['resident_id'],
+                    'display_name': display_name,
+                    'source_excerpt': (item.get('note') or '')[:80],
+                    'note_slice': item.get('note') or '',
+                    'confidence': 1.0,
+                }])
                 inserted += 1
+        # Backfill pending dataset intakes that belong to the canonical resident.
+        pending_rows = store.execute(
+            "SELECT observation_id, note FROM intakes WHERE resolve_status='pending'"
+        ).fetchall()
+        for pending in pending_rows:
+            has_mention = store.execute(
+                'SELECT 1 FROM intake_mentions WHERE observation_id=?', (pending['observation_id'],)
+            ).fetchone()
+            if not has_mention:
+                store.replace_mentions(pending['observation_id'], [{
+                    'resident_id': profile['resident_id'],
+                    'display_name': display_name,
+                    'source_excerpt': (pending['note'] or '')[:80],
+                    'note_slice': pending['note'] or '',
+                    'confidence': 1.0,
+                }])
+            store.execute(
+                "UPDATE intakes SET resolve_status='resolved' WHERE observation_id=?",
+                (pending['observation_id'],),
+            )
         store.commit()
         counts = {key: store.count(key) for key in ('residents', 'intakes', 'events', 'facts', 'trends')}
     finally:

@@ -1,10 +1,12 @@
 """Durable multi-source capture before the existing nursing confirmation boundary."""
+import base64
 import hashlib
 import json
 import os
 import re
 import subprocess
 import threading
+import urllib.request
 import uuid
 from pathlib import Path
 
@@ -47,12 +49,55 @@ CREATE TABLE IF NOT EXISTS v0_media_versions (
             store.execute("UPDATE v0_capture_media SET stage='failed',result_json=NULL,error_code='interrupted',revision=revision+1 WHERE stage='recognizing'")
             store.commit()
 
+    @staticmethod
+    def _vision_config():
+        key = os.environ.get('CAREBRIDGE_VISION_API_KEY', '').strip()
+        base = os.environ.get('CAREBRIDGE_VISION_BASE_URL', '').strip().rstrip('/')
+        model = os.environ.get('CAREBRIDGE_VISION_MODEL', '').strip()
+        if key and base and model:
+            return {'api_key': key, 'base_url': base, 'model': model}
+        return None
+
+    def _recognize_vision_fallback(self, path, mime):
+        cfg = self._vision_config()
+        if not cfg:
+            return None
+        b64 = base64.b64encode(path.read_bytes()).decode('ascii')
+        payload = {
+            'model': cfg['model'],
+            'temperature': 0.1,
+            'max_tokens': 500,
+            'messages': [{
+                'role': 'user',
+                'content': [
+                    {'type': 'text', 'text': '请客观、简洁地用中文描述这张养老照护现场图片中可直接观察到的文字、餐食情况、数值或环境信息。禁止做医疗诊断或推测未拍到的内容。'},
+                    {'type': 'image_url', 'image_url': {'url': f'data:{mime};base64,{b64}'}},
+                ],
+            }],
+        }
+        url = cfg['base_url'] + ('/chat/completions' if not cfg['base_url'].endswith('/chat/completions') else '')
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload, ensure_ascii=False).encode('utf-8'),
+            headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg['api_key']},
+            method='POST',
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            body = json.loads(resp.read().decode('utf-8'))
+        text = (((body.get('choices') or [{}])[0].get('message') or {}).get('content') or '').strip()
+        if not text:
+            return None
+        return {'engine': 'vision-fallback/' + cfg['model'], 'kind': 'image', 'lines': [], 'text': text[:8000], 'truncated': len(text) > 8000}
+
     def capabilities(self):
         python=manage.workspace_path(self.config['worker_python'])
         model=manage.workspace_path(self.config['whisper_model'])
         model_ready=all((model/f['path']).is_file() and (model/f['path']).stat().st_size==f['bytes'] for f in self.model_manifest['files'])
-        return {'image':python.is_file(),'audio':python.is_file() and model_ready,
-                'processing':'local','max_file_bytes':self.config['max_file_bytes'],'max_audio_seconds':self.config['max_audio_seconds']}
+        vision_ready = self._vision_config() is not None
+        return {'image':python.is_file() or vision_ready,'audio':python.is_file() and model_ready,
+                'local_image':python.is_file(),'vision_fallback':vision_ready,
+                'processing':'local+vision_fallback' if vision_ready else 'local',
+                'max_file_bytes':self.config['max_file_bytes'],'max_audio_seconds':self.config['max_audio_seconds']}
 
     @staticmethod
     def row(store,capture_id):
@@ -187,23 +232,33 @@ CREATE TABLE IF NOT EXISTS v0_media_versions (
             if self.recognizer:result=self.recognizer(row,path)
             else:
                 worker=manage.workspace_path(self.config['worker_python']);model=manage.workspace_path(self.config['whisper_model'])
-                if not worker.exists() or (row['kind']=='audio' and not (model/'model.bin').exists()):raise RuntimeError('not_configured')
-                from launch import OwnedProcesses
-                owner=OwnedProcesses();process=None
-                try:
-                    env={k:v for k,v in os.environ.items() if not k.endswith(('_API_KEY','_TOKEN'))}
-                    env.update(PYTHONIOENCODING='utf-8',HF_HUB_OFFLINE='1')
-                    process=subprocess.Popen([str(worker),str(manage.V0/'media_worker.py')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf-8',env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-                    owner.add(process)
-                    job={'path':str(path),'kind':row['kind'],'model':str(model),**{k:self.config[k] for k in ('max_image_pixels','max_audio_seconds')}}
-                    output,_=process.communicate(encoded(job),timeout=self.config['worker_timeout_seconds'])
-                    response=json.loads(output)
-                    if not response.get('ok'):raise RuntimeError(response.get('error_code','recognition_failed'))
-                    result=response['result']
-                finally:
-                    if process and process.poll() is None:process.kill();process.wait()
-                    owner.close()
-            if not result.get('text','').strip():raise RuntimeError('no_text')
+                local_ready = worker.exists() and (row['kind']!='audio' or (model/'model.bin').exists())
+                if not local_ready:
+                    if row['kind']=='image':
+                        result = self._recognize_vision_fallback(path, mime)
+                    if not result:
+                        raise RuntimeError('not_configured')
+                else:
+                    from launch import OwnedProcesses
+                    owner=OwnedProcesses();process=None
+                    try:
+                        env={k:v for k,v in os.environ.items() if not k.endswith(('_API_KEY','_TOKEN'))}
+                        env.update(PYTHONIOENCODING='utf-8',HF_HUB_OFFLINE='1')
+                        process=subprocess.Popen([str(worker),str(manage.V0/'media_worker.py')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf-8',env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                        owner.add(process)
+                        job={'path':str(path),'kind':row['kind'],'model':str(model),**{k:self.config[k] for k in ('max_image_pixels','max_audio_seconds')}}
+                        output,_=process.communicate(encoded(job),timeout=self.config['worker_timeout_seconds'])
+                        response=json.loads(output)
+                        if not response.get('ok'):raise RuntimeError(response.get('error_code','recognition_failed'))
+                        result=response['result']
+                    finally:
+                        if process and process.poll() is None:process.kill();process.wait()
+                        owner.close()
+                    if row['kind']=='image' and not (result or {}).get('text','').strip():
+                        fallback = self._recognize_vision_fallback(path, mime)
+                        if fallback:
+                            result = fallback
+            if not (result or {}).get('text','').strip():raise RuntimeError('no_text')
         except Exception as failure:
             allowed={'source_changed','not_configured','no_text','audio_too_long','no_audio','image_too_large','animated_image','interrupted'}
             error='source_changed' if isinstance(failure,WorkflowError) and failure.status==409 else str(failure) if str(failure) in allowed else 'recognition_failed';result=None
@@ -282,7 +337,16 @@ CREATE TABLE IF NOT EXISTS v0_media_versions (
             capture=store.execute('SELECT capture_id,submission_json FROM v0_captures WHERE observation_id=?',(record['observation_id'],)).fetchone()
         if not capture:return record
         snapshot=json.loads(capture['submission_json'])
-        return record|{'capture':self.get(capture['capture_id'])|{'sources':snapshot['sources']}}
+        enriched = record|{'capture':self.get(capture['capture_id'])|{'sources':snapshot['sources']}}
+        kind_labels = {'text': '文字', 'form': '便捷护理卡', 'audio': '语音', 'image': '图片'}
+        labels = []
+        for s in snapshot.get('sources') or []:
+            label = kind_labels.get(s.get('kind'))
+            if label and label not in labels:
+                labels.append(label)
+        if labels and isinstance(enriched.get('summary_draft'), dict) and isinstance(enriched['summary_draft'].get('basic_info'), dict):
+            enriched['summary_draft'] = {**enriched['summary_draft'], 'basic_info': {**enriched['summary_draft']['basic_info'], 'sources': labels}}
+        return enriched
 
     def summary(self,record):
         # The day list must not preload every OCR box / transcript on a phone.

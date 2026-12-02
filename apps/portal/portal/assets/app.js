@@ -14,16 +14,19 @@ const paths = {
  link:'m10 14 4-4M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0 12a4 4 0 0 0 6 0l5-5a4 4 0 0 0-6-6l-1 1',
  music:'M9 18V5l11-2v13M9 8l11-2M9 18c0 4-7 4-7 0s7-4 7 0m11-2c0 4-7 4-7 0s7-4 7 0',
  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0V5Zm-3 7a6 6 0 0 0 12 0M12 18v4m-4 0h8',
- camera:'M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v12H3V8a1 1 0 0 1 1-1Zm12 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0'
+ camera:'M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v12H3V8a1 1 0 0 1 1-1Zm12 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ photo:'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm0 11 4.5-4.5 3.5 3.5 3-3 5 5M9 9.5a1.2 1.2 0 1 1 0 .01',
+ send:'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z',
+ upload:'M12 16V4m0 0-4 4m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2'
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.record}"/></svg>`;
 const badge = (s, type='') => `<span class="badge ${type}">${esc(s)}</span>`;
 const fmtDate = s => `${Number(s.slice(5,7))}月${Number(s.slice(8,10))}日`;
 const pct = v => Number.isFinite(v) ? `${Math.round(v * 100)}%` : '未记录';
 const defaultDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
-const S = {day:new URLSearchParams(location.search).get('as_of') || defaultDay, overview:null, activities:null, records:[], nursing:null, memory:null, loop:null, rhythm:null, modules:null};
+const S = {day:new URLSearchParams(location.search).get('as_of') || defaultDay, overview:null, activities:null, records:[], nursing:null, history:null, insights:null, memory:null, loop:null, rhythm:null, modules:null};
 let controller;
-function page() { return location.hash.slice(1) || 'home'; }
+function page() { return location.hash.slice(1) || 'records'; }
 function heading(title, sub) { return `<div class="page-heading"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><button class="date-button" data-action="scene">${icon('calendar')} ${fmtDate(S.day)}</button></div>`; }
 function section(title, more='', target='') { return `<div class="section-head"><h2>${title}</h2>${more ? `<a class="text-link" href="#${target}">${more} ${icon('arrow')}</a>` : ''}</div>`; }
 function empty(text) { return `<div class="empty">${icon('record')}<p>${text}</p></div>`; }
@@ -82,7 +85,7 @@ function gardenPage() {
 const modality={voice_transcript:'语音转写',paper_form_photo_description:'表单照片',text:'文字记录',free_text:'文字记录'};
 function review(d) { return d?.review_status==='pending_review' ? badge('待确认','amber') : badge(d?.review_status==='edited_then_confirmed'?'修改后确认':'已确认'); }
 function records() {
- return heading('护理记录','')+NursingUI.list()+`<details class="disclosure section"><summary>历史护理记录 · ${S.records.length} 条</summary>${S.records.map(({raw:r,draft:d})=>`<button class="record-card" data-record="${esc(r.input_id)}"><div class="record-card-header"><span>${icon('record')} ${esc(modality[r.modality] || '护理记录')} · ${esc(r.captured_at.slice(11,16))}</span>${review(d)}</div><p>${esc(r.content)}</p><footer><span>查看原始记录与整理结果</span>${icon('arrow')}</footer></button>`).join('') || empty('当天没有护理录入。')}</details>`;
+ return NursingUI.workspace();
 }
 function memory() { return NursingUI.memory(); }
 function connections() {
@@ -94,12 +97,21 @@ function connections() {
 }
 function render() {
  if(!S.overview) return;
- const route=page(), pages={home,resident,plans,activities,garden:gardenPage,records,memory,connections,rhythm:RhythmUI.panel,compose:CaptureUI.compose,handover:HandoverUI.panel,family:FamilyUI.panel};
- $('#app').innerHTML=route.startsWith('garden-run/')?LoopUI.garden():route.startsWith('review/')?NursingUI.review():(pages[route] || home)();
- const active=route.startsWith('review/')||route==='compose'?'records':
+ const route=page(), pages={home,resident,plans,activities,garden:gardenPage,records, 'records-history':()=>NursingUI.historyView(), memory,connections,rhythm:RhythmUI.panel,compose:CaptureUI.compose,handover:HandoverUI.panel,family:FamilyUI.panel};
+ const subbar=$('#records-subbar');
+ if(subbar) {
+  if(route==='records') {
+   const count=S.history?.items?.length ?? S.records.length;
+   subbar.innerHTML=`<a class="records-subbar-link" href="#records-history"><span class="records-subbar-copy">${icon('clock')}<span><strong>历史护理记录</strong><small>护工协作与交班查阅 · 共 ${count} 条</small></span></span><span class="records-subbar-action">查看 ${icon('arrow')}</span></a>`;
+  } else {
+   subbar.innerHTML='';
+  }
+ }
+ $('#app').innerHTML=route.startsWith('garden-run/')?LoopUI.garden():route.startsWith('review/')?NursingUI.review():(pages[route] || records)();
+ const active=route.startsWith('review/')||['records','records-history','compose'].includes(route)?'records':
   route.startsWith('garden-run/')||['rhythm','garden'].includes(route)?'activities':
   ['resident','memory','family','handover','connections'].includes(route)?'home':route;
- $('.bottom-nav').innerHTML=[['home','home','工作台'],['records','record','记录'],['plans','calendar','计划'],['activities','leaf','活动']].map(([id,i,label])=>`<a href="#${id}" class="${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${icon(i)}<span>${label}</span></a>`).join('');
+ $('.bottom-nav').innerHTML=[['records','record','记录'],['home','home','工作台'],['plans','calendar','计划'],['activities','leaf','活动']].map(([id,i,label])=>`<a href="#${id}" class="${active===id?'active':''}" ${active===id?'aria-current="page"':''}>${icon(i)}<span>${label}</span></a>`).join('');
  $('#connection-button').innerHTML=icon('link');
  NursingUI.mount(route);
  LoopUI.mount(route);
@@ -113,9 +125,12 @@ async function load() {
  controller?.abort(); controller=new AbortController();
  try {
  const q=`?as_of=${encodeURIComponent(S.day)}`;
- const [o,a,r,n,m,l,rh]=await Promise.all(['/api/v0/overview','/api/v0/activities','/api/v0/records','/api/v0/nursing','/api/v0/memory','/api/v0/loop','/api/v0/rhythm'].map(p=>request(p+q,controller.signal)));
- S.overview=o; S.activities=a; S.records=r.items; S.nursing=n; S.memory=m; S.loop=l; S.rhythm=rh; render();
- } catch(e) { if(e.name!=='AbortError') $('#app').innerHTML=`<div class="empty"><h2>暂时无法读取数据</h2><p>${esc(e.message)}</p><a class="button" href="/">返回工作台</a></div>`; }
+ const [o,a,r,n,m,l,rh,h,ins]=await Promise.all([
+  '/api/v0/overview','/api/v0/activities','/api/v0/records','/api/v0/nursing',
+  '/api/v0/memory','/api/v0/loop','/api/v0/rhythm','/api/v0/nursing/history','/api/v0/memory/insights'
+ ].map(p=>request(p+q,controller.signal)));
+ S.overview=o; S.activities=a; S.records=r.items; S.nursing=n; S.memory=m; S.loop=l; S.rhythm=rh; S.history=h; S.insights=ins; render();
+ } catch(e) { if(e.name!=='AbortError') $('#app').innerHTML=`<div class="empty"><h2>暂时无法读取数据</h2><p>${esc(e.message)}</p><a class="button" href="/">返回首页</a></div>`; }
 }
 async function refreshModules() { try { S.modules=await request('/api/v0/modules'); if(page()==='connections')render(); } catch(e) { toast(e.message); } }
 function toast(text) { $('#toast').textContent=text; $('#toast').classList.add('visible'); setTimeout(()=>$('#toast').classList.remove('visible'),3000); }
