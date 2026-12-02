@@ -24,6 +24,22 @@ ROOT = Path(__file__).resolve().parent
 DATA = manage.WORKSPACE / 'integration-fixtures/shared-mock-v2.1/source'
 PUBLIC = ROOT / 'portal'
 RESIDENT_ID = '9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21'
+# Windows mimetypes often maps .js -> text/plain; nosniff then blocks script execution.
+STATIC_TYPES = {
+    '.css': 'text/css',
+    '.html': 'text/html',
+    '.js': 'application/javascript',
+    '.json': 'application/json',
+    '.svg': 'image/svg+xml',
+}
+
+
+def content_type(path):
+    suffix = Path(path).suffix.lower()
+    mime = STATIC_TYPES.get(suffix) or mimetypes.guess_type(Path(path).name)[0] or 'application/octet-stream'
+    if mime.startswith('text/') or mime in {'application/javascript', 'application/json'}:
+        mime += '; charset=utf-8'
+    return mime
 
 
 def read_json(rel):
@@ -274,8 +290,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                     file=(base/relative).resolve()
                     if not file.is_relative_to(base.resolve()) or not file.is_file() or file.suffix not in {'.html','.js','.css','.png','.jpg','.mp4','.m4a'}:
                         return self.json(404,{'error':'训练资源不存在'})
-                    mime=mimetypes.guess_type(file.name)[0] or 'application/octet-stream'
-                    if file.suffix in {'.html','.js','.css'}:mime+='; charset=utf-8'
+                    mime=content_type(file)
                     if file.suffix == '.html':
                         styles = b'<link rel="stylesheet" href="/assets/theme.css"><link rel="stylesheet" href="/assets/rhythm-theme.css">'
                         return self.send_bytes(200, file.read_bytes().replace(b'</head>', styles + b'</head>', 1), mime)
@@ -360,9 +375,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                 file = (PUBLIC / relative).resolve()
                 if not file.is_relative_to(PUBLIC.resolve()) or not file.is_file():
                     return self.json(404, {'error': '页面不存在'})
-                mime = mimetypes.guess_type(file.name)[0] or 'application/octet-stream'
-                if mime.startswith('text/') or file.suffix == '.js': mime += '; charset=utf-8'
-                self.send_bytes(200, file.read_bytes(), mime)
+                self.send_bytes(200, file.read_bytes(), content_type(file))
             except WorkflowError as error:
                 self.json(error.status, {'error': str(error)})
             except ValueError as error:

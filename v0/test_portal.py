@@ -79,7 +79,9 @@ class PortalHTTPTests(unittest.TestCase):
 
     def test_static_and_head(self):
         self.assertEqual(self.get('/')[0], 200)
-        self.assertEqual(self.get('/assets/app.js')[0], 200)
+        status, _, headers = self.get('/assets/app.js')
+        self.assertEqual(status, 200)
+        self.assertTrue(headers.get('Content-Type', '').startswith('application/javascript'))
         status, body, headers = self.get('/', 'HEAD')
         self.assertEqual((status, body), (200, b''))
         self.assertGreater(int(headers['Content-Length']), 0)
