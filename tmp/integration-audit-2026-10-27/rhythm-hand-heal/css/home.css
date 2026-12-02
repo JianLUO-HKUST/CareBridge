@@ -1,0 +1,101 @@
+.home-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(12 * var(--rpx)) calc(24 * var(--rpx));
+  background: var(--color-bg);
+}
+
+.home-header {
+  text-align: center;
+  margin-bottom: calc(20 * var(--rpx));
+  z-index: 10;
+  background: #FFFFFF;
+  padding: calc(12 * var(--rpx)) calc(28 * var(--rpx));
+  border-radius: calc(16 * var(--rpx));
+}
+
+.home-title {
+  display: block;
+  margin: 0;
+  font-size: calc(32 * var(--rpx));
+  font-weight: 700;
+  color: var(--color-neutral-dark);
+}
+
+.home-subtitle {
+  display: block;
+  margin: calc(4 * var(--rpx)) 0 0;
+  font-size: var(--font-body);
+  color: var(--color-neutral-dark);
+  opacity: 0.7;
+}
+
+.home-cards {
+  display: flex;
+  gap: calc(16 * var(--rpx));
+  z-index: 10;
+}
+
+.phase-card {
+  width: calc(168 * var(--rpx));
+  padding: calc(16 * var(--rpx)) calc(12 * var(--rpx));
+  background: #FFFFFF;
+  border-radius: calc(16 * var(--rpx));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  border: var(--icon-border-width) solid rgba(255, 255, 255, 0.95);
+}
+
+.phase-card.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.phase-card__num {
+  width: calc(40 * var(--rpx));
+  height: calc(40 * var(--rpx));
+  line-height: calc(40 * var(--rpx));
+  text-align: center;
+  background: var(--color-accent);
+  color: #fff;
+  border-radius: 50%;
+  font-size: calc(20 * var(--rpx));
+  font-weight: 700;
+  margin-bottom: calc(8 * var(--rpx));
+}
+
+.phase-card__title {
+  font-size: var(--font-label);
+  font-weight: 600;
+  color: var(--color-neutral-dark);
+}
+
+.phase-card__desc {
+  font-size: calc(18 * var(--rpx));
+  color: var(--color-neutral-dark);
+  opacity: 0.6;
+  text-align: center;
+  margin-top: calc(4 * var(--rpx));
+}
+
+.home-settings {
+  position: absolute;
+  bottom: calc(12 * var(--rpx));
+  right: calc(20 * var(--rpx));
+  z-index: 10;
+  width: calc(72 * var(--rpx));
+  height: calc(38 * var(--rpx));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border-radius: calc(10 * var(--rpx));
+  font-size: calc(18 * var(--rpx));
+  color: var(--color-neutral-dark);
+  text-decoration: none;
+}

@@ -1,0 +1,9 @@
+node_modules/
+data/uploads/*
+!data/uploads/.gitkeep
+data/db/store.json
+.DS_Store
+.env
+.env.*
+!.env.example
+.venv-ppt/

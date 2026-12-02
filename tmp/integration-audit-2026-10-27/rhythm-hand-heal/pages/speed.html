@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>调速 · 节奏手愈</title>
+  <link rel="stylesheet" href="../css/common.css" />
+  <link rel="stylesheet" href="../css/speed.css" />
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="phone-shell">
+      <div class="phone-canvas">
+        <div class="page speed-page">
+          <div class="speed-header">
+            <button id="btnBack" class="speed-back" type="button">返回</button>
+            <span class="speed-title">调速</span>
+          </div>
+
+          <div class="speed-body">
+            <div id="speedCurrent" class="speed-current">当前 1.0 倍速</div>
+            <div class="speed-hint">1.0 为原始倍速</div>
+
+            <div class="speed-slider-wrap">
+              <input
+                id="speedSlider"
+                class="speed-slider"
+                type="range"
+                min="8"
+                max="12"
+                step="1"
+                value="10"
+              />
+            </div>
+
+            <div class="speed-marks">
+              <div class="speed-mark"><div class="speed-mark__tick"></div><span class="speed-mark__label">0.8</span></div>
+              <div class="speed-mark"><div class="speed-mark__tick"></div><span class="speed-mark__label">0.9</span></div>
+              <div class="speed-mark"><div class="speed-mark__tick"></div><span class="speed-mark__label">1.0</span></div>
+              <div class="speed-mark"><div class="speed-mark__tick"></div><span class="speed-mark__label">1.1</span></div>
+              <div class="speed-mark"><div class="speed-mark__tick"></div><span class="speed-mark__label">1.2</span></div>
+            </div>
+
+            <button id="btnConfirm" class="btn btn-primary speed-confirm" type="button">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/speed.js"></script>
+</body>
+</html>

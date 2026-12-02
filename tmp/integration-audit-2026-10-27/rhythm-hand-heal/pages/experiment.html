@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的 · 节奏手愈</title>
+  <link rel="stylesheet" href="../css/common.css" />
+  <link rel="stylesheet" href="../css/settings.css" />
+  <link rel="stylesheet" href="../css/experiment.css" />
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="phone-shell">
+      <div class="phone-canvas">
+        <div class="page settings-page experiment-page">
+          <div class="settings-header">
+            <button id="btnBack" class="settings-back" type="button">返回</button>
+            <span class="settings-title">我的</span>
+            <button id="btnExport" class="btn btn-primary settings-save" type="button">导出</button>
+          </div>
+
+          <div class="experiment-body">
+            <section class="exp-section">
+              <div class="exp-section__head">
+                <div class="exp-section__title">被试列表</div>
+                <span id="activeHint" class="exp-active-hint"></span>
+              </div>
+              <div id="participantList" class="exp-list"></div>
+            </section>
+
+            <section class="exp-section">
+              <div class="exp-section__head">
+                <div class="exp-section__title">训练记录</div>
+                <button id="btnClearTrials" class="exp-link-btn" type="button">清空记录</button>
+              </div>
+              <div id="trialSummary" class="exp-summary"></div>
+              <div id="trialList" class="exp-list exp-list--trials"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="../js/experiment-page.js"></script>
+</body>
+</html>

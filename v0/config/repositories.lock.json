@@ -6,7 +6,7 @@
       "repository": "ChengwenE/plantcog",
       "commit": "e1fec3a2aabd4d0e23c5d1efc60ffb501b6a6ad6",
       "path": "tmp/integration-audit-2026-10-23/plantcog",
-      "checkout_type": "git",
+      "checkout_type": "verified_snapshot",
       "files": [
         {
           "path": ".dockerignore",
@@ -244,7 +244,7 @@
       "repository": "takuuuuuu/CareBridge",
       "commit": "c894ac6b9a0a45966784658a1feb26b40c8e2133",
       "path": "tmp/integration-audit-2026-10-23/health-plan",
-      "checkout_type": "git",
+      "checkout_type": "verified_snapshot",
       "files": [
         {
           "path": ".env.example",
@@ -775,7 +775,7 @@
       "repository": "YinuoQIN/Rhythm-Hand-Heal",
       "commit": "656722206ddba9a3e63ab2646375053b1dca4838",
       "path": "tmp/integration-audit-2026-10-27/rhythm-hand-heal",
-      "checkout_type": "git",
+      "checkout_type": "verified_snapshot",
       "files": [
         {
           "path": ".gitignore",

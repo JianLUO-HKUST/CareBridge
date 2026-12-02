@@ -15,6 +15,14 @@
 | 5. 汇报体验 | 已完成桌面移动视口检查及脚本 | 交班卡、家属摘要、5–8分钟汇报路线 |
 | 6. 验收与打包 | 桌面及搬迁副本已验收，真机待人工 | 可搬迁源码/依赖/模型、快照恢复、交付说明、V1迁移清单 |
 
+## 从 GitHub 拉取后安装依赖
+
+PlantCog、Health Plan 和 Rhythm Hand Heal 的锁定源码随仓库提供。CareMemory 仍需按 `v0/config/repositories.lock.json` 放在指定目录。从仓库根目录运行以下命令安装园艺服务依赖，然后按下节准备环境。
+
+```sh
+npm ci --prefix tmp/integration-audit-2026-10-23/runtime-node
+```
+
 ## 第一阶段怎么操作
 
 在Windows中双击“准备联调环境.cmd”。它检查已有源码与共享数据，创建或检查本目录runtime内的独立数据库；不会清空已有记录。它只做数据准备，不启动网页或模型。

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高级异步对抗 · 节奏手愈</title>
+  <link rel="stylesheet" href="../css/common.css" />
+  <link rel="stylesheet" href="../css/train-sync.css" />
+  <link rel="stylesheet" href="../css/train-async.css" />
+  <link rel="stylesheet" href="../css/experiment.css" />
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="phone-shell">
+      <div class="phone-canvas">
+        <div id="app" class="page train-page">
+          <div class="train-toolbar">
+            <a class="toolbar-btn" href="../index.html">返回</a>
+            <span id="trainTitle" class="train-title">高级异步对抗</span>
+            <div id="rhythmProgress" class="rhythm-progress is-hidden">
+              <div class="beat-indicator">
+                <div class="beat-indicator__track"></div>
+                <div class="beat-dot" data-beat="0"></div>
+                <div class="beat-dot" data-beat="1"></div>
+                <div class="beat-dot" data-beat="2"></div>
+                <div class="beat-dot" data-beat="3"></div>
+              </div>
+            </div>
+            <a id="btnSpeed" class="toolbar-btn toolbar-btn--speed is-hidden" href="./speed.html?from=train-async-advanced">调速</a>
+          </div>
+
+          <div id="startPanel" class="safe-zone">
+            <div class="start-panel">
+              <div class="start-panel__hint">随机组合，挑战双手协调</div>
+              <button id="btnStart" class="btn btn-primary start-btn" type="button">开始</button>
+            </div>
+          </div>
+
+          <div id="kidStack" class="kid-stack is-hidden">
+            <img id="kidBottom" class="kid-stack__img kid-stack__img--bottom" alt="数字人" src="../static/images/kid1.png" />
+            <img id="kidTop" class="kid-stack__img kid-stack__img--top" alt="" src="../static/images/kid1.png" />
+          </div>
+
+          <div id="gestureZone" class="safe-zone is-hidden">
+            <div id="gestureRow" class="gesture-row">
+              <div class="gesture-icon gesture-icon--palm" data-side="left">
+                <div class="gesture-icon__ring is-hidden"></div>
+                <div class="gesture-icon__ripples"></div>
+                <div class="gesture-icon__embed">
+                  <img alt="左手势" src="../static/images/clap1.png" />
+                </div>
+              </div>
+              <div class="gesture-icon gesture-icon--fist" data-side="right">
+                <div class="gesture-icon__ring is-hidden"></div>
+                <div class="gesture-icon__ripples"></div>
+                <div class="gesture-icon__embed">
+                  <img alt="右手势" src="../static/images/fist2.png" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="trainFooter" class="train-footer is-hidden">
+            <button id="btnPause" class="btn btn-primary" type="button">暂停</button>
+            <button id="btnEnd" class="btn btn-ghost" type="button">结束</button>
+          </div>
+
+          <div id="rewardModal" class="reward-modal is-hidden">
+            <div class="reward-modal__mask"></div>
+            <div class="reward-modal__content">
+              <div id="rewardEmoji" class="reward-modal__emoji">⭐</div>
+              <div id="rewardMessage" class="reward-modal__message"></div>
+              <button id="btnRewardOk" class="btn btn-primary reward-modal__btn" type="button">太棒了</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { bootTrainAsync } from '../js/train-async.js'
+    bootTrainAsync({ mode: 'advanced', speedFrom: 'train-async-advanced' })
+  </script>
+</body>
+</html>

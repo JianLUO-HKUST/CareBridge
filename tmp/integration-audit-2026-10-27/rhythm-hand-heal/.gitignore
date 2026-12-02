@@ -1,0 +1,15 @@
+# 本地实验导出（可能含被试姓名，不上传）
+*.csv
+data/
+
+# 系统与编辑器杂文件
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+
+# 依赖缓存（若以后用到）
+node_modules/
+.cache/

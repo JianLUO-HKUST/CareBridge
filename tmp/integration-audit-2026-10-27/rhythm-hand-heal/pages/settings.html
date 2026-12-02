@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>设置 · 节奏手愈</title>
+  <link rel="stylesheet" href="../css/common.css" />
+  <link rel="stylesheet" href="../css/settings.css" />
+  <link rel="stylesheet" href="../css/experiment.css" />
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="phone-shell">
+      <div class="phone-canvas">
+        <div class="page settings-page">
+          <div class="settings-header">
+            <button id="btnBack" class="settings-back" type="button">返回</button>
+            <span class="settings-title">设置</span>
+            <button id="btnSave" class="btn btn-primary settings-save" type="button">保存</button>
+          </div>
+
+          <div class="settings-scroll">
+            <section class="exp-section settings-participant">
+              <div class="exp-section__title">登记被试</div>
+              <div id="participantForm" class="exp-form exp-form--no-submit">
+                <label class="settings-field">
+                  <span class="settings-field__label">被试编号</span>
+                  <input
+                    id="participantId"
+                    class="settings-input"
+                    name="participantId"
+                    placeholder="如 P001"
+                    autocomplete="off"
+                  />
+                </label>
+                <label class="settings-field">
+                  <span class="settings-field__label">姓名</span>
+                  <input id="participantName" class="settings-input" name="name" placeholder="姓名" />
+                </label>
+                <label class="settings-field exp-form__note">
+                  <span class="settings-field__label">备注</span>
+                  <input id="participantNote" class="settings-input" name="note" placeholder="可选" />
+                </label>
+              </div>
+              <p id="formMsg" class="exp-msg"></p>
+            </section>
+
+            <form id="settingsForm" class="settings-body">
+              <label class="settings-field">
+                <span class="settings-field__label">认知障碍分级</span>
+                <span class="settings-field__desc">用于适配初始训练难度</span>
+                <select id="cognitive_level" name="cognitive_level" class="settings-select">
+                  <option value="mild">轻度</option>
+                  <option value="moderate">中度</option>
+                  <option value="severe">重度</option>
+                </select>
+              </label>
+
+              <label class="settings-field">
+                <span class="settings-field__label">上肢运动能力</span>
+                <span class="settings-field__desc">用于调整动作判定宽松度</span>
+                <select id="motor_ability" name="motor_ability" class="settings-select">
+                  <option value="normal">正常</option>
+                  <option value="weak">较弱</option>
+                  <option value="impaired">受损</option>
+                </select>
+              </label>
+
+              <label class="settings-field">
+                <span class="settings-field__label">训练难度</span>
+                <span class="settings-field__desc">单次训练全程固定；自动为系统匹配</span>
+                <select id="difficulty_level" name="difficulty_level" class="settings-select">
+                  <option value="slow">慢速（0.8）</option>
+                  <option value="slower">偏慢（0.9）</option>
+                  <option value="standard">标准（1.0）</option>
+                  <option value="faster">偏快（1.1）</option>
+                  <option value="fast">快速（1.2）</option>
+                  <option value="auto">自动（按认知+上肢匹配）</option>
+                </select>
+                <span id="difficultyHint" class="settings-field__hint"></span>
+              </label>
+
+              <label class="settings-field">
+                <span class="settings-field__label">目标训练时长</span>
+                <span class="settings-field__desc">单位：分钟</span>
+                <input
+                  id="target_duration"
+                  name="target_duration"
+                  class="settings-input"
+                  type="number"
+                  min="1"
+                  max="60"
+                  step="0.5"
+                  inputmode="decimal"
+                />
+              </label>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/settings.js"></script>
+</body>
+</html>

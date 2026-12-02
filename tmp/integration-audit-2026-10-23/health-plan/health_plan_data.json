@@ -1,0 +1,267 @@
+{
+    "module_name": "health_plan_module",
+    "module_cn_name": "健康计划模块",
+    "description": "基于老人档案、健康状态、长期照护记忆和护工反馈，生成个性化健康计划，并支持护工审核、执行反馈和下一次计划动态调整。",
+    "input_data_types": {
+      "resident": {
+        "description": "老人健康画像与当前状态",
+        "fields": {
+          "id": "number",
+          "name": "string",
+          "age": "number",
+          "room": "string",
+          "care": "string",
+          "risk": "string",
+          "riskClass": "string",
+          "summary": "string",
+          "note": "string",
+          "tags": "string[]",
+          "metrics": [
+            {
+              "label": "string",
+              "value": "string",
+              "trend": "string",
+              "kind": "string"
+            }
+          ],
+          "careMemory": {
+            "activityTolerance": "string",
+            "cognitiveTraining": "string",
+            "emotionalPreference": "string",
+            "riskPattern": "string",
+            "familyInteraction": "string",
+            "updatedAt": "string | null"
+          }
+        }
+      },
+      "task": {
+        "description": "已生成或待执行的健康计划任务",
+        "fields": {
+          "id": "number",
+          "residentId": "number",
+          "time": "string",
+          "type": "string",
+          "title": "string",
+          "detail": "string",
+          "reason": "string",
+          "risk": "string",
+          "status": "string"
+        }
+      },
+      "feedback": {
+        "description": "护工执行任务后的反馈，用于更新长期照护记忆和下一次计划生成",
+        "fields": {
+          "id": "number",
+          "taskId": "number",
+          "residentId": "number",
+          "completion": "string",
+          "condition": "string",
+          "note": "string",
+          "createdAt": "string"
+        }
+      }
+    },
+    "output_data_types": {
+      "generated_daily_tasks": {
+        "description": "健康计划模块生成的每日任务列表",
+        "fields": [
+          {
+            "id": "number",
+            "residentId": "number",
+            "time": "string",
+            "type": "string",
+            "title": "string",
+            "detail": "string",
+            "reason": "string",
+            "risk": "string",
+            "status": "string"
+          }
+        ]
+      },
+      "care_memory_update": {
+        "description": "护工反馈后更新的老人长期照护记忆",
+        "fields": {
+          "residentId": "number",
+          "careMemory": {
+            "activityTolerance": "string",
+            "cognitiveTraining": "string",
+            "emotionalPreference": "string",
+            "riskPattern": "string",
+            "familyInteraction": "string",
+            "updatedAt": "string"
+          }
+        }
+      },
+      "family_summary": {
+        "description": "面向家属端展示的简化健康计划摘要",
+        "fields": {
+          "residentId": "number",
+          "summaryText": "string",
+          "familyActionSuggestion": "string"
+        }
+      },
+      "group_care_suggestion": {
+        "description": "相似老人可合并执行的分组照护建议",
+        "fields": {
+          "groupName": "string",
+          "residentIds": "number[]",
+          "reason": "string",
+          "suggestedTask": {
+            "time": "string",
+            "title": "string",
+            "location": "string",
+            "detail": "string"
+          }
+        }
+      },
+      "execution_progress": {
+        "description": "计划执行进度统计",
+        "fields": {
+          "residentId": "number",
+          "completedCount": "number",
+          "totalCount": "number",
+          "progressPercent": "number"
+        }
+      }
+    },
+    "sample_data": {
+      "input": {
+        "resident": {
+          "id": 1,
+          "name": "周桂兰",
+          "age": 82,
+          "room": "2号楼 203室",
+          "care": "二级护理",
+          "risk": "重点关注",
+          "riskClass": "risk-high",
+          "summary": "昨夜翻身次数减少，左侧髋部受压时长偏高；晨间精神状态平稳，适合安排轻度训练。",
+          "note": "左侧髋部需重点观察",
+          "tags": ["高血压", "行动需协助", "喜爱越剧", "女儿每周联系"],
+          "metrics": [
+            {
+              "label": "昨夜睡眠",
+              "value": "6.2 小时",
+              "trend": "较7日均值 -0.6h",
+              "kind": "bad"
+            },
+            {
+              "label": "夜间醒来",
+              "value": "3 次",
+              "trend": "较昨日 +1次",
+              "kind": "bad"
+            },
+            {
+              "label": "翻身次数",
+              "value": "2 次",
+              "trend": "建议加强提醒",
+              "kind": "bad"
+            },
+            {
+              "label": "训练完成度",
+              "value": "78%",
+              "trend": "近7日稳步提升",
+              "kind": "good"
+            }
+          ],
+          "careMemory": {
+            "activityTolerance": "初始观察：左侧髋部需重点观察",
+            "cognitiveTraining": "待通过认知训练反馈积累适合的节奏和难度。",
+            "emotionalPreference": "可优先参考：喜爱越剧、女儿每周联系。",
+            "riskPattern": "当前风险状态：重点关注。",
+            "familyInteraction": "家属互动线索：女儿每周联系。",
+            "updatedAt": null
+          }
+        },
+        "feedback": {
+          "id": 1723980000000,
+          "taskId": 102,
+          "residentId": 1,
+          "completion": "部分完成",
+          "condition": "略有疲劳",
+          "note": "训练后需要休息",
+          "createdAt": "2026-08-18T10:20:00.000Z"
+        }
+      },
+      "output": {
+        "generated_daily_tasks": [
+          {
+            "id": 108,
+            "residentId": 1,
+            "time": "08:30",
+            "type": "翻身护理",
+            "title": "翻身护理与受压观察",
+            "detail": "协助周桂兰完成体位调整，重点观察受压部位皮肤颜色、温度和不适反馈。",
+            "reason": "健康画像和长期记忆提示存在受压关注点，今日优先安排翻身观察。",
+            "risk": "重点",
+            "status": "pending"
+          },
+          {
+            "id": 109,
+            "residentId": 1,
+            "time": "10:00",
+            "type": "身体活动",
+            "title": "低强度身体活动",
+            "detail": "近期反馈提示可能存在疲劳、不适或完成困难，安排 5-8 分钟坐姿伸展，过程中增加休息与状态观察。",
+            "reason": "护工反馈或长期照护记忆提示活动耐受偏低，因此降低训练强度。",
+            "risk": "降强度",
+            "status": "pending"
+          },
+          {
+            "id": 110,
+            "residentId": 1,
+            "time": "15:00",
+            "type": "认知训练",
+            "title": "节奏手愈低节奏训练",
+            "detail": "进行 1 组低节奏认知互动，若出现疲劳、抗拒或连续失误则及时停止并记录原因。",
+            "reason": "近期反馈或长期记忆提示训练节奏需更温和，避免增加挫败感。",
+            "risk": "10分钟",
+            "status": "pending"
+          },
+          {
+            "id": 111,
+            "residentId": 1,
+            "time": "19:30",
+            "type": "情绪陪伴",
+            "title": "偏好陪伴活动",
+            "detail": "结合老人偏好开展音乐、聊天或手工互动，并记录情绪反应。偏好参考：高血压、行动需协助、喜爱越剧、女儿每周联系。",
+            "reason": "长期照护记忆显示可参考的陪伴线索：可优先参考：喜爱越剧、女儿每周联系。",
+            "risk": "偏好项",
+            "status": "pending"
+          }
+        ],
+        "care_memory_update": {
+          "residentId": 1,
+          "careMemory": {
+            "activityTolerance": "坐姿伸展训练后出现疲劳、不适或完成困难，后续优先降低强度并增加休息观察。护工记录：训练后需要休息",
+            "cognitiveTraining": "待通过认知训练反馈积累适合的节奏和难度。",
+            "emotionalPreference": "可优先参考：喜爱越剧、女儿每周联系。",
+            "riskPattern": "当前风险状态：重点关注。",
+            "familyInteraction": "家属互动线索：女儿每周联系。",
+            "updatedAt": "2026-08-18T10:20:00.000Z"
+          }
+        },
+        "family_summary": {
+          "residentId": 1,
+          "summaryText": "老人今日整体状态平稳。上午将安排轻度活动，下午进行一次手部互动训练，晚间会播放老人喜欢的越剧并陪伴交流。护理人员会持续关注休息与皮肤受压情况，请您放心。",
+          "familyActionSuggestion": "可以发送一段 1 分钟左右的语音，聊聊家中近况或询问老人最近听的越剧。"
+        },
+        "group_care_suggestion": {
+          "groupName": "轻度活动组",
+          "residentIds": [1, 2, 3],
+          "reason": "行动能力接近，需要护工陪同，适合合并安排轻度活动。",
+          "suggestedTask": {
+            "time": "10:00",
+            "title": "坐姿伸展与踝泵训练",
+            "location": "活动室 A",
+            "detail": "由护工统一带领完成低强度身体活动，并观察疲劳情况。"
+          }
+        },
+        "execution_progress": {
+          "residentId": 1,
+          "completedCount": 1,
+          "totalCount": 4,
+          "progressPercent": 25
+        }
+      }
+    }
+  }

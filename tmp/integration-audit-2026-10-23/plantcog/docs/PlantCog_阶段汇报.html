@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PlantCog 阶段汇报</title>
+  <style>
+    :root {
+      --paper: #f3efe6;
+      --ink: #24312b;
+      --muted: #6b746e;
+      --sage: #3d6b4f;
+      --sage-2: #5c8a6a;
+      --gold: #b8956a;
+      --card: #fffdf8;
+      --line: #ddd4c6;
+      --rose: #c47a6a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: #1c2420;
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+    }
+    .deck {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage {
+      width: min(96vw, 1440px);
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 24px 80px rgba(0,0,0,.35);
+    }
+    .slide {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: 48px 56px 40px;
+    }
+    .slide.on { display: block; }
+    .kicker {
+      font-size: 13px;
+      letter-spacing: .18em;
+      color: var(--sage);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 40px; font-weight: 620; letter-spacing: -.02em; line-height: 1.2; }
+    h2 { font-size: 32px; font-weight: 620; letter-spacing: -.02em; }
+    .sub { margin-top: 10px; color: var(--muted); font-size: 18px; line-height: 1.5; }
+    .footer {
+      position: absolute;
+      left: 56px; right: 56px; bottom: 22px;
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--muted); letter-spacing: .04em;
+    }
+    .row { display: flex; gap: 16px; }
+    .col { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .leaf-bar {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--sage);
+    }
+
+    /* 1 cover */
+    .cover { padding: 72px 72px 48px; }
+    .cover .mark {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: var(--sage); color: #fff;
+      display: grid; place-items: center; font-size: 28px; margin-bottom: 28px;
+    }
+    .cover h1 { font-size: 58px; max-width: 16ch; }
+    .cover .sub { font-size: 22px; max-width: 28ch; }
+    .cover-meta {
+      position: absolute; left: 72px; bottom: 56px;
+      display: flex; gap: 28px; color: var(--muted); font-size: 15px;
+    }
+    .cover-orbit {
+      position: absolute; right: 70px; top: 90px; width: 380px; height: 380px;
+    }
+    .ring {
+      position: absolute; inset: 0; border: 1.5px solid var(--line); border-radius: 50%;
+    }
+    .ring.s { inset: 48px; }
+    .chip {
+      position: absolute; background: var(--card); border: 1px solid var(--line);
+      border-radius: 999px; padding: 8px 14px; font-size: 14px; white-space: nowrap;
+    }
+
+    /* 2 flow */
+    .steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 28px; }
+    .step {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 10px; text-align: center; min-height: 92px;
+    }
+    .step b { display: block; font-size: 14px; margin-bottom: 6px; }
+    .step span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .step.hi { background: var(--sage); border-color: var(--sage); color: #fff; }
+    .step.hi span { color: rgba(255,255,255,.82); }
+    .arrow-row { display: flex; justify-content: space-between; margin: 6px 8px 0; color: var(--sage-2); font-size: 16px; }
+    .five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+    .five .card { padding: 16px 14px; }
+    .five .en { font-size: 11px; letter-spacing: .12em; color: var(--gold); font-weight: 600; }
+    .five b { display: block; font-size: 20px; margin: 4px 0 6px; }
+    .five p { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .value-line {
+      margin-top: 20px; display: flex; align-items: center; gap: 10px;
+      font-size: 15px; color: var(--sage);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sage); }
+
+    /* 3 principle */
+    .tri { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 22px; }
+    .tri .card { padding: 22px 20px; min-height: 168px; position: relative; overflow: hidden; }
+    .num { font-size: 28px; color: var(--gold); font-weight: 620; }
+    .gate {
+      margin-top: 26px; display: grid; grid-template-columns: 1fr 36px 1fr 36px 1fr;
+      align-items: center;
+    }
+    .gate .box {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 22px 16px; text-align: center;
+    }
+    .gate .box.ok { background: var(--sage); color: #fff; border-color: var(--sage); }
+    .gate .arr { text-align: center; color: var(--sage); font-size: 28px; }
+
+    /* 4 gantt */
+    .gantt { margin-top: 28px; }
+    .axis { display: grid; grid-template-columns: 180px 1fr; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+    .months { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+    .months span { padding-left: 8px; border-left: 1px solid var(--line); }
+    .g-row { display: grid; grid-template-columns: 180px 1fr; align-items: center; margin: 14px 0; }
+    .g-lab b { display: block; font-size: 16px; }
+    .g-lab span { font-size: 12px; color: var(--muted); }
+    .track { position: relative; height: 36px; background: #ebe4d8; border-radius: 10px; }
+    .bar { position: absolute; top: 6px; height: 24px; border-radius: 8px; color: #fff; font-size: 12px; display: flex; align-items: center; padding: 0 12px; }
+    .b1 { left: 2%; width: 38%; background: var(--sage); }
+    .b2 { left: 32%; width: 36%; background: var(--gold); }
+    .b3 { left: 62%; width: 36%; background: #4a6d7a; }
+    .legend { display: flex; gap: 22px; margin-top: 22px; font-size: 14px; color: var(--muted); }
+    .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 6px; }
+
+    /* 5 arch */
+    .sys {
+      margin-top: 10px; height: 430px; position: relative;
+    }
+    .node {
+      position: absolute; width: 210px; background: var(--card);
+      border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; text-align: center;
+    }
+    .node b { display: block; font-size: 18px; }
+    .node span { font-size: 13px; color: var(--muted); }
+    .core {
+      left: 50%; top: 50%; transform: translate(-50%,-50%);
+      width: 280px; background: var(--sage); color: #fff; border-color: var(--sage);
+      padding: 28px 22px;
+    }
+    .core span { color: rgba(255,255,255,.84); }
+    .n-top { left: 50%; top: 8px; transform: translateX(-50%); }
+    .n-left { left: 20px; top: 50%; transform: translateY(-50%); }
+    .n-right { right: 20px; top: 50%; transform: translateY(-50%); }
+    .n-bot { left: 50%; bottom: 8px; transform: translateX(-50%); }
+    .line-v, .line-h {
+      position: absolute; background: var(--sage-2); opacity: .45;
+    }
+    .line-v { width: 2px; left: 50%; top: 86px; bottom: 86px; }
+    .line-h { height: 2px; top: 50%; left: 230px; right: 230px; }
+    .note {
+      position: absolute; right: 0; bottom: -6px; font-size: 14px; color: var(--muted);
+    }
+
+    /* 6 cog */
+    .dims { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+    .dims .card { padding: 16px 12px; text-align: center; min-height: 168px; }
+    .dims .ico { font-size: 22px; margin-bottom: 8px; }
+    .say {
+      margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .say .yes { border-left: 5px solid var(--sage); padding: 18px 20px; }
+    .say .no { border-left: 5px solid var(--rose); padding: 18px 20px; opacity: .9; }
+    .say .tag { font-size: 12px; letter-spacing: .12em; font-weight: 600; margin-bottom: 6px; }
+    .yes .tag { color: var(--sage); }
+    .no .tag { color: var(--rose); }
+    .say p { font-size: 18px; }
+
+    /* 7 end */
+    .loop {
+      margin: 28px auto 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .loop .box {
+      width: 168px; height: 92px; border-radius: 14px; background: var(--card);
+      border: 1px solid var(--line); display: grid; place-items: center;
+      text-align: center; font-size: 16px; font-weight: 600; padding: 8px;
+    }
+    .loop .box.c { background: var(--sage); color: #fff; border-color: var(--sage); }
+    .gov { display: flex; justify-content: center; gap: 16px; margin-top: 36px; }
+    .gov span {
+      background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+      padding: 10px 16px; font-size: 14px;
+    }
+    .endline { text-align: center; margin-top: 26px; font-size: 18px; color: var(--sage); }
+
+    .nav {
+      position: fixed; right: 18px; bottom: 18px; color: #c9c3b6; font-size: 12px;
+    }
+    @media print {
+      body { background: #fff; }
+      .deck, .stage { width: 100%; height: auto; box-shadow: none; border-radius: 0; }
+      .slide { display: block !important; position: relative; page-break-after: always; height: 100vh; }
+      .nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <div class="stage" id="stage">
+
+      <section class="slide cover on" data-i="1">
+        <div class="leaf-bar"></div>
+        <div class="mark">叶</div>
+        <div class="kicker">CAREBRIDGE · PLANTCG</div>
+        <h1>从活动闭环<br>到系统协同</h1>
+        <p class="sub">AI 辅助园艺共护模块已完成核心能力，下一阶段走向养老系统联调与结项展示。</p>
+        <div class="cover-orbit" aria-hidden="true">
+          <div class="ring"></div>
+          <div class="ring s"></div>
+          <div class="chip" style="top:8px;left:120px">观察</div>
+          <div class="chip" style="top:92px;right:0">表达</div>
+          <div class="chip" style="bottom:120px;right:8px">记录</div>
+          <div class="chip" style="bottom:20px;left:108px">照护支持</div>
+          <div class="chip" style="top:168px;left:-10px">确认</div>
+        </div>
+        <div class="cover-meta">
+          <div>护桥 CareBridge</div>
+          <div>阶段汇报 · 2026.09</div>
+          <div>收尾至 2026.11</div>
+        </div>
+        <div class="footer"><span>PlantCog 园艺共护</span><span>01 / 06</span></div>
+      </section>
+
+      <section class="slide" data-i="2">
+        <div class="kicker">CURRENT STATE</div>
+        <h2>核心活动闭环已经跑通</h2>
+        <p class="sub">护工可以带着老人走完一次园艺共护：从看到植物，到说出判断，再到订下一次。</p>
+        <div class="steps">
+          <div class="step"><b>选植物</b><span>进入活动</span></div>
+          <div class="step"><b>拍近照</b><span>记录此刻</span></div>
+          <div class="step hi"><b>AI 引导</b><span>生成互动提示</span></div>
+          <div class="step"><b>老人说</b><span>自然表达</span></div>
+          <div class="step"><b>护工确认</b><span>成为正式记录</span></div>
+          <div class="step"><b>养护计划</b><span>简短可执行</span></div>
+          <div class="step"><b>复看日期</b><span>接下一次</span></div>
+        </div>
+        <div class="five">
+          <div class="card"><div class="en">OBSERVE</div><b>观察</b><p>看见植物现在的变化</p></div>
+          <div class="card"><div class="en">RECALL</div><b>回忆</b><p>接上一次的状态与做过的事</p></div>
+          <div class="card"><div class="en">SENSE</div><b>感知</b><p>触摸、闻香，说出感受</p></div>
+          <div class="card"><div class="en">DECIDE</div><b>决定</b><p>老人参与制定养护行动</p></div>
+          <div class="card"><div class="en">PREDICT</div><b>预测</b><p>用自己的话想象下次</p></div>
+        </div>
+        <div class="value-line">
+          <i class="dot"></i>
+          一次活动被收成四层：过程 → 表达 → 结构化记录 → 后续照护支持
+        </div>
+        <div class="footer"><span>已完成核心能力建设</span><span>02 / 06</span></div>
+      </section>
+
+      <section class="slide" data-i="3">
+        <div class="kicker">DESIGN PRINCIPLE</div>
+        <h2>AI 提供辅助，人不让出决定权</h2>
+        <div class="tri">
+          <div class="card"><div class="num">01</div><b style="font-size:20px;display:block;margin:8px 0">提示 · 整理 · 候选</b><p style="color:var(--muted);line-height:1.5">视觉对比和语音转写只帮助看见、帮助记下，不单独成为事实。</p></div>
+          <div class="card"><div class="num">02</div><b style="font-size:20px;display:block;margin:8px 0">老人与护工做决定</b><p style="color:var(--muted);line-height:1.5">养什么、何时复看，由现场的人选择。AI 不代选、不代说。</p></div>
+          <div class="card"><div class="num">03</div><b style="font-size:20px;display:block;margin:8px 0">确认后才入库</b><p style="color:var(--muted);line-height:1.5">转写可改，观察可改。没点确认的内容不进入任务、交接和计划。</p></div>
+        </div>
+        <div class="gate">
+          <div class="box"><b>AI 生成候选</b><div style="margin-top:6px;color:var(--muted);font-size:13px">变化描述 / 引导语 / 转写</div></div>
+          <div class="arr">→</div>
+          <div class="box"><b>护工确认</b><div style="margin-top:6px;color:var(--muted);font-size:13px">可编辑，可退回</div></div>
+          <div class="arr">→</div>
+          <div class="box ok"><b>正式数据</b><div style="margin-top:6px;font-size:13px;opacity:.85">活动 · 计划 · 复看</div></div>
+        </div>
+        <div class="footer"><span>治理原则贯穿产品</span><span>03 / 06</span></div>
+      </section>
+
+      <section class="slide" data-i="4">
+        <div class="kicker">INTEGRATION</div>
+        <h2>PlantCog 负责过程，其他模块消费结果</h2>
+        <div class="sys">
+          <div class="line-v"></div>
+          <div class="line-h"></div>
+          <div class="node n-top"><b>Situated UI</b><span>数据入口 · 最小情境</span></div>
+          <div class="node n-left"><b>CareMemory</b><span>长期照护记录</span></div>
+          <div class="node core"><b>PlantCog</b><span>园艺活动过程<br>观察 · 表达 · 确认 · 复看</span></div>
+          <div class="node n-right"><b>护工任务</b><span>日常待办与复看</span></div>
+          <div class="node n-bot"><b>健康计划</b><span>活动安排调整</span></div>
+        </div>
+        <div class="footer"><span>不替代其他模块 · 只输出确认后的活动信息</span><span>04 / 06</span></div>
+      </section>
+
+      <section class="slide" data-i="5">
+        <div class="kicker">LONG-TERM VALUE</div>
+        <h2>认知相关行为如何评估</h2>
+        <p class="sub">评估的是这次活动需要多少支持、下次能否接上；不是量表分数，也不是诊断。</p>
+        <div class="steps" style="grid-template-columns:repeat(4,1fr);margin-top:20px">
+          <div class="step"><b>1 看现场</b><span>回忆、观察、表达、决策、是否投入</span></div>
+          <div class="step"><b>2 记支持程度</b><span>独立 / 轻提示 / 中提示 / 需代劳</span></div>
+          <div class="step"><b>3 沿植物链对照</b><span>同一盆植物，至少 4 次以后</span></div>
+          <div class="step hi"><b>4 只写情境</b><span>相对这个人自己，不写病名</span></div>
+        </div>
+        <div class="five" style="margin-top:16px">
+          <div class="card"><b>回忆</b><p>上次植物状态能否接上</p></div>
+          <div class="card"><b>观察</b><p>叶子、土壤有没有被看见</p></div>
+          <div class="card"><b>表达</b><p>触摸、气味能否说出来</p></div>
+          <div class="card"><b>决策</b><p>下一步养护谁提出来</p></div>
+          <div class="card"><b>持续参与</b><p>能不能保持并愿意再来</p></div>
+        </div>
+        <div class="say" style="margin-top:16px">
+          <div class="card yes"><div class="tag">这样写 · 长期价值</div><p>这四周里，回忆上次新叶从「需要提醒」变成「自己先说」。</p></div>
+          <div class="card no"><div class="tag">不这样写</div><p>认知下降。MoCA 22 分。疑似痴呆。</p></div>
+        </div>
+        <div class="footer"><span>多次确认后的活动，才构成可回看的长期价值</span><span>05 / 06</span></div>
+      </section>
+
+      <section class="slide" data-i="6">
+        <div class="kicker">ROADMAP</div>
+        <h2>从单模块 Demo 到 11 月结项</h2>
+        <p class="sub">核心闭环已完成。后面三步只做一件事：让确认后的园艺记录，被系统其他部分用起来。</p>
+        <div class="gantt">
+          <div class="axis">
+            <div></div>
+            <div class="months"><span>9 月底</span><span>10 月</span><span>11 月底</span></div>
+          </div>
+          <div class="g-row">
+            <div class="g-lab"><b>系统协同</b><span>9月底 — 10月中</span></div>
+            <div class="track"><div class="bar b1">任务 · 交接 · 健康计划</div></div>
+          </div>
+          <div class="g-row">
+            <div class="g-lab"><b>长期价值</b><span>10月中 — 11月初</span></div>
+            <div class="track"><div class="bar b2">观察链 · 参与模式 · 认知相关行为</div></div>
+          </div>
+          <div class="g-row">
+            <div class="g-lab"><b>结项展示</b><span>11 月</span></div>
+            <div class="track"><div class="bar b3">联调 · 部署 · Demo</div></div>
+          </div>
+        </div>
+        <div class="legend">
+          <div><i class="sw" style="background:var(--sage)"></i>把一次活动接进日常工作</div>
+          <div><i class="sw" style="background:var(--gold)"></i>把多次活动收成可回看的故事</div>
+          <div><i class="sw" style="background:#4a6d7a"></i>把整条链路展示给老师和各组</div>
+        </div>
+        <div class="footer"><span>2026.09 — 2026.11</span><span>06 / 06</span></div>
+      </section>
+    </div>
+  </div>
+  <div class="nav">← → 翻页</div>
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let i = 0;
+    const show = (n) => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle('on', idx === i));
+    };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+      if (e.key === 'ArrowLeft') show(i - 1);
+    });
+    document.querySelector('.stage').addEventListener('click', (e) => {
+      show(e.clientX > innerWidth / 2 ? i + 1 : i - 1);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+{
+  "dataset_version": "2.1.0",
+  "synthetic": true,
+  "resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+  "legacy_numeric_id": 1001,
+  "full_name": "王桂芳",
+  "form_of_address": "王奶奶",
+  "display_name": "王奶奶",
+  "sex": "女",
+  "birth_date": "1943-11-18",
+  "age_on_2026_08_30": 82,
+  "admission_date": "2024-09-12",
+  "room": "2号楼 207室",
+  "bed": "A床",
+  "care_level": "二级护理",
+  "risk_status_baseline": "常规关注",
+  "locale_context": {
+    "region": "广东广州",
+    "living_background": "长期生活在广州，对本地日常生活和粤语文化较熟悉",
+    "preferred_spoken_language": "粤语",
+    "secondary_language": "普通话可交流"
+  },
+  "emergency_contact": {
+    "relationship": "女儿",
+    "display_name": "王女士（合成）",
+    "preferred_contact": "电话/语音",
+    "usual_contact_pattern": "每周约2次，常在晚饭后"
+  },
+  "health_background": {
+    "known_conditions": [
+      "高血压（既往记录）",
+      "双膝活动后易不适（既往记录）",
+      "轻度认知功能下降（院内既往评估标签）"
+    ],
+    "allergies": "未记录已知药物过敏",
+    "hearing": "轻度听力下降，安静环境面对面交流效果较好",
+    "vision": "近距离阅读使用老花镜",
+    "dentition_diet": "可进普通软食，偏好温热、清淡食物",
+    "swallowing": "日常记录未见明显吞咽困难",
+    "continence": "白天基本可自行表达如厕需求，夜间需提醒"
+  },
+  "baseline_ranges": {
+    "systolic_bp_mmHg": "128-146",
+    "diastolic_bp_mmHg": "70-84",
+    "pulse_bpm": "66-80",
+    "temperature_c": "36.1-36.7",
+    "spo2_pct": "96-99",
+    "weight_kg": "54.8-55.8",
+    "sleep_hours": "6.4-7.3",
+    "night_awakenings": "1-2",
+    "daily_fluid_ml": "1250-1650",
+    "meal_intake_pct": "75-95",
+    "activity_minutes": "20-35"
+  },
+  "mobility": {
+    "usual": "房间内和短距离可使用助行器，在护工陪同或近距离看护下行走；较长距离常使用轮椅。",
+    "transfer": "床椅转移通常需一人提醒或轻扶",
+    "fall_risk_context": "疲劳、夜间起身和转弯时需要更多提醒"
+  },
+  "adl_support": {
+    "feeding": "基本自理，偶尔需提醒进食速度",
+    "dressing": "上衣多可自行完成，下装需部分协助",
+    "bathing": "需协助",
+    "toileting": "白天以提醒/看护为主，夜间需协助",
+    "grooming": "可在物品准备后自行完成",
+    "mobility": "需辅助器具与看护"
+  },
+  "preferences": [
+    "喜欢听粤曲和经典粤剧选段",
+    "喜欢聊旧时家常与年轻时做裁缝的经历",
+    "偏好3-5人的小组活动，不喜欢过于嘈杂",
+    "喜欢茉莉花、薄荷等有气味的植物",
+    "喜欢做简单手部节奏/拍手互动",
+    "下午活动前希望先喝几口温水",
+    "喜欢连续观察同一盆植物的变化"
+  ],
+  "usual": {
+    "activity": "上午精神通常较好，10点左右适合短时活动；连续活动超过20分钟后容易觉得腿酸。",
+    "eating": "早餐偏好粥和鸡蛋；通常每餐可吃八成左右，胃口下降时会先减少主食。",
+    "social": "愿意和熟悉护工聊天，日常更习惯粤语，普通话也可交流；也会参加小组活动，状态低落时更倾向留在房间。",
+    "sleep": "通常22:00前后入睡，夜间醒1-2次，早晨6:30-7:00起床。",
+    "mood": "整体平稳，熟悉粤曲/粤剧选段、女儿语音和照料植物通常能提高参与意愿。"
+  },
+  "care_plan": [
+    {
+      "task_id": "wang_bp_observe",
+      "name": "血压观察记录",
+      "schedule": "早晨起床后和晚间各记录一次"
+    },
+    {
+      "task_id": "wang_reposition",
+      "name": "夜间体位检查/翻身记录",
+      "schedule": "夜班按院内计划记录4个节点",
+      "expected_daily_count": 4
+    },
+    {
+      "task_id": "wang_activity",
+      "name": "轻度身体活动",
+      "schedule": "上午优先，结合当日耐受调整"
+    },
+    {
+      "task_id": "wang_social",
+      "name": "情绪与社交观察",
+      "schedule": "每日交班记录参与意愿和互动情况"
+    },
+    {
+      "task_id": "wang_hand_train",
+      "name": "节奏手愈训练",
+      "schedule": "每周2-3次，每次约8-12分钟"
+    },
+    {
+      "task_id": "wang_garden",
+      "name": "引导式园艺活动",
+      "schedule": "每1-2周一次，优先坐姿；从上次植物观察点继续，不要求每次完成全部活动块"
+    }
+  ],
+  "medication_schedule_mock": [
+    {
+      "medication_id": "med_a",
+      "display_name": "降压药A（合成标签）",
+      "schedule": "每日早餐后",
+      "route": "口服",
+      "note": "仅用于演示服药记录字段，不构成用药建议"
+    },
+    {
+      "medication_id": "med_b",
+      "display_name": "维生素D补充剂（合成标签）",
+      "schedule": "每周一早餐后",
+      "route": "口服",
+      "note": "仅用于演示字段"
+    }
+  ]
+}

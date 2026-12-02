@@ -1,0 +1,45 @@
+/* 第二 / 第三关：在 train-sync 布局基础上增加双层数字人 */
+
+.train-page.is-play {
+  background: #FFFFFF;
+}
+
+.kid-stack {
+  position: absolute;
+  left: 50%;
+  top: calc(60 * var(--rpx));
+  bottom: calc(14 * var(--rpx));
+  width: 86%;
+  transform: translateX(-50%) translateY(calc(28 * var(--rpx))) scale(1.25);
+  transform-origin: center center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.kid-stack__img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.kid-stack__img--bottom {
+  opacity: 1;
+  z-index: 1;
+}
+
+.kid-stack__img--top {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 220ms ease-in-out;
+}
+
+.gesture-icon {
+  cursor: default;
+}
+
+.gesture-icon.is-success {
+  box-shadow: 0 0 calc(20 * var(--rpx)) rgba(76, 175, 80, 0.45);
+}

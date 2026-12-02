@@ -1,0 +1,125 @@
+.settings-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: calc(12 * var(--rpx)) calc(28 * var(--rpx)) calc(16 * var(--rpx));
+  background: var(--color-bg);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  height: calc(44 * var(--rpx));
+  margin-bottom: calc(10 * var(--rpx));
+  flex-shrink: 0;
+}
+
+.settings-back {
+  padding: calc(6 * var(--rpx)) calc(18 * var(--rpx));
+  background: #FFFFFF;
+  border-radius: calc(24 * var(--rpx));
+  font-size: calc(20 * var(--rpx));
+  color: var(--color-neutral-dark);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.settings-title {
+  flex: 1;
+  text-align: center;
+  font-size: var(--font-title);
+  font-weight: 600;
+  color: var(--color-neutral-dark);
+}
+
+.settings-save {
+  padding: calc(6 * var(--rpx)) calc(22 * var(--rpx));
+  font-size: calc(20 * var(--rpx));
+  min-width: auto;
+}
+
+.settings-body {
+  flex: none;
+  min-height: 0;
+  background: #FFFFFF;
+  border-radius: calc(16 * var(--rpx));
+  padding: calc(14 * var(--rpx)) calc(20 * var(--rpx));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(12 * var(--rpx)) calc(18 * var(--rpx));
+  align-content: start;
+}
+
+.settings-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--rpx));
+}
+
+.settings-participant {
+  flex-shrink: 0;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--rpx));
+  min-width: 0;
+}
+
+.settings-field__label {
+  font-size: calc(22 * var(--rpx));
+  font-weight: 600;
+  color: var(--color-neutral-dark);
+}
+
+.settings-field__desc {
+  font-size: calc(16 * var(--rpx));
+  color: rgba(74, 69, 88, 0.6);
+  line-height: 1.3;
+}
+
+.settings-field__hint {
+  font-size: calc(16 * var(--rpx));
+  color: var(--color-accent);
+  font-weight: 600;
+  min-height: calc(20 * var(--rpx));
+}
+
+.settings-select,
+.settings-input {
+  margin-top: calc(2 * var(--rpx));
+  width: 100%;
+  box-sizing: border-box;
+  height: calc(40 * var(--rpx));
+  padding: 0 calc(12 * var(--rpx));
+  border: calc(2 * var(--rpx)) solid rgba(74, 69, 88, 0.15);
+  border-radius: calc(12 * var(--rpx));
+  background: #FFF8E7;
+  color: var(--color-neutral-dark);
+  font-size: calc(20 * var(--rpx));
+  font-family: inherit;
+  outline: none;
+}
+
+.settings-select:focus,
+.settings-input:focus {
+  border-color: var(--color-accent);
+}
+
+.settings-input {
+  -moz-appearance: textfield;
+}
+
+.settings-input::-webkit-outer-spin-button,
+.settings-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>护桥｜园艺共护 MVP v0.2</title>
+    <link rel="stylesheet" href="/css/styles.css?v=20261013i" />
+  </head>
+  <body>
+    <main class="prototype-shell">
+      <section class="intro" aria-label="原型说明">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">❧</span>
+          <div>
+            <p class="eyebrow">Garden-care × CareBridge</p>
+            <h1>园艺共护</h1>
+          </div>
+        </div>
+        <p class="intro-copy">
+          独立 MVP（开发规范 v0.2）：界面通过 API 读写会话、真实图片上传、AI 候选对比与护工确认，再分流到任务与院内交接。
+        </p>
+        <div id="screenCatalog" class="screen-catalog" aria-label="页面目录"></div>
+        <p class="api-hint" id="apiHealth">连接 API…</p>
+      </section>
+
+      <section class="device-stage" aria-label="护桥园艺界面预览">
+        <div class="device-shadow"></div>
+        <div class="phone">
+          <div class="phone-top"><span></span><i></i><span></span></div>
+          <div id="app" class="app"></div>
+          <div class="home-indicator"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/js/api/client.js?v=20260820c"></script>
+    <script src="/js/api/gardenPlantsApi.js?v=20261013e"></script>
+    <script src="/js/api/gardenSessionsApi.js?v=20260820c"></script>
+    <script src="/js/api/gardenPhotosApi.js?v=20260820c"></script>
+    <script src="/js/api/gardenAiApi.js?v=20260820c"></script>
+    <script src="/js/api/gardenReviewApi.js?v=20260820c"></script>
+    <script src="/js/api/gardenRoutingApi.js?v=20261013r"></script>
+    <script src="/js/api/gardenSpeechApi.js?v=20260820c"></script>
+    <script src="/js/app.js?v=20261013r"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+.env
+health-plan-data.json.tmp
+health-plan-data.json.days.json
+node_modules/
+.DS_Store
+test-results/
+
+# 汇报材料与构建产物，不属于可运行核心代码
+ppt_build/
+ppt_build_visual/
+*.pptx
+*.ndjson
+个性化健康计划生成模块_图解版汇报/
+个性化健康计划生成模块_阶段成果汇报/
+健康计划生成逻辑更新报告.md
+颐护计划Demo本次改进工作汇报_2026-09-04.md

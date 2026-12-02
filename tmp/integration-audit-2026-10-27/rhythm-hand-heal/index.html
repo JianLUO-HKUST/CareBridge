@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>节奏手愈 · Web</title>
+  <link rel="stylesheet" href="./css/common.css" />
+  <link rel="stylesheet" href="./css/home.css" />
+  <link rel="stylesheet" href="./css/experiment.css" />
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="phone-shell">
+      <div class="phone-canvas">
+        <div class="page home-page">
+          <div class="home-header">
+            <span class="home-title">节奏手愈</span>
+            <span class="home-subtitle">跟着音乐，活动双手</span>
+          </div>
+
+          <div class="home-cards">
+            <a class="phase-card" href="./pages/train-sync.html">
+              <span class="phase-card__num">1</span>
+              <span class="phase-card__title">同步训练</span>
+              <span class="phase-card__desc">双手同步拳掌</span>
+            </a>
+            <a class="phase-card" href="./pages/train-async-basic.html">
+              <span class="phase-card__num">2</span>
+              <span class="phase-card__title">初级异步</span>
+              <span class="phase-card__desc">左右互搏挑战</span>
+            </a>
+            <a class="phase-card" href="./pages/train-async-advanced.html">
+              <span class="phase-card__num">3</span>
+              <span class="phase-card__title">高级异步</span>
+              <span class="phase-card__desc">随机组合对抗</span>
+            </a>
+          </div>
+
+          <a class="home-experiment" href="./pages/experiment.html">我的</a>
+          <a class="home-settings" href="./pages/settings.html">设置</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { bootPhoneShell } from './js/phone-shell.js'
+    import {
+      getStoredUserSettings,
+      resolveDifficultyBeatRate,
+      setStoredSpeedRate,
+    } from './js/constants.js'
+    bootPhoneShell()
+    // 按设置同步节拍倍速（自动映射或固定档位）
+    setStoredSpeedRate(resolveDifficultyBeatRate(getStoredUserSettings()))
+  </script>
+</body>
+</html>

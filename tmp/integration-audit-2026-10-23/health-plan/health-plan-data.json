@@ -1,0 +1,469 @@
+{
+  "residents": [
+    {
+      "id": 1,
+      "name": "周桂兰",
+      "age": 82,
+      "room": "2号楼 203室",
+      "care": "二级护理",
+      "avatarClass": "",
+      "risk": "重点关注",
+      "riskClass": "risk-high",
+      "summary": "昨夜翻身次数减少，左侧髋部受压时长偏高；晨间精神状态平稳，适合安排轻度训练。",
+      "note": "左侧髋部需重点观察",
+      "tags": [
+        "高血压",
+        "行动需协助",
+        "喜爱越剧",
+        "女儿每周联系"
+      ],
+      "careMemory": {
+        "activityTolerance": "初始观察：左侧髋部需重点观察",
+        "cognitiveTraining": "待通过认知训练反馈积累适合的节奏和难度。",
+        "emotionalPreference": "可优先参考：喜爱越剧、女儿每周联系。",
+        "riskPattern": "近期受压相关观察未见明显异常，继续按计划观察皮肤颜色、温度和不适反馈。任务反馈：顺利完成，状态良好",
+        "familyInteraction": "家属互动线索：喜爱越剧、女儿每周联系。",
+        "updatedAt": "2026-08-20T13:16:44.168Z"
+      },
+      "metrics": [
+        {
+          "label": "昨夜睡眠",
+          "value": "6.2 小时",
+          "trend": "较7日均值 -0.6h",
+          "kind": "bad"
+        },
+        {
+          "label": "夜间醒来",
+          "value": "3 次",
+          "trend": "较昨日 +1次",
+          "kind": "bad"
+        },
+        {
+          "label": "翻身次数",
+          "value": "2 次",
+          "trend": "建议加强提醒",
+          "kind": "bad"
+        },
+        {
+          "label": "训练完成度",
+          "value": "78%",
+          "trend": "近7日稳步提升",
+          "kind": "good"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "陈建国",
+      "age": 76,
+      "room": "2号楼 205室",
+      "care": "三级护理",
+      "avatarClass": "orange",
+      "risk": "需要关注",
+      "riskClass": "risk-medium",
+      "summary": "睡眠状态稳定，昨日步行训练后略有疲劳，今日建议保持轻度并增加休息。",
+      "note": "步行训练后易疲劳",
+      "tags": [
+        "糖尿病",
+        "使用助行器",
+        "喜爱象棋",
+        "儿子常发语音"
+      ],
+      "careMemory": {
+        "activityTolerance": "初始观察：步行训练后易疲劳",
+        "cognitiveTraining": "待通过认知训练反馈积累适合的节奏和难度。",
+        "emotionalPreference": "可优先参考：喜爱象棋、儿子常发语音。",
+        "riskPattern": "当前风险状态：需要关注。",
+        "familyInteraction": "家属互动线索：喜爱象棋、儿子常发语音。",
+        "updatedAt": null
+      },
+      "metrics": [
+        {
+          "label": "昨夜睡眠",
+          "value": "7.1 小时",
+          "trend": "达到个人目标",
+          "kind": "good"
+        },
+        {
+          "label": "夜间醒来",
+          "value": "1 次",
+          "trend": "较昨日 -1次",
+          "kind": "good"
+        },
+        {
+          "label": "昨日步行",
+          "value": "820 步",
+          "trend": "训练后反馈疲劳",
+          "kind": "bad"
+        },
+        {
+          "label": "训练完成度",
+          "value": "84%",
+          "trend": "本周完成 3 次",
+          "kind": "good"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "李秀珍",
+      "age": 79,
+      "room": "3号楼 108室",
+      "care": "三级护理",
+      "avatarClass": "blue",
+      "risk": "状态平稳",
+      "riskClass": "risk-stable",
+      "summary": "睡眠与活动状态平稳，认知训练参与积极，可尝试小幅提高节奏难度。",
+      "note": "认知训练参与积极",
+      "tags": [
+        "轻度认知障碍",
+        "可独立行走",
+        "喜爱老歌",
+        "偏好上午活动"
+      ],
+      "careMemory": {
+        "activityTolerance": "初始观察：认知训练参与积极",
+        "cognitiveTraining": "待通过认知训练反馈积累适合的节奏和难度。",
+        "emotionalPreference": "可优先参考：喜爱老歌、偏好上午活动。",
+        "riskPattern": "当前风险状态：状态平稳。",
+        "familyInteraction": "待通过家属互动反馈积累有效方式。",
+        "updatedAt": null
+      },
+      "metrics": [
+        {
+          "label": "昨夜睡眠",
+          "value": "7.5 小时",
+          "trend": "状态稳定",
+          "kind": "good"
+        },
+        {
+          "label": "夜间醒来",
+          "value": "1 次",
+          "trend": "处于正常波动",
+          "kind": "good"
+        },
+        {
+          "label": "昨日活动",
+          "value": "36 分钟",
+          "trend": "达到个人目标",
+          "kind": "good"
+        },
+        {
+          "label": "训练正确率",
+          "value": "86%",
+          "trend": "较上周 +7%",
+          "kind": "good"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "王德福",
+      "age": 85,
+      "room": "3号楼 112室",
+      "care": "二级护理",
+      "avatarClass": "purple",
+      "risk": "需要关注",
+      "riskClass": "risk-medium",
+      "summary": "近三日活动参与意愿偏低，身体指标无明显异常，建议增加熟悉主题的陪伴互动。",
+      "note": "近三日情绪偏低",
+      "tags": [
+        "冠心病",
+        "行动需协助",
+        "喜爱书法",
+        "家属互动较少"
+      ],
+      "careMemory": {
+        "activityTolerance": "初始观察：近三日情绪偏低",
+        "cognitiveTraining": "待通过认知训练反馈积累适合的节奏和难度。",
+        "emotionalPreference": "可优先参考：喜爱书法、家属互动较少。",
+        "riskPattern": "当前风险状态：需要关注。",
+        "familyInteraction": "家属互动线索：喜爱书法、家属互动较少。",
+        "updatedAt": null
+      },
+      "metrics": [
+        {
+          "label": "昨夜睡眠",
+          "value": "6.8 小时",
+          "trend": "较7日均值 -0.2h",
+          "kind": "good"
+        },
+        {
+          "label": "夜间醒来",
+          "value": "2 次",
+          "trend": "处于个人范围",
+          "kind": "good"
+        },
+        {
+          "label": "活动参与",
+          "value": "1 / 3",
+          "trend": "连续3日偏低",
+          "kind": "bad"
+        },
+        {
+          "label": "情绪记录",
+          "value": "偏低",
+          "trend": "建议增加陪伴",
+          "kind": "bad"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "赵五",
+      "age": 70,
+      "room": "1号楼301",
+      "care": "二级护理",
+      "avatarClass": "",
+      "risk": "状态平稳",
+      "riskClass": "risk-stable",
+      "summary": "新入住老人档案已建立，建议先观察 3 天睡眠、活动、情绪和护理反馈，再生成更稳定的个性化计划。",
+      "note": "新入住，待补充照护观察记录",
+      "tags": [
+        "新入住",
+        "二级护理",
+        "待补充偏好"
+      ],
+      "careMemory": {
+        "activityTolerance": "初始观察：新入住，待补充照护观察记录",
+        "cognitiveTraining": "待通过认知训练反馈积累适合的节奏和难度。",
+        "emotionalPreference": "待通过陪伴反馈积累情绪偏好。",
+        "riskPattern": "当前风险状态：状态平稳。",
+        "familyInteraction": "待通过家属互动反馈积累有效方式。",
+        "updatedAt": null
+      },
+      "metrics": [
+        {
+          "label": "昨夜睡眠",
+          "value": "待采集",
+          "trend": "等待床垫数据",
+          "kind": "good"
+        },
+        {
+          "label": "夜间醒来",
+          "value": "待采集",
+          "trend": "入住后自动记录",
+          "kind": "good"
+        },
+        {
+          "label": "活动参与",
+          "value": "待观察",
+          "trend": "护工反馈补充",
+          "kind": "good"
+        },
+        {
+          "label": "训练完成度",
+          "value": "未开始",
+          "trend": "可安排初始评估",
+          "kind": "good"
+        }
+      ]
+    },
+    {
+      "id": 1001,
+      "name": "王奶奶",
+      "age": 82,
+      "room": "2号楼 207室",
+      "care": "二级护理",
+      "avatarClass": "blue",
+      "risk": "需要关注",
+      "riskClass": "risk-medium",
+      "summary": "较 8 月 23 日前后的低谷已有明显回升，进食、出房和社交逐步接近个人常态；活动强度可谨慎恢复。",
+      "note": "恢复期，继续观察是否稳定回到个人常态",
+      "tags": [
+        "高血压既往记录",
+        "行动需协助",
+        "轻度认知功能下降",
+        "喜欢粤曲/粤剧选段",
+        "喜欢植物",
+        "粤语优先",
+        "女儿每周联系"
+      ],
+      "metrics": [
+        {
+          "label": "昨夜睡眠",
+          "value": "6.8 小时",
+          "trend": "7日均值 6.4h",
+          "kind": "good"
+        },
+        {
+          "label": "今日进食",
+          "value": "80%",
+          "trend": "7日均值 71%",
+          "kind": "good"
+        },
+        {
+          "label": "今日活动",
+          "value": "25 分钟",
+          "trend": "7日均值 20min",
+          "kind": "good"
+        },
+        {
+          "label": "节奏手愈",
+          "value": "83%",
+          "trend": "最近一次整体准确率",
+          "kind": "good"
+        }
+      ],
+      "careMemory": {
+        "activityTolerance": "8月27日起活动参与回升，8月28日已可完成约25分钟；但连续活动过久容易腿酸，建议渐进恢复。",
+        "cognitiveTraining": "节奏手愈整体准确率较6月提高，适合 auto/slow 起步，并根据当次状态保持固定档位。",
+        "emotionalPreference": "粤曲/粤剧选段、女儿语音、熟悉护工聊天和植物照料通常能提高参与意愿。",
+        "riskPattern": "8月21日至24日曾出现进食、活动和社交下降；低谷后正在恢复，仍需确认改善能否持续。",
+        "familyInteraction": "女儿通常每周联系约2次，晚饭后语音更贴近日常习惯；8月27日晚通话后仅记录到时间关联，不声称因果。",
+        "updatedAt": "2026-08-20T12:37:04.133Z"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": 108,
+      "residentId": 1,
+      "status": "completed",
+      "time": "08:30",
+      "type": "翻身护理",
+      "title": "翻身护理与受压观察",
+      "detail": "协助周桂兰完成体位调整，重点观察受压部位皮肤颜色、温度和不适反馈。",
+      "risk": "重点",
+      "reason": "基于老人受压风险和体位观察需求生成。",
+      "feedback": {
+        "id": 1787231804168,
+        "taskId": 108,
+        "residentId": 1,
+        "completion": "顺利完成",
+        "condition": "状态良好",
+        "note": "",
+        "createdAt": "2026-08-20T13:16:44.168Z"
+      }
+    },
+    {
+      "id": 8281,
+      "residentId": 1001,
+      "time": "08:30",
+      "type": "状态观察",
+      "title": "恢复期晨间观察",
+      "detail": "记录早餐摄入、精神和离房意愿，确认改善是否持续。",
+      "reason": "王奶奶在 8 月 23 日前后出现低谷，近期开始回升，今日先确认恢复是否稳定。",
+      "risk": "观察",
+      "status": "completed",
+      "feedback": {
+        "id": 1787229424133,
+        "taskId": 8281,
+        "residentId": 1001,
+        "completion": "顺利完成",
+        "condition": "状态良好",
+        "note": "",
+        "createdAt": "2026-08-20T12:37:04.133Z"
+      }
+    },
+    {
+      "id": 105,
+      "residentId": 2,
+      "time": "09:00",
+      "type": "身体活动",
+      "title": "走廊轻度步行",
+      "detail": "使用助行器步行 10 分钟，途中留意呼吸与疲劳程度。",
+      "risk": "需陪同",
+      "status": "pending",
+      "reason": "基于老人行动能力和近期活动耐受情况生成。"
+    },
+    {
+      "id": 106,
+      "residentId": 3,
+      "time": "09:30",
+      "type": "认知训练",
+      "title": "节奏手愈 · 反应练习",
+      "detail": "完成 1 组基础节奏跟随，记录正确率与参与意愿。",
+      "risk": "基础",
+      "status": "completed",
+      "reason": "基于训练表现和当前推荐难度生成。"
+    },
+    {
+      "id": 109,
+      "residentId": 1,
+      "status": "pending",
+      "time": "10:00",
+      "type": "身体活动",
+      "title": "轻度身体活动",
+      "detail": "安排 8-10 分钟坐姿伸展或陪同步行，强度以无明显疲劳为宜。",
+      "risk": "轻度",
+      "reason": "基于老人行动能力和近期活动耐受情况生成。"
+    },
+    {
+      "id": 8282,
+      "residentId": 1001,
+      "time": "10:00",
+      "type": "身体活动",
+      "title": "渐进恢复轻度活动",
+      "detail": "安排 15-25 分钟轻活动，根据腿酸和疲劳情况及时休息。",
+      "reason": "最近活动参与已回升，但长期记忆提示连续活动过久容易腿酸，适合渐进恢复。",
+      "risk": "渐进",
+      "status": "pending"
+    },
+    {
+      "id": 107,
+      "residentId": 4,
+      "time": "14:30",
+      "type": "情绪陪伴",
+      "title": "手工小组活动",
+      "detail": "邀请参加花叶拼贴小组，若不愿参与可改为一对一聊天。",
+      "risk": "小组",
+      "status": "pending",
+      "reason": "基于老人偏好和情绪陪伴需求生成。"
+    },
+    {
+      "id": 8283,
+      "residentId": 1001,
+      "time": "15:00",
+      "type": "认知训练",
+      "title": "节奏手愈恢复训练",
+      "detail": "目标 8-10 分钟，保持本次固定难度，记录整体准确率和节拍偏差。",
+      "reason": "节奏手愈近期表现改善，可恢复常规短时训练，但仍需按当次状态调整。",
+      "risk": "常规",
+      "status": "pending"
+    },
+    {
+      "id": 111,
+      "residentId": 1,
+      "status": "pending",
+      "time": "19:30",
+      "type": "情绪陪伴",
+      "title": "偏好陪伴活动",
+      "detail": "结合老人偏好开展音乐、聊天或手工互动，并记录情绪反应。偏好参考：高血压、行动需协助、喜爱越剧、女儿每周联系。",
+      "risk": "偏好项",
+      "reason": "基于老人偏好和情绪陪伴需求生成。"
+    },
+    {
+      "id": 8284,
+      "residentId": 1001,
+      "time": "19:30",
+      "type": "情绪陪伴",
+      "title": "粤曲与聊天",
+      "detail": "结合熟悉粤曲/粤剧选段和家常话题进行短时陪伴，记录情绪和主动交流。",
+      "reason": "长期偏好显示粤曲、熟悉护工聊天和女儿语音通常能提高王奶奶参与意愿。",
+      "risk": "偏好项",
+      "status": "pending"
+    }
+  ],
+  "feedbacks": [
+    {
+      "id": 1787229424133,
+      "taskId": 8281,
+      "residentId": 1001,
+      "completion": "顺利完成",
+      "condition": "状态良好",
+      "note": "",
+      "createdAt": "2026-08-20T12:37:04.133Z"
+    },
+    {
+      "id": 1787231804168,
+      "taskId": 108,
+      "residentId": 1,
+      "completion": "顺利完成",
+      "condition": "状态良好",
+      "note": "",
+      "createdAt": "2026-08-20T13:16:44.168Z"
+    }
+  ],
+  "updatedAt": "2026-09-03T03:35:55.351Z"
+}

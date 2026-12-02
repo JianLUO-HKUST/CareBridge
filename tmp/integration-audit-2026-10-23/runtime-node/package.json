@@ -1,0 +1,23 @@
+{
+  "name": "plantcog",
+  "version": "0.2.0",
+  "private": true,
+  "description": "PlantCog — garden-care Module × CareBridge UI + API MVP (v0.2)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node server/seed.js",
+    "sync:supabase": "node server/syncSupabase.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.4",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.2",
+    "uuid": "^11.1.0",
+    "ws": "^8.21.3"
+  }
+}
