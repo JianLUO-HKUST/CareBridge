@@ -32,18 +32,36 @@ def workspace_path(relative):
     return result
 
 
-def verify_files(base, entries):
+def file_digest(data, entry):
+    if 'sha256' in entry:
+        return hashlib.sha256(data).hexdigest(), entry['sha256']
+    digest = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+    return digest, entry['blob_sha']
+
+
+def repair_crlf_to_locked_bytes(path, data, entry):
+    """Windows checkouts may expand LF snapshots to CRLF; restore locked LF bytes when that is the only drift."""
+    if b'\r\n' not in data:
+        return data
+    normalized = data.replace(b'\r\n', b'\n')
+    digest, expected = file_digest(normalized, entry)
+    if digest != expected:
+        return data
+    if 'bytes' in entry and entry['bytes'] != len(normalized):
+        return data
+    path.write_bytes(normalized)
+    return normalized
+
+
+def verify_files(base, entries, *, repair_crlf=False):
     for entry in entries:
         path = (base / entry['path']).resolve()
         if not path.is_relative_to(base.resolve()):
             raise ValueError('Invalid manifest path')
         data = path.read_bytes()
-        if 'sha256' in entry:
-            digest = hashlib.sha256(data).hexdigest()
-            expected = entry['sha256']
-        else:
-            digest = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
-            expected = entry['blob_sha']
+        if repair_crlf:
+            data = repair_crlf_to_locked_bytes(path, data, entry)
+        digest, expected = file_digest(data, entry)
         if digest != expected:
             raise ValueError(f'Source changed; review before using: {path}')
 
@@ -54,7 +72,8 @@ def inspect_baseline():
     sources = {}
     for key, entry in lock['repositories'].items():
         source = workspace_path(entry['path'])
-        verify_files(source, entry['files'])
+        # audited_text_snapshot is LF-locked; repair harmless Windows CRLF drift before hashing.
+        verify_files(source, entry['files'], repair_crlf=entry.get('checkout_type') == 'audited_text_snapshot')
         if entry['checkout_type'] == 'git':
             commit = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
             if commit != entry['commit']:
@@ -62,7 +81,8 @@ def inspect_baseline():
         sources[key] = {'commit': entry['commit'], 'verified_files': len(entry['files']), 'source_verified': True}
     dataset = workspace_path(config['dataset'])
     manifest = read_json(dataset / 'source-manifest.json')
-    verify_files(dataset / 'source', manifest['files'])
+    # Shared mock is LF-locked in the manifest; repair Windows CRLF checkout drift.
+    verify_files(dataset / 'source', manifest['files'], repair_crlf=True)
     profiles = read_json(dataset / 'source/04_carememory/profiles.json')
     master = read_json(dataset / 'source/01_core_profile/resident_master.json')
     if len(profiles) != 1 or profiles[0]['resident_id'] != config['canonical_resident_id']:
