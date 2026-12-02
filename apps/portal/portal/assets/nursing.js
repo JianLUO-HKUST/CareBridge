@@ -26,6 +26,12 @@ const NursingUI = (() => {
   recordTimer:null,
   recordStarted:0,
   micStarting:false,
+  recordCancel:false,
+  cameraMenuOpen:false,
+  voiceMode:false,
+  pressTimer:null,
+  pressStartY:0,
+  pressActive:false,
   mediaPoll:null,
   extractPoll:null,
   previewTimer:null,
@@ -54,7 +60,7 @@ const NursingUI = (() => {
 
  async function ensureBundle() {
   if(ws.bundle && ws.bundle.stage==='open') return ws.bundle;
-  const row=await captureApi('',{request_key:crypto.randomUUID(),resident_id:S.overview.resident.resident_id});
+  const row=await captureApi('',{request_key:crypto.randomUUID()});
   ws.bundle=row;
   return row;
  }
@@ -139,22 +145,34 @@ const NursingUI = (() => {
   }
  }
 
- function stopWorkspaceRecord() {
-  if(ws.recorder && ws.recorder.state==='recording') ws.recorder.stop();
-  clearInterval(ws.recordTimer);
-  ws.stream?.getTracks().forEach(t=>t.stop());
-  ws.stream=null;
+ function stopWorkspaceRecord(discard=false) {
+  clearTimeout(ws.pressTimer);
+  ws.pressTimer=null;
+  ws.pressActive=false;
+  ws.recordCancel=!!discard;
+  if(ws.recorder && ws.recorder.state==='recording') {
+   ws.recorder.stop();
+  } else {
+   clearInterval(ws.recordTimer);
+   ws.stream?.getTracks().forEach(t=>t.stop());
+   ws.stream=null;
+   ws.recordCancel=false;
+  }
  }
 
- async function toggleWorkspaceRecord() {
-  if(ws.recorder?.state==='recording') { stopWorkspaceRecord(); return; }
-  if(ws.uploading || ws.micStarting) return;
-  ws.micStarting=true; ws.error=''; render();
+ async function startWorkspaceRecord() {
+  if(ws.recorder?.state==='recording' || ws.uploading || ws.micStarting) return;
+  ws.micStarting=true; ws.error=''; ws.recordCancel=false; ws.cameraMenuOpen=false; render();
   try {
    if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    throw Error('当前访问地址不支持直接录音（手机端需 HTTPS），请点击「上传音频」或输入文字。');
+    throw Error('当前访问地址不支持直接录音（手机端需 HTTPS），请点击左侧拍照图标中的「上传音频」或输入文字。');
    }
    ws.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(!ws.pressActive && !ws.voiceMode) {
+    ws.stream.getTracks().forEach(t=>t.stop());
+    ws.stream=null;
+    return;
+   }
    const type=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));
    ws.recorder=new MediaRecorder(ws.stream,type?{mimeType:type}:undefined);
    const chunks=[];
@@ -163,29 +181,41 @@ const NursingUI = (() => {
     clearInterval(ws.recordTimer);
     ws.stream?.getTracks().forEach(t=>t.stop());
     ws.stream=null;
-    const blob=new Blob(chunks,{type:ws.recorder.mimeType});
-    const suffix=ws.recorder.mimeType.includes('mp4')?'m4a':ws.recorder.mimeType.includes('ogg')?'ogg':'webm';
+    const cancelled=ws.recordCancel;
+    const mime=ws.recorder?.mimeType || 'audio/webm';
     ws.recorder=null;
+    ws.recordCancel=false;
+    ws.pressActive=false;
+    if(cancelled) { render(); return; }
+    const blob=new Blob(chunks,{type:mime});
+    const suffix=mime.includes('mp4')?'m4a':mime.includes('ogg')?'ogg':'webm';
     if(blob.size) uploadWorkspaceFile(new File([blob],'护理录音-'+Date.now()+'.'+suffix,{type:blob.type}));
-    else { ws.error='未录到声音，请重试或上传音频'; render(); }
+    else { ws.error='未录到声音，请按住重试或上传音频'; render(); }
    };
    ws.recordStarted=Date.now();
-   ws.recorder.start(1000);
+   ws.recorder.start(500);
    render();
    ws.recordTimer=setInterval(()=>{
     const sec=Math.floor((Date.now()-ws.recordStarted)/1000);
     const el=$('#ws-record-label');
-    if(el) el.textContent=`录音中 ${sec}s · 点击结束`;
-    if(sec>=178) stopWorkspaceRecord();
-   },500);
+    if(el) el.textContent=ws.recordCancel?'松开手指，取消本次录音':`正在录音 ${sec}s · 松开结束，上滑取消`;
+    if(sec>=178) stopWorkspaceRecord(false);
+   },300);
   } catch(err) {
    ws.stream?.getTracks().forEach(t=>t.stop());
    ws.stream=null;
+   ws.pressActive=false;
    ws.error=err.name==='NotAllowedError'?'未获得麦克风权限，可改用上传音频或文字输入。':err.message;
   } finally {
    ws.micStarting=false;
    if(page()==='records') render();
   }
+ }
+
+ function toggleWorkspaceRecord() {
+  if(ws.recorder?.state==='recording') { stopWorkspaceRecord(false); return; }
+  ws.pressActive=true;
+  startWorkspaceRecord();
  }
 
  async function submitWorkspace() {
@@ -227,7 +257,6 @@ const NursingUI = (() => {
     ws.mediaNotes={};
    } else {
     row=await send('/api/v0/nursing/intakes',{
-     resident_id:S.overview.resident.resident_id,
      caregiver_label:caregiver,
      observed_at:observed,
      note,
@@ -406,17 +435,17 @@ const NursingUI = (() => {
   const row=activeWorkspaceRow();
   const pendingFacts=S.insights?.pending_facts || [];
   const media=ws.bundle?.media || [];
+  const isRec=ws.recorder?.state==='recording';
   const chips=['午饭后主动去看薄荷，情绪愉快，喝水约200毫升','下午散步15分钟后说有点累，已回房休息'];
   return `<div class="chat-workspace">
-   <div class="page-heading compact-heading">
-    <div><h1>照护记录</h1><p>说一说、拍一拍或打字，AI 自动生成交班摘要</p></div>
-    <button class="date-button" data-action="scene">${icon('calendar')} ${fmtDate(S.day)}</button>
+   <div class="record-mode-bar">
+    <a class="record-mode-btn" href="#compose">${icon('swap')}<span>切换为填表模式</span></a>
    </div>
    <div class="chat-stream">
     ${row ? renderHandoffCard(row) : `<div class="chat-welcome">
      <div class="tile-icon">${icon('spark')}</div>
-     <h2>随时记下当班观察</h2>
-     <p>支持 <strong>语音录音、拍照、相册选图、文字</strong> 混合输入。AI 将自动提取基本信息与交班要点，你确认点击「发布」后同步到历史护理记录。</p>
+     <h2>新增一条照护记录</h2>
+     <p>随时记下当前观察，支持文字、语音、图片多媒体输入，让AI帮你总结~</p>
      <div class="chat-chips">${chips.map(c=>`<button type="button" class="chat-chip" data-ws-sample="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     </div>`}
     ${pendingFacts.length?`<section class="section fact-section">
@@ -425,14 +454,7 @@ const NursingUI = (() => {
     </section>`:''}
    </div>
    <div class="composer-dock">
-    <details class="composer-meta-toggle">
-     <summary>记录人：${esc(ws.caregiver || '当班护工')} · 涉及：${esc(S.overview.resident.display_name)}（点击调整或用表单卡）</summary>
-     <div class="composer-meta-grid">
-      <label>记录人<input id="ws-caregiver" maxlength="40" value="${esc(ws.caregiver)}"></label>
-      <label>发生时间<input id="ws-observed" type="datetime-local" min="2026-06-01T00:00" max="${S.overview.latest_day}T23:59" value="${esc(ws.observedAt || defaultObserved())}"></label>
-     </div>
-     <a class="text-button" href="#compose">打开完整便捷护理卡（饮水/进食/活动数值） ${icon('arrow')}</a>
-    </details>
+    ${isRec?`<div class="composer-voice-banner ${ws.recordCancel?'cancel':''}">${icon('mic')}<span id="ws-record-label">${ws.recordCancel?'松开手指，取消本次录音':'正在录音 · 松开结束，上滑取消'}</span></div>`:''}
     ${media.length?`<div class="composer-attachments">${media.map(m=>{
      const st={uploaded:'已保存',recognizing:'识别中…',ready:'已识别',failed:'需补充文字'}[m.stage] || '已附';
      const noteVal=ws.mediaNotes[m.media_id]?.text || '';
@@ -448,15 +470,21 @@ const NursingUI = (() => {
     }).join('')}</div>`:''}
     ${ws.previewText?`<div class="composer-preview">${esc(ws.previewText)}</div>`:''}
     ${ws.error?`<div class="form-error composer-error" role="alert">${esc(ws.error)}</div>`:''}
-    <div class="composer-toolbar">
-     <button type="button" class="composer-tool ${ws.recorder?.state==='recording'?'recording':''}" data-ws-action="record" ${ws.uploading||ws.micStarting?'disabled':''}>${icon(ws.recorder?.state==='recording'?'check':'mic')}<span id="ws-record-label">${ws.recorder?.state==='recording'?'结束录音':'语音'}</span></button>
-     <label class="composer-tool">${icon('camera')}<span>拍照</span><input class="capture-file" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-ws-file ${ws.uploading?'disabled':''}></label>
-     <label class="composer-tool">${icon('photo')}<span>图片</span><input class="capture-file" type="file" accept="image/jpeg,image/png,image/webp" data-ws-file ${ws.uploading?'disabled':''}></label>
-     <label class="composer-tool">${icon('upload')}<span>音频</span><input class="capture-file" type="file" accept="audio/webm,audio/ogg,audio/wav,audio/mpeg,audio/mp4,audio/flac,.m4a,.mp3,.wav,.ogg,.webm,.flac" data-ws-file ${ws.uploading?'disabled':''}></label>
-    </div>
-    <form id="ws-form" class="composer-row">
-     <textarea id="ws-input" rows="2" maxlength="5000" placeholder="输入护理观察、交班备注，或配合语音/拍照发送…" ${ws.submitting?'disabled':''}>${esc(ws.text)}</textarea>
-     <button type="submit" class="composer-send" aria-label="发送并生成摘要" ${ws.submitting||ws.uploading||ws.recorder?.state==='recording'?'disabled':''}>${icon('send')}</button>
+    ${ws.cameraMenuOpen?`<div class="composer-camera-menu" role="menu">
+     <label class="composer-menu-item" role="menuitem">${icon('camera')}<span>拍照</span><input class="capture-file" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-ws-file ${ws.uploading?'disabled':''}></label>
+     <label class="composer-menu-item" role="menuitem">${icon('photo')}<span>从相册选择图片</span><input class="capture-file" type="file" accept="image/jpeg,image/png,image/webp" data-ws-file ${ws.uploading?'disabled':''}></label>
+     <label class="composer-menu-item" role="menuitem">${icon('upload')}<span>上传音频文件</span><input class="capture-file" type="file" accept="audio/webm,audio/ogg,audio/wav,audio/mpeg,audio/mp4,audio/flac,.m4a,.mp3,.wav,.ogg,.webm,.flac" data-ws-file ${ws.uploading?'disabled':''}></label>
+    </div>`:''}
+    <form id="ws-form" class="composer-bar">
+     <button type="button" class="composer-icon-btn ${ws.cameraMenuOpen?'active':''}" data-ws-action="toggle-camera-menu" aria-label="拍照或选择图片" aria-expanded="${ws.cameraMenuOpen?'true':'false'}" ${ws.uploading||isRec?'disabled':''}>${icon('camera')}</button>
+     <div class="composer-field ${isRec?'recording':''} ${ws.recordCancel?'cancel':''}">
+      ${ws.voiceMode
+       ? `<button type="button" id="ws-hold-btn" class="composer-hold-btn ${isRec?'recording':''} ${ws.recordCancel?'cancel':''}" ${ws.uploading||ws.micStarting?'disabled':''}>${isRec?(ws.recordCancel?'松开 取消录音':'松开 结束录音'):'按住 说话'}</button>
+          <button type="button" class="composer-inline-btn" data-ws-action="toggle-voice-mode" aria-label="切换文字输入">${icon('keyboard')}</button>`
+       : `<textarea id="ws-input" rows="1" maxlength="5000" placeholder="发消息或长按说话…" ${ws.submitting?'disabled':''}>${esc(ws.text)}</textarea>
+          <button type="button" class="composer-inline-btn" data-ws-action="toggle-voice-mode" aria-label="切换按住说话">${icon('mic')}</button>`}
+     </div>
+     <button type="submit" class="composer-send" aria-label="发送并生成摘要" ${ws.submitting||ws.uploading||isRec?'disabled':''}>${icon('send')}</button>
     </form>
    </div>
   </div>`;
@@ -600,6 +628,8 @@ const NursingUI = (() => {
  document.addEventListener('input',e=>{
   if(e.target.id==='ws-input') {
    ws.text=e.target.value;
+   e.target.style.height='auto';
+   e.target.style.height=Math.min(e.target.scrollHeight, 96)+'px';
    clearTimeout(ws.previewTimer);
    ws.previewTimer=setTimeout(async()=>{
     const t=ws.text.trim();
@@ -607,7 +637,7 @@ const NursingUI = (() => {
     try {
      const res=await send('/api/v0/nursing/preview',{note:t});
      const names=(res.mentions || []).map(x=>x.display_name).filter(Boolean);
-     ws.previewText=names.length?`将写入：${names.join('、')}`:'';
+     ws.previewText=names.length?`已识别涉及长者：${names.join('、')}`:'';
      const p=$('.composer-preview');
      if(p) p.textContent=ws.previewText;
     } catch {}
@@ -630,8 +660,73 @@ const NursingUI = (() => {
   if(e.target.matches('[data-ws-file]')) {
    const file=e.target.files[0];
    e.target.value='';
+   ws.cameraMenuOpen=false;
    if(file) uploadWorkspaceFile(file);
+   else if(page()==='records') render();
   }
+ });
+
+ document.addEventListener('pointerdown',e=>{
+  if(page()!=='records') return;
+  const holdBtn=e.target.closest('#ws-hold-btn');
+  if(holdBtn && !holdBtn.disabled) {
+   e.preventDefault();
+   ws.pressActive=true;
+   ws.pressStartY=e.clientY;
+   ws.recordCancel=false;
+   startWorkspaceRecord();
+   return;
+  }
+  const input=e.target.closest('#ws-input');
+  if(input && !input.disabled && !ws.text.trim()) {
+   ws.pressStartY=e.clientY;
+   ws.recordCancel=false;
+   clearTimeout(ws.pressTimer);
+   ws.pressTimer=setTimeout(()=>{
+    ws.pressTimer=null;
+    ws.pressActive=true;
+    input.blur();
+    startWorkspaceRecord();
+   },280);
+  }
+ });
+
+ document.addEventListener('pointermove',e=>{
+  if(ws.pressTimer && Math.abs(e.clientY-ws.pressStartY)>16) {
+   clearTimeout(ws.pressTimer);
+   ws.pressTimer=null;
+  }
+  if(ws.pressActive && ws.recorder?.state==='recording') {
+   const shouldCancel=(ws.pressStartY-e.clientY)>48;
+   if(shouldCancel!==ws.recordCancel) {
+    ws.recordCancel=shouldCancel;
+    const banner=$('.composer-voice-banner');
+    if(banner) banner.classList.toggle('cancel',shouldCancel);
+    const label=$('#ws-record-label');
+    if(label) {
+     const sec=Math.floor((Date.now()-ws.recordStarted)/1000);
+     label.textContent=shouldCancel?'松开手指，取消本次录音':`正在录音 ${sec}s · 松开结束，上滑取消`;
+    }
+    const holdBtn=$('#ws-hold-btn');
+    if(holdBtn) {
+     holdBtn.classList.toggle('cancel',shouldCancel);
+     holdBtn.textContent=shouldCancel?'松开 取消录音':'松开 结束录音';
+    }
+   }
+  }
+ });
+
+ function endVoicePress(cancel=false) {
+  if(ws.pressTimer) { clearTimeout(ws.pressTimer); ws.pressTimer=null; }
+  if(!ws.pressActive) return;
+  const discard=cancel || ws.recordCancel;
+  ws.pressActive=false;
+  if(ws.recorder?.state==='recording') stopWorkspaceRecord(discard);
+ }
+ document.addEventListener('pointerup',()=>endVoicePress(false));
+ document.addEventListener('pointercancel',()=>endVoicePress(true));
+ document.addEventListener('contextmenu',e=>{
+  if(e.target.closest('#ws-hold-btn')) e.preventDefault();
  });
 
  document.addEventListener('submit',async e=>{
@@ -646,10 +741,14 @@ const NursingUI = (() => {
  });
 
  document.addEventListener('click',async e=>{
+  if(ws.cameraMenuOpen && !e.target.closest('.composer-camera-menu') && !e.target.closest('[data-ws-action="toggle-camera-menu"]')) {
+   ws.cameraMenuOpen=false;
+   if(page()==='records') render();
+  }
   const b=e.target.closest('button,a');if(!b)return;
   if(b.dataset.wsSample) {
-   ws.text=b.dataset.wsSample; ws.error=''; render();
-   const input=$('#ws-input'); if(input) input.focus();
+   ws.text=b.dataset.wsSample; ws.voiceMode=false; ws.cameraMenuOpen=false; ws.error=''; render();
+   const input=$('#ws-input'); if(input) { input.focus(); input.style.height='auto'; input.style.height=Math.min(input.scrollHeight, 96)+'px'; }
    return;
   }
   if(b.dataset.wsToggleExclude) {
@@ -660,6 +759,14 @@ const NursingUI = (() => {
   }
   if(b.dataset.wsAction) {
    const act=b.dataset.wsAction;
+   if(act==='toggle-camera-menu') { ws.cameraMenuOpen=!ws.cameraMenuOpen; render(); return; }
+   if(act==='toggle-voice-mode') {
+    ws.voiceMode=!ws.voiceMode;
+    ws.cameraMenuOpen=false;
+    render();
+    if(!ws.voiceMode) { const input=$('#ws-input'); if(input) input.focus(); }
+    return;
+   }
    if(act==='record') return toggleWorkspaceRecord();
    if(act==='publish') return publishActive(activeWorkspaceRow());
    if(act==='edit-summary') { ws.editingSummary=true; render(); return; }

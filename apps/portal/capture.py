@@ -106,7 +106,8 @@ CREATE TABLE IF NOT EXISTS v0_media_versions (
         return dict(row)
 
     def create(self,payload):
-        if payload.get('resident_id')!=RESIDENT_ID:raise WorkflowError('请选择王奶奶的统一档案',422)
+        req_resident_id=payload.get('resident_id')
+        if req_resident_id not in (None,'') and req_resident_id!=RESIDENT_ID:raise WorkflowError('请选择王奶奶的统一档案',422)
         key=uid(payload.get('request_key'))
         with self.lock,self.nursing.store() as store:
             old=store.execute('SELECT capture_id FROM v0_captures WHERE request_key=?',(key,)).fetchone()

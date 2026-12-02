@@ -17,7 +17,9 @@ const paths = {
  camera:'M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v12H3V8a1 1 0 0 1 1-1Zm12 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
  photo:'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm0 11 4.5-4.5 3.5 3.5 3-3 5 5M9 9.5a1.2 1.2 0 1 1 0 .01',
  send:'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z',
- upload:'M12 16V4m0 0-4 4m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2'
+ upload:'M12 16V4m0 0-4 4m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2',
+ keyboard:'M3 6h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm4 4h.01M11 10h.01M15 10h.01M19 10h.01M7 14h10',
+ swap:'M7 7h12m0 0-3-3m3 3-3 3M17 17H5m0 0 3-3m-3 3 3 3'
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.record}"/></svg>`;
 const badge = (s, type='') => `<span class="badge ${type}">${esc(s)}</span>`;
@@ -100,9 +102,8 @@ function render() {
  const route=page(), pages={home,resident,plans,activities,garden:gardenPage,records, 'records-history':()=>NursingUI.historyView(), memory,connections,rhythm:RhythmUI.panel,compose:CaptureUI.compose,handover:HandoverUI.panel,family:FamilyUI.panel};
  const subbar=$('#records-subbar');
  if(subbar) {
-  if(route==='records') {
-   const count=S.history?.items?.length ?? S.records.length;
-   subbar.innerHTML=`<a class="records-subbar-link" href="#records-history"><span class="records-subbar-copy">${icon('clock')}<span><strong>历史护理记录</strong><small>护工协作与交班查阅 · 共 ${count} 条</small></span></span><span class="records-subbar-action">查看 ${icon('arrow')}</span></a>`;
+  if(route==='records' || route==='compose') {
+   subbar.innerHTML=`<a class="records-subbar-link" href="#records-history"><span class="records-subbar-copy">${icon('clock')}<strong>历史护理记录</strong></span><span class="records-subbar-action">查看 ${icon('arrow')}</span></a>`;
   } else {
    subbar.innerHTML='';
   }

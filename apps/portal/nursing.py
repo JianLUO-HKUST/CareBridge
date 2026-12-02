@@ -361,7 +361,8 @@ class NursingService:
             return {'items': [self._public(dict(r)) for r in rows], 'model': self.model_info(), 'latest_day': latest_day()}
 
     def create(self, payload):
-        if payload.get('resident_id') != RESIDENT_ID:
+        req_resident_id = payload.get('resident_id')
+        if req_resident_id not in (None, '') and req_resident_id != RESIDENT_ID:
             raise WorkflowError('请选择统一档案中的王桂芳', 422)
         note = payload.get('note')
         actor = payload.get('caregiver_label')
@@ -392,8 +393,27 @@ class NursingService:
             observation_id = str(uuid.uuid4())
             caregiver_id = str(uuid.uuid5(uuid.NAMESPACE_URL, 'carebridge:v0:operator:' + actor.strip()))
             store.upsert_intake({'observation_id': observation_id, 'observed_at': observed_at, 'caregiver_id': caregiver_id, 'note': note.strip(), 'synthetic': True, 'interactive': True}, resolve_status='resolved')
-            # Explicit resident selection owns identity; name matching is unnecessary.
-            store.replace_mentions(observation_id, [{'resident_id': RESIDENT_ID, 'display_name': '王桂芳', 'note_slice': note.strip(), 'confidence': 1.0}])
+            profiles = store.load_residents()
+            resolved_mentions, _ = resolve_mentions_local({'observation_id': observation_id, 'note': note.strip()}, profiles)
+            if resolved_mentions:
+                mention_rows = [
+                    {
+                        'resident_id': m.get('resident_id') or RESIDENT_ID,
+                        'display_name': m.get('display_name') or '王桂芳',
+                        'note_slice': m.get('note_slice') or note.strip(),
+                        'confidence': float(m.get('confidence', 1.0)),
+                    }
+                    for m in resolved_mentions
+                ]
+            else:
+                default_person = self._resident_profile(store)
+                mention_rows = [{
+                    'resident_id': default_person.get('resident_id', RESIDENT_ID),
+                    'display_name': default_person.get('full_name') or default_person.get('form_of_address') or '王桂芳',
+                    'note_slice': note.strip(),
+                    'confidence': 1.0 if req_resident_id else 0.7,
+                }]
+            store.replace_mentions(observation_id, mention_rows)
             stamp = now()
             store.execute('''INSERT INTO v0_nursing(observation_id,resident_id,idempotency_key,request_hash,caregiver_label,stage,revision,created_at,updated_at)
               VALUES(?,?,?,?,?,'saved',1,?,?)''', (observation_id, RESIDENT_ID, key, request_hash, actor.strip(), stamp, stamp))
@@ -629,14 +649,6 @@ class NursingService:
         with self.store() as store:
             profiles = store.load_residents()
         mentions, misses = resolve_mentions_local({'observation_id': 'preview', 'note': text}, profiles)
-        if not mentions and profiles:
-            default_person = self._resident_profile(store=None) if False else profiles[0]
-            mentions = [{
-                'resident_id': default_person['resident_id'],
-                'display_name': default_person.get('form_of_address') or default_person.get('full_name') or '王奶奶',
-                'confidence': 1.0,
-                'default_target': True,
-            }]
         return {'mentions': mentions, 'unresolved': misses}
 
     def insights(self, as_of):
