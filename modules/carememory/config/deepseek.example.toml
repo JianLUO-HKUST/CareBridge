@@ -1,0 +1,13 @@
+# Copy this file to deepseek.local.toml and enter your own key.
+# DeepSeek's official API uses one Bearer API Key, not an AK/SK pair.
+
+[deepseek]
+api_key = ""
+base_url = "https://api.deepseek.com"
+model = "deepseek-v4-flash"
+review_model = "deepseek-v4-pro"
+timeout_seconds = 120
+max_tokens = 1800
+# false: ignore HTTP_PROXY / HTTPS_PROXY inherited from the launcher.
+# Set true only when DeepSeek must be reached through a working system proxy.
+trust_env = false

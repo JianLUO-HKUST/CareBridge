@@ -1,8 +1,4 @@
 *.cmd text eol=crlf
 
-# Preserve the bytes verified by the source manifest on every platform.
-/integration-fixtures/shared-mock-v2.1/** -text
-/tmp/integration-audit-2026-10-23/carememory-mvp/** -text
-/tmp/integration-audit-2026-10-23/plantcog/** -text
-/tmp/integration-audit-2026-10-23/health-plan/** -text
-/tmp/integration-audit-2026-10-27/rhythm-hand-heal/** -text
+# Preserve the bytes verified by the dataset manifest on every platform.
+/data/datasets/wang-grandma-v2.1/source/** -text

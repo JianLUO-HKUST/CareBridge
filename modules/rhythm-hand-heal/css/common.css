@@ -1,0 +1,125 @@
+/* 通用：375×812 手机横置画布 = 812×375 */
+@import url('./side-panel.css');
+
+:root {
+  --phone-w: 812px;
+  --phone-h: 375px;
+  --phone-radius: 36px;
+  /* 小程序 rpx：以屏宽 750 为基准，画布宽 812 */
+  --rpx: calc(var(--phone-w) / 750);
+
+  --color-bg: #FFF8E7;
+  --color-circle-palm: #FFDCC8;
+  --color-circle-fist: #FFF3C4;
+  --color-border-palm: #FF9800;
+  --color-border-fist: #FFC107;
+  --color-accent: #FF9800;
+  --color-accent-glow: rgba(255, 152, 0, 0.5);
+  --color-neutral-dark: #4A4558;
+  --icon-size: calc(118 * var(--rpx));
+  --icon-border-width: calc(5 * var(--rpx));
+  --font-label: calc(22 * var(--rpx));
+  --font-title: calc(28 * var(--rpx));
+  --font-body: calc(24 * var(--rpx));
+  --safe-zone-top: 22%;
+  --safe-zone-bottom: 14%;
+  --safe-zone-left: 8%;
+  --safe-zone-right: 8%;
+  --side-panel-w: 480px;
+  --side-panel-min-w: 420px;
+  --stage-gap: 16px;
+  --stage-pad-left: 8px;
+  --stage-pad-right: 0px;
+  --stage-pad-y: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #2a2733;
+  color: var(--color-neutral-dark);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* 左侧贴手机画布，右侧贴页面右边缘 */
+.desktop-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--stage-gap);
+  padding: var(--stage-pad-y) var(--stage-pad-right) var(--stage-pad-y) var(--stage-pad-left);
+  box-sizing: border-box;
+}
+
+.phone-shell-slot {
+  flex-shrink: 0;
+  position: relative;
+  overflow: visible;
+}
+
+.phone-shell {
+  box-sizing: content-box;
+  width: var(--phone-w);
+  height: var(--phone-h);
+  border-radius: var(--phone-radius);
+  padding: 10px;
+  background: linear-gradient(145deg, #3a3645 0%, #1c1a22 100%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform-origin: left top;
+  flex-shrink: 0;
+}
+
+.phone-canvas {
+  position: relative;
+  width: var(--phone-w);
+  height: var(--phone-h);
+  border-radius: calc(var(--phone-radius) - 8px);
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.btn {
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: calc(28 * var(--rpx));
+  box-shadow: 0 calc(4 * var(--rpx)) calc(12 * var(--rpx)) rgba(74, 69, 88, 0.1);
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: #fff;
+  color: var(--color-neutral-dark);
+  border: calc(2 * var(--rpx)) solid rgba(74, 69, 88, 0.15);
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* CareBridge host: retain landscape canvas, stack camera on mobile. */
+@media(max-width:1099px){html,body{overflow:auto;min-height:100dvh;height:auto}.desktop-stage{flex-direction:column;min-height:100dvh;height:auto;padding-top:60px;align-items:center;gap:18px}.side-panel{width:100%!important;min-width:0!important;max-width:600px;flex:none!important}.side-camera__frame{max-height:240px}}
+.cb-rhythm-bar{position:fixed;z-index:10000;left:0;top:0;right:0;background:#eaf3fe;color:#173c65;padding:10px 14px;font:13px/1.5 sans-serif;display:flex;gap:14px;justify-content:space-between}.cb-rhythm-bar a{color:#0b6ed4}.cb-rhythm-bar button{font:inherit}

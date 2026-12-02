@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "default_dataset": "wang-grandma-v2.1",
+  "default_instance": "default",
+  "default_port": 8760
+}

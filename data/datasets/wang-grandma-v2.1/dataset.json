@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "wang-grandma-v2.1",
+  "dataset_version": "2.1.0",
+  "synthetic": true,
+  "mode": "historical_synthetic_replay",
+  "timezone": "Asia/Shanghai",
+  "default_as_of": "2026-08-28",
+  "canonical_resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+  "display_name": "王奶奶",
+  "rhythm_participant_id": "CB-1001",
+  "source_dir": "source",
+  "source_manifest": "source-manifest.json",
+  "plantcog_seed_dir": "plantcog_seed",
+  "scenarios": [
+    { "date": "2026-08-18", "label": "稳定期" },
+    { "date": "2026-08-23", "label": "低参与期" },
+    { "date": "2026-08-28", "label": "恢复期" },
+    { "date": "2026-08-30", "label": "待确认演示" }
+  ]
+}

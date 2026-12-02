@@ -1,0 +1,8 @@
+{
+  "max_audio_seconds": 180,
+  "max_file_bytes": 20971520,
+  "max_image_pixels": 16000000,
+  "whisper_model": "data/runtime/models/whisper-base",
+  "worker_python": "data/runtime/multimodal-venv/Scripts/python.exe",
+  "worker_timeout_seconds": 180
+}

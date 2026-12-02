@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "dataset": "data/datasets/wang-grandma-v2.1",
+  "default_as_of": "2026-08-28",
+  "timezone": "Asia/Shanghai",
+  "mode": "historical_synthetic_replay",
+  "canonical_resident_id": "9b3d0a6e-1c5f-4a3f-93f0-8a1d6c7e5b21",
+  "modules": {
+    "carememory": {
+      "path": "modules/carememory",
+      "runtime_connected": true,
+      "storage": "data/runtime/default/carememory.sqlite"
+    },
+    "health_plan": {
+      "path": "modules/health-plan",
+      "runtime_connected": true
+    },
+    "plantcog": {
+      "path": "modules/plantcog",
+      "runtime_connected": true,
+      "live_contract": "0.4"
+    },
+    "rhythm_hand_heal": {
+      "path": "modules/rhythm-hand-heal",
+      "runtime_connected": true,
+      "mock_data_available": true,
+      "contract": "contracts/rhythm-hand-heal.mock-v2.1.schema.json",
+      "integration": "native_camera_entry_reviewed_results",
+      "live_contract": "contracts/rhythm-hand-heal.live-v0.md"
+    }
+  }
+}

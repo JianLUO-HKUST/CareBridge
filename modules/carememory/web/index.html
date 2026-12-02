@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>CareAssistant AI · CareMemory Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "tertiary-container": "#c2503d",
+            "inverse-surface": "#2d3133",
+            "surface-variant": "#e0e3e5",
+            "background": "#f7f9fb",
+            "secondary-fixed-dim": "#48ddbc",
+            "on-surface": "#191c1e",
+            "secondary-fixed": "#6bfad8",
+            "surface-container-high": "#e6e8ea",
+            "tertiary-fixed": "#ffdad4",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d8dadc",
+            "primary-fixed": "#d4e3ff",
+            "on-secondary-fixed-variant": "#005142",
+            "on-tertiary-fixed-variant": "#842415",
+            "surface-container": "#eceef0",
+            "outline-variant": "#c1c7d3",
+            "inverse-on-surface": "#eff1f3",
+            "primary-container": "#2976c7",
+            "on-surface-variant": "#414751",
+            "surface-tint": "#0060ac",
+            "on-primary-fixed": "#001c39",
+            "inverse-primary": "#a4c9ff",
+            "secondary-container": "#67f7d5",
+            "error-container": "#ffdad6",
+            "surface": "#f7f9fb",
+            "surface-container-low": "#f2f4f6",
+            "surface-container-highest": "#e0e3e5",
+            "on-tertiary-container": "#fffbff",
+            "on-secondary-container": "#00705c",
+            "tertiary-fixed-dim": "#ffb4a6",
+            "surface-bright": "#f7f9fb",
+            "on-primary-container": "#fdfcff",
+            "on-secondary-fixed": "#002019",
+            "on-secondary": "#ffffff",
+            "tertiary": "#a13927",
+            "on-tertiary-fixed": "#3f0300",
+            "on-primary-fixed-variant": "#004883",
+            "on-error": "#ffffff",
+            "outline": "#717783",
+            "surface-container-lowest": "#ffffff",
+            "secondary": "#006b58",
+            "on-tertiary": "#ffffff",
+            "on-error-container": "#93000a",
+            "primary": "#005da7",
+            "primary-fixed-dim": "#a4c9ff",
+            "error": "#ba1a1a",
+            "on-background": "#191c1e"
+          },
+          borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+          spacing: {
+            lg: "24px", "container-margin": "20px", "card-gap": "16px",
+            sm: "8px", unit: "4px", md: "16px", xs: "4px", xl: "32px",
+            safe: "env(safe-area-inset-bottom, 20px)"
+          },
+          fontFamily: {
+            "headline-lg": ["Inter"], "display-vitals": ["Inter"], "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"], "body-md": ["Inter"], "label-caps": ["Inter"], "headline-md": ["Inter"]
+          },
+          fontSize: {
+            "headline-lg": ["28px", { lineHeight: "36px", fontWeight: "600" }],
+            "display-vitals": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+            "headline-lg-mobile": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+            "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+            "label-caps": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" }],
+            "headline-md": ["20px", { lineHeight: "28px", fontWeight: "600" }]
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/static/css/app.css"/>
+</head>
+<body class="bg-surface-dim text-on-background antialiased min-h-screen flex items-center justify-center md:py-8">
+  <nav id="site-switcher" aria-label="界面切换" class="hidden md:flex fixed top-6 right-6 z-[70] items-center gap-1 rounded-full bg-surface-container-lowest/95 border border-outline-variant/60 p-1 shadow-lg backdrop-blur">
+    <a href="/" aria-current="page" class="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary">演示界面</a>
+    <a href="/dashboard/" target="_blank" rel="noopener" class="rounded-full px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high">数据后台</a>
+  </nav>
+  <div id="phone" class="w-full max-w-[390px] h-[100dvh] md:h-[812px] bg-background relative overflow-hidden flex flex-col shadow-2xl md:rounded-[32px] md:border-8 border-surface-container-highest">
+    <div id="boot" class="flex-1 flex flex-col items-center justify-center gap-3 px-8 text-center">
+      <span class="material-symbols-outlined text-primary text-4xl animate-pulse">memory</span>
+      <p class="text-body-md text-on-surface-variant">正在准备演示快照…</p>
+      <p id="boot-sub" class="text-sm text-outline">fork 基座 run，请稍候</p>
+    </div>
+    <div id="app" class="hidden flex-1 flex flex-col min-h-0 relative"></div>
+  </div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

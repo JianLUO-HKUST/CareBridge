@@ -1,4 +1,11 @@
-# 队友源码快照/Node 依赖等运行依赖（嵌套 Git 仓库，留在原位不入库）
-tmp/
-# 本地工作备份、截图与交接快照
+# 运行态可变数据（按实例隔离，不入库）
+data/runtime/
+# Node 依赖（由根目录 package-lock.json + npm ci 复现）
+node_modules/
+# 本地交付构建输出、截图与临时工作目录
 work/
+# Python 缓存
+__pycache__/
+*.pyc
+# 本地环境密钥
+.env
