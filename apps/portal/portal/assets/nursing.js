@@ -40,7 +40,10 @@ const NursingUI = (() => {
   mediaPoll:null,
   extractPolls:new Map(),
   previewTimer:null,
-  historyFilter:'all'
+  historyFilter:'all',
+  historyDate:'',
+  historyQuery:'',
+  historyCalMonth:''
  };
 
  const q=()=>`?as_of=${encodeURIComponent(S.day)}`;
@@ -877,35 +880,129 @@ const NursingUI = (() => {
   </div>`;
  }
 
- function historyView() {
+ function shortDateChip(iso) {
+  const m=String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m?`${parseInt(m[2],10)}/${parseInt(m[3],10)}`:iso;
+ }
+
+ function filterHistoryItems() {
   const allItems=S.history?.items || [];
   const author=(ws.caregiver || '').trim();
-  const filtered=allItems.filter(item=>{
-   if(ws.historyFilter==='today') return String(item.observed_at || '').slice(0,10)===S.day;
-   if(ws.historyFilter==='mine') return author ? item.author===author : item.source_type==='interactive';
+  const kw=(ws.historyQuery || '').trim().toLowerCase();
+  return allItems.filter(item=>{
+   const day=String(item.observed_at || '').slice(0,10);
+   if(ws.historyDate && day!==ws.historyDate) return false;
+   if(!ws.historyDate && ws.historyFilter==='today' && day!==S.day) return false;
+   if(ws.historyFilter==='mine' && !(author ? item.author===author : item.source_type==='interactive')) return false;
+   if(kw) {
+    const hay=[item.title, item.status_text, ...(item.bullets || []), item.note, item.author, item.resident_name]
+     .filter(Boolean).join(' ').toLowerCase();
+    if(!hay.includes(kw)) return false;
+   }
    return true;
   });
-  const tabs=[['all','全部'],['today','今日'],['mine','我发布的']];
-  return heading('历史护理记录','护工团队协作与交班记录')
-   +`<a class="page-back" href="#records">${icon('back')} 返回照护记录</a>`
-   +`<div class="history-filters">${tabs.map(([k,label])=>`<button type="button" class="history-filter ${ws.historyFilter===k?'active':''}" data-history-filter="${k}">${label}</button>`).join('')}</div>`
-   +`<div class="history-banner">${icon('check')}<span>以下均为已发布或已归档的护理记录，可直接查阅交班，无需再次核对。</span></div>`
-   +`<div class="history-timeline">${filtered.map((item,i)=>`<article class="history-item">
-    <div class="history-dot ${i===0?'latest':''}"></div>
-    <div class="record-card history-card">
-     <div class="record-card-header">
-      <span>${icon('clock')} ${esc(item.time_label)}</span>
-      ${badge(item.status || '已发布')}
-     </div>
-     <h3>${esc(item.title)}</h3>
-     ${item.status_text?`<p class="history-summary-text">${esc(item.status_text)}</p>`:''}
-     ${(item.bullets || []).length?`<ul class="history-bullets">${item.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
-     <footer>
-      <span>${esc(item.author)} 发布${item.capture_summary?.media_count?` · ${item.capture_summary.media_count}份附件`:''}</span>
-      <button type="button" class="text-button" data-history-detail="${esc(item.id)}">查看详情 ${icon('arrow')}</button>
-     </footer>
+ }
+
+ function renderHistoryTimelineHtml(filtered) {
+  return filtered.map((item,i)=>`<article class="history-item">
+   <div class="history-dot ${i===0?'latest':''}"></div>
+   <div class="record-card history-card">
+    <div class="record-card-header">
+     <span>${icon('clock')} ${esc(item.time_label)}</span>
     </div>
-   </article>`).join('') || empty('当前筛选条件下暂无历史护理记录。')}</div>`;
+    <h3>${esc(item.title)}</h3>
+    ${item.status_text?`<p class="history-summary-text">${esc(item.status_text)}</p>`:''}
+    ${(item.bullets || []).length?`<ul class="history-bullets">${item.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+    <footer>
+     <span>${esc(item.author)} 发布${item.capture_summary?.media_count?` · ${item.capture_summary.media_count}份附件`:''}</span>
+     <button type="button" class="text-button" data-history-detail="${esc(item.id)}">查看详情 ${icon('arrow')}</button>
+    </footer>
+   </div>
+  </article>`).join('') || empty(
+   ws.historyQuery
+    ? `未找到包含“${ws.historyQuery}”的护理记录。`
+    : ws.historyDate ? `${ws.historyDate} 暂无护理记录。` : '当前筛选条件下暂无历史护理记录。'
+  );
+ }
+
+ function syncHistoryResultsDom() {
+  const filtered=filterHistoryItems();
+  const timeline=$('#history-timeline');
+  if(timeline) timeline.innerHTML=renderHistoryTimelineHtml(filtered);
+  const count=$('#history-count');
+  if(count) count.textContent=`${filtered.length} 条`;
+  const clearBtn=$('#history-search-clear');
+  if(clearBtn) clearBtn.hidden=!(ws.historyQuery || '').length;
+ }
+
+ function renderHistoryCalendarBody() {
+  const allItems=S.history?.items || [];
+  const recordedDays=new Set(allItems.map(x=>String(x.observed_at || '').slice(0,10)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)));
+  const latestRecDay=[...recordedDays].sort().pop() || S.day;
+  const ym=ws.historyCalMonth || (ws.historyDate ? ws.historyDate.slice(0,7) : latestRecDay.slice(0,7));
+  const [yr,mo]=ym.split('-').map(Number);
+  const firstDay=new Date(yr, mo-1, 1);
+  const startOffset=(firstDay.getDay()+6)%7; // Monday = 0
+  const daysInMonth=new Date(yr, mo, 0).getDate();
+  const prevMonthDays=new Date(yr, mo-1, 0).getDate();
+  const todayStr=(()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;})();
+
+  const cells=[];
+  for(let i=startOffset-1;i>=0;i--) {
+   cells.push(`<span class="cal-cell muted">${prevMonthDays-i}</span>`);
+  }
+  for(let d=1;d<=daysInMonth;d++) {
+   const iso=`${yr}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+   const hasRec=recordedDays.has(iso);
+   const isSel=ws.historyDate===iso;
+   const isToday=iso===todayStr;
+   cells.push(`<button type="button" class="cal-cell ${isSel?'selected':''} ${isToday?'today':''} ${hasRec?'has-rec':''}" data-cal-pick="${iso}"><span>${d}</span>${hasRec?'<i class="cal-dot"></i>':''}</button>`);
+  }
+  return `<div class="cal-sheet">
+   <div class="cal-nav">
+    <button type="button" class="cal-nav-btn" data-cal-nav="prev" aria-label="上个月">${icon('back')}</button>
+    <strong>${yr}年${mo}月</strong>
+    <button type="button" class="cal-nav-btn" data-cal-nav="next" aria-label="下个月">${icon('arrow')}</button>
+   </div>
+   <div class="cal-weekdays">${['一','二','三','四','五','六','日'].map(w=>`<span>${w}</span>`).join('')}</div>
+   <div class="cal-grid">${cells.join('')}</div>
+   <div class="cal-legend"><span class="cal-legend-item"><i class="cal-dot"></i>有护理记录</span></div>
+   <div class="cal-actions">
+    ${latestRecDay?`<button type="button" class="button secondary" data-cal-pick="${latestRecDay}">最近记录日（${shortDateChip(latestRecDay)}）</button>`:''}
+    ${ws.historyDate?`<button type="button" class="text-button" data-cal-clear>查看全部日期</button>`:''}
+   </div>
+  </div>`;
+ }
+
+ function openHistoryCalendar(resetMonth=true) {
+  if(resetMonth) {
+   const allItems=S.history?.items || [];
+   const latestRecDay=allItems.map(x=>String(x.observed_at || '').slice(0,10)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() || S.day;
+   ws.historyCalMonth=ws.historyDate ? ws.historyDate.slice(0,7) : latestRecDay.slice(0,7);
+  }
+  detail('按日期查看', renderHistoryCalendarBody());
+ }
+
+ function historyView() {
+  const filtered=filterHistoryItems();
+  const tabs=[['all','全部'],['today','今日'],['mine','我发布的']];
+  const dateTab=ws.historyDate
+   ? `<div class="history-filter history-date-tab active">
+      <button type="button" class="history-date-pick" data-open-history-cal>${esc(shortDateChip(ws.historyDate))}</button>
+      <button type="button" class="history-date-x" data-history-date-clear aria-label="清除日期">×</button>
+     </div>`
+   : `<button type="button" class="history-filter history-date-tab" data-open-history-cal>
+      ${icon('calendar')}<span>日期</span>
+     </button>`;
+  return `<a class="page-back" href="#records">${icon('back')} 返回照护记录</a>`
+   +`<div class="history-header"><h1>历史护理记录</h1><span id="history-count" class="history-count">${filtered.length} 条</span></div>`
+   +`<div class="history-search-box">
+    ${icon('search')}
+    <input type="search" class="history-search-input" data-history-search placeholder="搜内容、长者或记录人…" value="${esc(ws.historyQuery)}" autocomplete="off">
+    <button type="button" id="history-search-clear" class="history-search-clear" data-history-search-clear aria-label="清空搜索" ${ws.historyQuery?'':'hidden'}>×</button>
+   </div>`
+   +`<div class="history-filters">${tabs.map(([k,label])=>`<button type="button" class="history-filter ${!ws.historyDate && ws.historyFilter===k || (ws.historyDate && k==='mine' && ws.historyFilter==='mine')?'active':''}" data-history-filter="${k}">${label}</button>`).join('')}${dateTab}</div>`
+   +`<div id="history-timeline" class="history-timeline">${renderHistoryTimelineHtml(filtered)}</div>`;
  }
 
  async function showHistoryDetail(id) {
@@ -1014,6 +1111,11 @@ const NursingUI = (() => {
  }
 
  document.addEventListener('input',e=>{
+  if(e.target.matches('[data-history-search]')) {
+   ws.historyQuery=e.target.value;
+   syncHistoryResultsDom();
+   return;
+  }
   if(e.target.id==='ws-input') {
    ws.text=e.target.value;
    e.target.style.height='auto';
@@ -1051,6 +1153,11 @@ const NursingUI = (() => {
    ws.cameraMenuOpen=false;
    if(file) uploadWorkspaceFile(file);
    else if(page()==='records') render();
+  }
+  if(e.target.matches('[data-history-date]')) {
+   ws.historyDate=e.target.value || '';
+   if(ws.historyDate && ws.historyFilter==='today') ws.historyFilter='all';
+   render();
   }
  });
 
@@ -1198,7 +1305,44 @@ const NursingUI = (() => {
   }
   if(b.dataset.historyFilter) {
    ws.historyFilter=b.dataset.historyFilter;
+   if(ws.historyFilter==='all' || ws.historyFilter==='today') ws.historyDate='';
    render(); return;
+  }
+  if(b.hasAttribute('data-open-history-cal')) {
+   return openHistoryCalendar(true);
+  }
+  if(b.dataset.calNav) {
+   const [yr,mo]=(ws.historyCalMonth || S.day.slice(0,7)).split('-').map(Number);
+   const next=new Date(yr, mo-1+(b.dataset.calNav==='next'?1:-1), 1);
+   ws.historyCalMonth=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`;
+   const sheet=$('#detail-content');
+   if(sheet) {
+    const body=sheet.querySelector('.cal-sheet');
+    if(body) body.outerHTML=renderHistoryCalendarBody();
+   }
+   return;
+  }
+  if(b.dataset.calPick) {
+   ws.historyDate=b.dataset.calPick;
+   if(ws.historyFilter==='today') ws.historyFilter='all';
+   $('#detail-dialog')?.close();
+   render(); return;
+  }
+  if(b.hasAttribute('data-cal-clear')) {
+   ws.historyDate='';
+   $('#detail-dialog')?.close();
+   render(); return;
+  }
+  if(b.hasAttribute('data-history-date-clear')) {
+   ws.historyDate='';
+   render(); return;
+  }
+  if(b.hasAttribute('data-history-search-clear')) {
+   ws.historyQuery='';
+   const inp=document.querySelector('[data-history-search]');
+   if(inp) { inp.value=''; inp.focus(); }
+   syncHistoryResultsDom();
+   return;
   }
   if(b.dataset.historyDetail) {
    return showHistoryDetail(b.dataset.historyDetail);

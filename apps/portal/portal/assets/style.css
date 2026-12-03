@@ -848,21 +848,106 @@ p,.nursing-form input,.nursing-form textarea,.nursing-form select {font-size:15p
 .fact-card-actions { display: flex; gap: 8px; margin-top: 10px; }
 .fact-card-actions .button { flex: 1; min-height: 38px; font-size: 13px; }
 
-.history-filters {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+.history-header {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin: 8px 0 12px;
+}
+.history-header h1 { font-size: 26px; line-height: 1.25; }
+.history-count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+
+.history-search-box {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 12px; height: 42px; margin-bottom: 10px;
   background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
-  padding: 4px; margin: 12px 0;
+  box-shadow: var(--shadow-card);
+  transition: border-color .15s, box-shadow .15s;
+}
+.history-search-box:focus-within {
+  border-color: var(--primary-tint); box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.history-search-box > .icon { width: 16px; height: 16px; color: var(--muted); flex: none; }
+.history-search-input {
+  flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+  font: inherit; font-size: 14px; color: var(--ink);
+}
+.history-search-input::-webkit-search-cancel-button { display: none; }
+.history-search-clear {
+  width: 22px; height: 22px; border: 0; border-radius: 999px; flex: none;
+  background: var(--bg); color: var(--muted); font-size: 15px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.history-search-clear[hidden] { display: none; }
+
+.history-filters {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
+  padding: 4px; margin: 0 0 16px;
 }
 .history-filter {
-  border: 0; background: transparent; border-radius: 999px; padding: 8px 10px;
-  font-size: 13px; color: var(--muted); font-weight: 500;
+  border: 0; background: transparent; border-radius: 999px; padding: 8px 4px;
+  font-size: 13px; color: var(--muted); font-weight: 500; cursor: pointer;
+  white-space: nowrap; text-align: center;
 }
 .history-filter.active { background: var(--primary-soft); color: var(--primary); font-weight: 650; }
-.history-banner {
-  display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 16px;
-  border-radius: 12px; background: var(--green-soft); color: #3D6250; font-size: 12px;
+.history-date-tab {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  margin: 0;
 }
-.history-banner .icon { width: 16px; height: 16px; color: var(--green); }
+.history-date-tab .icon { width: 13px; height: 13px; flex: none; }
+.history-date-pick {
+  border: 0; background: transparent; padding: 0 2px;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; font: inherit; font-weight: inherit; color: inherit;
+}
+.history-date-x {
+  position: relative; z-index: 2; border: 0; background: rgba(115,90,68,.14);
+  color: var(--primary); width: 16px; height: 16px; border-radius: 999px;
+  font-size: 12px; line-height: 1; padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ---------- 暖色底部日历抽屉 ---------- */
+.cal-sheet { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.cal-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 2px 4px;
+}
+.cal-nav strong { font-size: 15px; font-weight: 650; color: var(--ink); }
+.cal-nav-btn {
+  width: 34px; height: 34px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--primary);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.cal-nav-btn .icon { width: 16px; height: 16px; }
+.cal-weekdays {
+  display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
+  font-size: 12px; color: var(--muted); font-weight: 500;
+}
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-cell {
+  position: relative; height: 40px; border: 0; border-radius: 11px;
+  background: transparent; color: var(--ink); font: inherit; font-size: 13.5px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.cal-cell.muted { color: var(--cb-disabled, #D8CFC3); cursor: default; }
+.cal-cell.today { background: var(--bg); font-weight: 650; color: var(--primary); }
+.cal-cell.has-rec { font-weight: 600; }
+.cal-cell.selected { background: var(--primary); color: #fff; font-weight: 650; }
+.cal-cell.selected .cal-dot { background: #fff; }
+.cal-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--primary); margin-top: 2px; display: block;
+}
+.cal-legend {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  font-size: 11.5px; color: var(--muted); padding: 0 4px;
+}
+.cal-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.cal-legend-item .cal-dot { margin-top: 0; }
+.cal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.cal-actions .text-button { text-align: center; padding: 6px; font-size: 13px; color: var(--muted); }
 .history-timeline { position: relative; padding-left: 18px; border-left: 2px solid var(--line); margin-left: 6px; }
 .history-item { position: relative; margin-bottom: 14px; }
 .history-dot {
