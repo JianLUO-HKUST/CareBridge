@@ -105,7 +105,7 @@ function render() {
  const subbar=$('#records-subbar');
  if(subbar) {
   if(route==='records' || route==='compose') {
-   subbar.innerHTML=`<a class="records-subbar-link" href="#records-history"><span class="records-subbar-copy">${icon('clock')}<strong>历史护理记录</strong></span><span class="records-subbar-action">查看 ${icon('arrow')}</span></a>`;
+   subbar.innerHTML=heading('记下一次照护','')+`<a class="records-subbar-link" href="#records-history"><span class="records-subbar-copy">${icon('clock')}<strong>历史护理记录</strong></span><span class="records-subbar-action">查看 ${icon('arrow')}</span></a>`;
   } else {
    subbar.innerHTML='';
   }

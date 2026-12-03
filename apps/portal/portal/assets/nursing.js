@@ -172,30 +172,45 @@ const NursingUI = (() => {
   }
  }
 
+ function friendlySessionTime(iso) {
+  const s=String(iso || '');
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}))?/);
+  if(!m) return dateTime(iso);
+  const [,y,mo,d,hm]=m;
+  const now=new Date();
+  const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const yestDate=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+  const yesterday=`${yestDate.getFullYear()}-${String(yestDate.getMonth()+1).padStart(2,'0')}-${String(yestDate.getDate()).padStart(2,'0')}`;
+  const dayStr=`${y}-${mo}-${d}`;
+  const timePart=hm?` ${hm}`:'';
+  if(dayStr===today) return `今天${timePart}`;
+  if(dayStr===yesterday) return `昨天${timePart}`;
+  if(Number(y)===now.getFullYear()) return `${parseInt(mo,10)}月${parseInt(d,10)}日${timePart}`;
+  return dayStr;
+ }
+
  function openSessionSheet() {
-  const s=ws.session;
-  const cw=s?.context_window || {};
-  const summaryNote=s?.summarized_up_to_seq>0
-   ? `早期 ${s.summarized_up_to_seq} 条对话已自动压缩为滚动摘要`
-   : '全量保留最近对话上下文';
-  const resNote=s?.active_resident_name ? `当前关联长者：${esc(s.active_resident_name)}` : '尚未锁定单一长者';
-  const body=block('上下文窗口状态',`
-    <div class="context-status-bar">
-     <span>滑动窗口：<strong>${cw.window_count || 0}/${cw.max_window_messages || 8} 条</strong>（共 ${cw.total_messages || 0} 条消息）</span>
-     <span>${esc(resNote)}</span>
-    </div>
-    <p class="form-help" style="margin-top:6px">${esc(summaryNote)}${s?.rolling_summary?` · 摘要预览：${esc(s.rolling_summary.slice(0,80))}${s.rolling_summary.length>80?'…':''}`:''}</p>
-    <button type="button" class="button" style="margin-top:10px" data-ws-action="new-session">${icon('plus')} 开启新对话</button>
-   `)
-   +block('对话历史列表',`<div class="session-sheet-list">${(ws.sessionList || []).map(item=>`
-    <button type="button" class="session-option ${item.session_id===ws.sessionId?'selected':''}" data-agent-session="${esc(item.session_id)}">
-     <div>
+  const list=ws.sessionList || [];
+  const body=`<div class="session-sheet">
+   <button type="button" class="button session-sheet-new" data-ws-action="new-session">${icon('plus')} 开启新对话</button>
+   <div class="session-sheet-list">${list.length ? list.map(item=>{
+    const isCurrent=item.session_id===ws.sessionId;
+    return `<button type="button" class="session-option ${isCurrent?'selected':''}" data-agent-session="${esc(item.session_id)}">
+     <span class="session-option-icon">${icon('chat')}</span>
+     <div class="session-option-main">
       <strong>${esc(item.title || '新对话')}</strong>
-      <small>${dateTime(item.updated_at)} · ${item.message_count || 0} 条消息${item.has_pending_draft?' · 记录待补充':''}</small>
+      <div class="session-option-meta">
+       <span>${esc(friendlySessionTime(item.updated_at))}</span>
+       <span>·</span>
+       <span>${item.message_count || 0} 条对话</span>
+       ${item.has_pending_draft?`<span class="session-draft-tag">未完成记录</span>`:''}
+      </div>
      </div>
-     ${item.session_id===ws.sessionId?badge('当前'):icon('arrow')}
-    </button>`).join('') || '<p class="form-help">暂无历史会话</p>'}</div>`);
-  detail('多轮会话与上下文管理',body);
+     <span class="session-option-end">${isCurrent?badge('当前'):icon('arrow')}</span>
+    </button>`;
+   }).join('') : '<p class="session-empty">还没有历史对话</p>'}</div>
+  </div>`;
+  detail('历史对话',body);
  }
 
  function pendingComposerMedia() {
@@ -784,11 +799,11 @@ const NursingUI = (() => {
   const pendingFacts=S.insights?.pending_facts || [];
   const media=pendingComposerMedia();
   const isRec=ws.recorder?.state==='recording';
-  const querySamples=['王奶奶最近有什么变化？','王奶奶平时有什么喜好和日常常态？'];
-  const recordSamples=[
-   '刚才散步15分钟后说有点累，已回房休息',
-   '王奶奶今天午饭吃得偏少',
-   '王奶奶午饭后主动去看薄荷，情绪愉快，喝水约200毫升'
+  const sampleItems=[
+   {kind:'search', text:'王奶奶最近有什么变化？'},
+   {kind:'search', text:'王奶奶平时喜欢什么？'},
+   {kind:'record', text:'王奶奶今天午饭吃得偏少'},
+   {kind:'record', text:'王奶奶午饭后去看薄荷，喝水约200毫升'},
   ];
   const lastAsstIdx=(()=>{for(let i=messages.length-1;i>=0;i--)if(messages[i].role==='assistant')return i;return -1;})();
   const sessionTitle=sess?.title || '新对话';
@@ -797,7 +812,7 @@ const NursingUI = (() => {
   return `<div class="chat-workspace">
    <div class="record-mode-bar">
     <div class="session-toolbar">
-     <button type="button" class="session-switch-btn" data-ws-action="open-sessions" title="切换会话与查看上下文窗口">
+     <button type="button" class="session-switch-btn" data-ws-action="open-sessions" title="切换历史对话">
       ${icon('chat')}
       <span class="session-switch-title">${esc(sessionTitle)}</span>
       <small class="muted">(${sessionCount})</small>
@@ -811,16 +826,14 @@ const NursingUI = (() => {
      ${messages.map((m,idx)=>m.role==='user'?renderUserBubble(m):renderAssistantBubble(m,idx===lastAsstIdx)).join('')}
      ${ws.submitting?`
       ${ws.pendingTurnText?`<div class="chat-bubble-row"><div class="chat-bubble"><div class="chat-bubble-meta"><span>${esc(ws.caregiver)} · 发送中</span></div><p>${esc(ws.pendingTurnText)}</p></div></div>`:''}
-      <div class="agent-bubble-row"><div class="agent-card"><div class="loading processing" style="padding:6px 0"><span class="loader"></span>正在识别意图并处理上下文…</div></div></div>
+      <div class="agent-bubble-row"><div class="agent-card"><div class="loading processing" style="padding:6px 0"><span class="loader"></span>正在整理回复…</div></div></div>
      `:''}
     ` : `<div class="chat-welcome">
      <div class="tile-icon">${icon('spark')}</div>
-     <h2>查记一体照护助手</h2>
-     <p>支持多轮对话与上下文记忆：既可随时查长者近况与档案，也可发文字、语音、图片做照护记录，缺时间或对象时会自动提醒补充~</p>
-     <div class="chat-chip-group-label">试一试 · 照护记忆查询</div>
-     <div class="chat-chips">${querySamples.map(c=>`<button type="button" class="chat-chip" data-ws-sample="${esc(c)}">${icon('search')}<span>${esc(c)}</span></button>`).join('')}</div>
-     <div class="chat-chip-group-label">试一试 · 多轮互动记录</div>
-     <div class="chat-chips">${recordSamples.map(c=>`<button type="button" class="chat-chip" data-ws-sample="${esc(c)}">${icon('record')}<span>${esc(c)}</span></button>`).join('')}</div>
+     <h2>照护助手</h2>
+     <p>查长者近况或记当班情况，发文字、语音、照片都可以。</p>
+     <div class="chat-chip-group-label">试一试</div>
+     <div class="chat-chips">${sampleItems.map(item=>`<button type="button" class="chat-chip" data-ws-sample="${esc(item.text)}">${icon(item.kind)}<span>${esc(item.text)}</span></button>`).join('')}</div>
     </div>`}
     ${pendingFacts.length?`<section class="section fact-section">
      <div class="section-head"><h2>本轮待确认洞察</h2>${badge(pendingFacts.length+' 条','amber')}</div>
