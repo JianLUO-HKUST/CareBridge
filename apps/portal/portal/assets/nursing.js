@@ -6,18 +6,23 @@ const NursingUI = (() => {
  const cache=new Map(), fetching=new Set(), dirty=new Set(), editing=new Map(), errors=new Map();
  let timer, composeDraft=null, saving=false, lastRoute=null;
 
- // CareMemory-aligned conversational multimodal workspace state
  const caregiverKey='carebridgeCaregiverLabel';
+ const sessionStorageKey='carebridgeActiveAgentSession';
  const ws={
   text:'',
   caregiver:localStorage.getItem(caregiverKey) || '当班护工',
   observedAt:'',
+  sessionId:sessionStorage.getItem(sessionStorageKey) || null,
+  session:null,
+  sessionList:[],
   bundle:null,
   mediaNotes:{},
+  sentMediaIds:new Set(),
   uploading:false,
   submitting:false,
-  publishing:false,
-  editingSummary:false,
+  pendingTurnText:'',
+  publishingObsId:null,
+  editingObsId:null,
   activeId:null,
   previewText:'',
   error:'',
@@ -33,21 +38,29 @@ const NursingUI = (() => {
   pressStartY:0,
   pressActive:false,
   mediaPoll:null,
-  extractPoll:null,
+  extractPolls:new Map(),
   previewTimer:null,
   historyFilter:'all'
  };
 
  const q=()=>`?as_of=${encodeURIComponent(S.day)}`;
  const endpoint=id=>`/api/v0/nursing/intakes/${encodeURIComponent(id)}`;
+ const agentBase='/api/v0/nursing/agent/sessions';
  const dateTime=s=>s?.slice(0,16).replace('T',' ') || '—';
- const defaultObserved=()=>`${S.overview?.latest_day || S.day}T${new Date().toLocaleTimeString('sv-SE',{hour12:false,timeZone:'Asia/Shanghai'}).slice(0,5)}`;
+ const shortTime=s=>s?.slice(11,16) || s?.slice(0,16).replace('T',' ') || '';
  function currentId(){return page().startsWith('review/')?page().slice(7):null;}
 
  async function send(path, payload) {
   const response=await fetch(path+q(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const body=await response.json();
   if(!response.ok)throw Error(body.error || '请求未完成，请重试核对');
+  return body;
+ }
+
+ async function sendAgent(path, payload) {
+  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const body=await response.json();
+  if(!response.ok)throw Error(body.error || '对话请求未完成，请重试');
   return body;
  }
 
@@ -58,8 +71,151 @@ const NursingUI = (() => {
   return out;
  }
 
+ function ingestSession(sess, list=null) {
+  if(!sess) return;
+  ws.session=sess;
+  ws.sessionId=sess.session_id;
+  sessionStorage.setItem(sessionStorageKey,sess.session_id);
+  if(list) ws.sessionList=list;
+  const obsMap=sess.observations || {};
+  for(const [id,row] of Object.entries(obsMap)) {
+   cache.set(id,row);
+   if(row.stage==='extracting') pollWorkspaceExtract(id);
+  }
+  const usedIds=new Set();
+  for(const m of (sess.messages || [])) {
+   for(const att of (m.meta?.media || [])) {
+    if(att.media_id) usedIds.add(att.media_id);
+   }
+  }
+  ws.sentMediaIds=usedIds;
+  const briefIdx=ws.sessionList.findIndex(x=>x.session_id===sess.session_id);
+  const brief={
+   session_id:sess.session_id,
+   title:sess.title,
+   caregiver_label:sess.caregiver_label,
+   as_of_day:sess.as_of_day,
+   active_resident_id:sess.active_resident_id,
+   has_pending_draft:Boolean(sess.working_draft && sess.working_draft.status==='collecting'),
+   message_count:(sess.messages || []).length,
+   created_at:sess.created_at,
+   updated_at:sess.updated_at
+  };
+  if(briefIdx>=0) ws.sessionList[briefIdx]=brief;
+  else ws.sessionList.unshift(brief);
+ }
+
+ async function syncAgent(agPayload) {
+  if(!agPayload) return;
+  const list=agPayload.sessions || [];
+  ws.sessionList=list;
+  if(ws.sessionId && list.some(x=>x.session_id===ws.sessionId)) {
+   if(agPayload.active_session?.session_id===ws.sessionId) {
+    ingestSession(agPayload.active_session,list);
+   } else {
+    try {
+     const full=await request(`${agentBase}/${encodeURIComponent(ws.sessionId)}`);
+     ingestSession(full,list);
+    } catch {
+     ingestSession(agPayload.active_session,list);
+    }
+   }
+  } else if(agPayload.active_session) {
+   ingestSession(agPayload.active_session,list);
+  }
+ }
+
+ async function ensureSession() {
+  if(ws.session && ws.session.session_id) return ws.session;
+  const created=await sendAgent(agentBase,{caregiver_label:ws.caregiver || '当班护工',title:'新对话'});
+  ingestSession(created);
+  return created;
+ }
+
+ async function createNewSession() {
+  if(ws.submitting) return;
+  ws.error='';
+  try {
+   const created=await sendAgent(agentBase,{caregiver_label:ws.caregiver || '当班护工',title:'新对话'});
+   ws.bundle=null;
+   ws.mediaNotes={};
+   ws.sentMediaIds=new Set();
+   ws.editingObsId=null;
+   ws.previewText='';
+   ingestSession(created);
+   const dlg=$('#detail-dialog');
+   if(dlg?.open) dlg.close();
+   render();
+   window.scrollTo({top:0,behavior:'smooth'});
+   const input=$('#ws-input');
+   if(input) input.focus();
+  } catch(err) {
+   toast(err.message);
+  }
+ }
+
+ async function switchSession(sessionId) {
+  if(!sessionId || ws.submitting) return;
+  try {
+   const full=await request(`${agentBase}/${encodeURIComponent(sessionId)}`);
+   ws.bundle=null;
+   ws.mediaNotes={};
+   ws.editingObsId=null;
+   ws.error='';
+   ingestSession(full);
+   const dlg=$('#detail-dialog');
+   if(dlg?.open) dlg.close();
+   render();
+   scrollStreamBottom();
+  } catch(err) {
+   toast(err.message);
+  }
+ }
+
+ function openSessionSheet() {
+  const s=ws.session;
+  const cw=s?.context_window || {};
+  const summaryNote=s?.summarized_up_to_seq>0
+   ? `早期 ${s.summarized_up_to_seq} 条对话已自动压缩为滚动摘要`
+   : '全量保留最近对话上下文';
+  const resNote=s?.active_resident_name ? `当前关联长者：${esc(s.active_resident_name)}` : '尚未锁定单一长者';
+  const body=block('上下文窗口状态',`
+    <div class="context-status-bar">
+     <span>滑动窗口：<strong>${cw.window_count || 0}/${cw.max_window_messages || 8} 条</strong>（共 ${cw.total_messages || 0} 条消息）</span>
+     <span>${esc(resNote)}</span>
+    </div>
+    <p class="form-help" style="margin-top:6px">${esc(summaryNote)}${s?.rolling_summary?` · 摘要预览：${esc(s.rolling_summary.slice(0,80))}${s.rolling_summary.length>80?'…':''}`:''}</p>
+    <button type="button" class="button" style="margin-top:10px" data-ws-action="new-session">${icon('plus')} 开启新对话</button>
+   `)
+   +block('对话历史列表',`<div class="session-sheet-list">${(ws.sessionList || []).map(item=>`
+    <button type="button" class="session-option ${item.session_id===ws.sessionId?'selected':''}" data-agent-session="${esc(item.session_id)}">
+     <div>
+      <strong>${esc(item.title || '新对话')}</strong>
+      <small>${dateTime(item.updated_at)} · ${item.message_count || 0} 条消息${item.has_pending_draft?' · 记录待补充':''}</small>
+     </div>
+     ${item.session_id===ws.sessionId?badge('当前'):icon('arrow')}
+    </button>`).join('') || '<p class="form-help">暂无历史会话</p>'}</div>`);
+  detail('多轮会话与上下文管理',body);
+ }
+
+ function pendingComposerMedia() {
+  if(!ws.bundle?.media) return [];
+  return ws.bundle.media.filter(m=>!ws.sentMediaIds.has(m.media_id));
+ }
+
  async function ensureBundle() {
   if(ws.bundle && ws.bundle.stage==='open') return ws.bundle;
+  const draftCapId=ws.session?.working_draft?.capture_id;
+  if(draftCapId) {
+   try {
+    const existing=await captureApi('/'+draftCapId);
+    if(existing.stage==='open') {
+     ws.bundle=existing;
+     syncMediaNotes(existing);
+     return existing;
+    }
+   } catch {}
+  }
   const row=await captureApi('',{request_key:crypto.randomUUID()});
   ws.bundle=row;
   return row;
@@ -79,29 +235,34 @@ const NursingUI = (() => {
  async function pollWorkspaceMedia() {
   clearTimeout(ws.mediaPoll);
   if(page()!=='records' || !ws.bundle || ws.bundle.stage!=='open') return;
-  if(!ws.bundle.media?.some(m=>m.stage==='recognizing')) return;
+  if(!pendingComposerMedia().some(m=>m.stage==='recognizing')) return;
   try {
    const row=await captureApi('/'+ws.bundle.capture_id);
    ws.bundle=row;
    syncMediaNotes(row);
    if(page()==='records') repaintWorkspace();
   } catch {}
-  if(ws.bundle?.media?.some(m=>m.stage==='recognizing')) {
+  if(pendingComposerMedia().some(m=>m.stage==='recognizing')) {
    ws.mediaPoll=setTimeout(pollWorkspaceMedia,1200);
   }
  }
 
  async function pollWorkspaceExtract(id) {
-  clearTimeout(ws.extractPoll);
   if(!id) return;
+  clearTimeout(ws.extractPolls.get(id));
   try {
    const row=await request(endpoint(id)+q());
    cache.set(id,row);
-   if(page()==='records' && ws.activeId===id) repaintWorkspace();
+   if(ws.session?.observations) ws.session.observations[id]=row;
+   if(page()==='records') repaintWorkspace();
    if(row.stage==='extracting') {
-    ws.extractPoll=setTimeout(()=>pollWorkspaceExtract(id),1400);
+    ws.extractPolls.set(id,setTimeout(()=>pollWorkspaceExtract(id),1400));
+   } else {
+    ws.extractPolls.delete(id);
    }
-  } catch {}
+  } catch {
+   ws.extractPolls.delete(id);
+  }
  }
 
  function repaintWorkspace() {
@@ -115,6 +276,12 @@ const NursingUI = (() => {
    return;
   }
   render();
+ }
+
+ function scrollStreamBottom() {
+  requestAnimationFrame(()=>{
+   window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+  });
  }
 
  async function uploadWorkspaceFile(file) {
@@ -218,77 +385,114 @@ const NursingUI = (() => {
   startWorkspaceRecord();
  }
 
- async function submitWorkspace() {
+ async function submitWorkspace(overrideText=null) {
   if(ws.submitting || ws.uploading || ws.recorder?.state==='recording') return;
-  const note=ws.text.trim();
-  const activeMedia=(ws.bundle?.media || []).filter(m=>!ws.mediaNotes[m.media_id]?.exclude);
-  if(!note && !activeMedia.length) {
-   ws.error='请输入文字观察，或先录音、拍照/选择图片后再发送。';
+  const note=(overrideText!==null ? String(overrideText) : ws.text).trim();
+  const unsentMedia=pendingComposerMedia().filter(m=>!ws.mediaNotes[m.media_id]?.exclude);
+  if(!note && !unsentMedia.length) {
+   ws.error='请输入要查询或记录的内容，或先录音、拍照/选择图片后再发送。';
    render(); return;
   }
-  if(activeMedia.some(m=>m.stage==='recognizing')) {
+  if(unsentMedia.some(m=>m.stage==='recognizing')) {
    ws.error='语音或图片正在识别中，请稍候几秒再发送。';
    render(); return;
   }
   const caregiver=(ws.caregiver || '当班护工').trim().slice(0,40) || '当班护工';
   localStorage.setItem(caregiverKey,caregiver);
-  const observed=(ws.observedAt || defaultObserved())+':00+08:00';
-  ws.submitting=true; ws.error=''; ws.editingSummary=false; render();
+
+  ws.submitting=true;
+  ws.error='';
+  ws.pendingTurnText=note || (unsentMedia.length?'已发送多媒体照护材料…':'');
+  if(overrideText===null) ws.text='';
+  ws.previewText='';
+  render();
+  scrollStreamBottom();
+
   try {
-   let row;
-   if(ws.bundle && ws.bundle.stage==='open' && ws.bundle.media?.length) {
-    const sources={};
+   const sess=await ensureSession();
+   const payload={
+    text:note,
+    caregiver_label:caregiver
+   };
+   if(ws.bundle && ws.bundle.stage==='open' && unsentMedia.length) {
+    payload.capture_id=ws.bundle.capture_id;
+    const notesPayload={};
     for(const m of ws.bundle.media) {
      const entry=ws.mediaNotes[m.media_id] || {text:'',exclude:false};
      const fallbackText=m.result?.text || (m.kind==='image'?`已附现场图片（${m.filename}）`:`已附现场录音（${m.filename}）`);
-     sources[m.media_id]={text:(entry.text || fallbackText).trim().slice(0,5000),exclude:!!entry.exclude};
+     notesPayload[m.media_id]={
+      text:(entry.text || fallbackText).trim().slice(0,5000),
+      exclude:Boolean(entry.exclude || ws.sentMediaIds.has(m.media_id))
+     };
     }
-    const draft={
-     caregiver_label:caregiver,
-     observed_at:observed,
-     note,
-     quick:{water_ml:'',meal_pct:'',meal:'',activity_min:'',mood:''},
-     sources,
-     reviewed:true
-    };
-    const saved=await captureApi('/'+ws.bundle.capture_id+'/draft',{revision:ws.bundle.revision,draft});
-    row=await captureApi('/'+ws.bundle.capture_id+'/commit',{revision:saved.revision,draft,generate_draft:true});
+    payload.media_notes=notesPayload;
+   }
+   const updated=await sendAgent(`${agentBase}/${encodeURIComponent(sess.session_id)}/messages`,payload);
+   ingestSession(updated);
+   // Clear composer attachment bar once attached to the turn / finalized
+   if(!updated.working_draft || !updated.working_draft.capture_id) {
     ws.bundle=null;
     ws.mediaNotes={};
-   } else {
-    row=await send('/api/v0/nursing/intakes',{
-     caregiver_label:caregiver,
-     observed_at:observed,
-     note,
-     idempotency_key:crypto.randomUUID(),
-     generate_draft:true
-    });
    }
-   ws.text='';
-   ws.previewText='';
-   ws.activeId=row.observation_id;
-   cache.set(row.observation_id,row);
-   S.day=row.observed_at.slice(0,10);
-   const url=new URL(location.href);
-   url.searchParams.set('as_of',S.day);
-   history.replaceState(null,'',url);
+   const lastMsg=(updated.messages || [])[updated.messages.length-1];
+   if(lastMsg?.meta?.card_type==='handoff_draft') {
+    const obsId=lastMsg.meta.observation_id;
+    const obs=updated.observations?.[obsId];
+    if(obs?.observed_at) {
+     const obsDay=obs.observed_at.slice(0,10);
+     if(obsDay>S.day) {
+      S.day=obsDay;
+      const url=new URL(location.href);
+      url.searchParams.set('as_of',S.day);
+      history.replaceState(null,'',url);
+     }
+    }
+    await load();
+   }
+  } catch(err) {
+   ws.error=err.message;
+   if(overrideText===null && !ws.text && ws.pendingTurnText) ws.text=ws.pendingTurnText;
+  } finally {
+   ws.submitting=false;
+   ws.pendingTurnText='';
+   if(page()==='records') {
+    render();
+    scrollStreamBottom();
+   }
+  }
+ }
+
+ async function finalizeDraftNow() {
+  if(ws.submitting || !ws.session?.session_id) return;
+  ws.submitting=true; ws.error=''; render();
+  try {
+   const updated=await sendAgent(`${agentBase}/${encodeURIComponent(ws.session.session_id)}/finalize`,{
+    caregiver_label:ws.caregiver || '当班护工'
+   });
+   ingestSession(updated);
+   ws.bundle=null;
+   ws.mediaNotes={};
    await load();
-   if(row.stage==='extracting') pollWorkspaceExtract(row.observation_id);
   } catch(err) {
    ws.error=err.message;
   } finally {
    ws.submitting=false;
-   if(page()==='records') render();
+   if(page()==='records') {
+    render();
+    scrollStreamBottom();
+   }
   }
  }
 
- async function publishActive(row) {
-  if(!row || ws.publishing) return;
-  ws.publishing=true; ws.error=''; render();
+ async function publishObservation(obsId) {
+  const row=cache.get(obsId) || ws.session?.observations?.[obsId];
+  if(!row || ws.publishingObsId) return;
+  ws.publishingObsId=obsId; ws.error=''; render();
   try {
    const updated=await send(endpoint(row.observation_id)+'/publish',{revision:row.revision,summary:row.summary_draft});
    cache.set(updated.observation_id,updated);
-   ws.editingSummary=false;
+   if(ws.session?.observations) ws.session.observations[updated.observation_id]=updated;
+   ws.editingObsId=null;
    S.modules=null;
    await load();
    toast('已发布到历史护理记录，护工交班可直接查看');
@@ -296,12 +500,14 @@ const NursingUI = (() => {
    ws.error=err.message;
    render();
   } finally {
-   ws.publishing=false;
+   ws.publishingObsId=null;
    if(page()==='records') render();
   }
  }
 
- async function saveActiveSummary(row, form) {
+ async function saveObservationSummary(obsId, form) {
+  const row=cache.get(obsId) || ws.session?.observations?.[obsId];
+  if(!row) return;
   const splitLines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const summary={
    status_text:form.elements.namedItem('status_text').value.trim(),
@@ -313,26 +519,14 @@ const NursingUI = (() => {
   try {
    const updated=await send(endpoint(row.observation_id)+'/summary',{revision:row.revision,summary});
    cache.set(updated.observation_id,updated);
-   ws.editingSummary=false;
+   if(ws.session?.observations) ws.session.observations[updated.observation_id]=updated;
+   ws.editingObsId=null;
    toast('摘要草稿已更新，确认无误后点击发布');
    render();
   } catch(err) {
    ws.error=err.message;
    render();
   }
- }
-
- function activeWorkspaceRow() {
-  if(ws.activeId) {
-   return cache.get(ws.activeId) || S.nursing?.items?.find(x=>x.observation_id===ws.activeId) || null;
-  }
-  const latestOpen=(S.nursing?.items || []).find(x=>x.stage!=='confirmed');
-  if(latestOpen) {
-   ws.activeId=latestOpen.observation_id;
-   if(!cache.has(latestOpen.observation_id)) cache.set(latestOpen.observation_id,latestOpen);
-   return cache.get(latestOpen.observation_id);
-  }
-  return null;
  }
 
  function pendingFactCard(f) {
@@ -351,31 +545,24 @@ const NursingUI = (() => {
   </article>`;
  }
 
- function renderHandoffCard(row) {
+ function renderHandoffCard(row, introText='') {
+  if(!row) return `<div class="agent-bubble-row"><div class="agent-card"><p class="muted">正在加载记录摘要…</p></div></div>`;
   const s=row.summary_draft || {};
   const info=s.basic_info || {};
   const busy=row.stage==='extracting';
   const published=row.stage==='confirmed';
-  const mediaList=row.capture?.media || [];
-  const bubbleMedia=mediaList.map(m=>m.kind==='image'
-   ? `<a href="${m.url}" target="_blank" rel="noopener" class="chat-thumb"><img src="${m.url}" alt="${esc(m.filename)}"></a>`
-   : `<audio class="chat-audio" controls preload="metadata" src="${m.url}"></audio>`).join('');
+  const isEditing=ws.editingObsId===row.observation_id;
+  const isPublishing=ws.publishingObsId===row.observation_id;
 
-  return `<div class="chat-turn">
-   <div class="chat-bubble-row">
-    <div class="chat-bubble">
-     <div class="chat-bubble-meta">${esc(row.caregiver_label)} · ${dateTime(row.observed_at)}</div>
-     <p>${esc(row.note)}</p>
-     ${bubbleMedia?`<div class="chat-bubble-media">${bubbleMedia}</div>`:''}
-    </div>
-   </div>
-   <section class="handoff-card">
+  return `<div class="agent-bubble-row">
+   <section class="handoff-card" style="width:100%">
     <div class="handoff-card-head">
      <span class="handoff-title">${icon('spark')} <strong>AI 工作记录摘要</strong></span>
      ${badge(published?'已发布':busy?'整理中…':'待发布', published?'':'amber')}
     </div>
-    ${busy?`<div class="loading processing"><span class="loader"></span>正在分析记录并生成交班摘要…<p>原文已安全保存，请稍候几秒。</p></div>`:
-    ws.editingSummary?`<form id="ws-summary-form" class="nursing-form handoff-edit-form">
+    ${introText?`<p class="form-help" style="margin:-4px 0 2px">${esc(introText)}</p>`:''}
+    ${busy?`<div class="loading processing"><span class="loader"></span>正在分析多轮记录并生成交班摘要…<p>原文已安全保存，请稍候几秒。</p></div>`:
+    isEditing?`<form class="nursing-form handoff-edit-form ws-summary-form" data-obs-id="${esc(row.observation_id)}">
      <label>整体状况<textarea name="status_text" rows="2" required>${esc(s.status_text || '')}</textarea></label>
      <label>关键变化（每行一条）<textarea name="key_changes" rows="2">${esc((s.key_changes || []).join('\n'))}</textarea></label>
      <label>已完成事项（每行一条）<textarea name="completed" rows="3">${esc((s.completed || []).join('\n'))}</textarea></label>
@@ -383,7 +570,7 @@ const NursingUI = (() => {
      <label>照护提示（每行一条）<textarea name="tips" rows="2">${esc((s.tips || []).join('\n'))}</textarea></label>
      <div class="handoff-actions">
       <button type="submit" class="button">保存摘要修改</button>
-      <button type="button" class="button secondary" data-ws-action="cancel-edit">取消</button>
+      <button type="button" class="button secondary" data-obs-cancel-edit="1">取消</button>
      </div>
     </form>`:`
     <div class="handoff-meta-grid">
@@ -418,35 +605,156 @@ const NursingUI = (() => {
      ${(row.events || []).map(e=>`<div class="draft-point"><div class="section-head">${badge(categories[e.category] || '照护观察')}<span class="muted">${esc(e.predicate)}</span></div><p>${esc(e.value)}</p><blockquote>“${esc(e.source_excerpt)}”</blockquote>${CaptureUI.eventLinks(e,row)}</div>`).join('') || '<p class="form-help">当前无独立抽取要点，发布时将按本次摘要与原文归档。</p>'}
      ${!published?`<a class="text-button" href="#review/${row.observation_id}">进入详细要点编辑 ${icon('arrow')}</a>`:''}
     </details>
-    ${published?`<div class="confirmation-card">${icon('check')}<div><strong>已发布到历史护理记录</strong><p>团队护工可在顶部「历史护理记录」随时查阅交班</p><small>${esc(row.confirmation?.confirmed_by || row.caregiver_label)} 于 ${dateTime(row.confirmed_at)} 发布</small></div></div>
+    ${published?`<div class="confirmation-card">${icon('check')}<div><strong>已发布到历史护理记录</strong><p>团队护工可在顶部「历史护理记录」随时查阅交班，你也可以继续在下方提问或记下一条</p><small>${esc(row.confirmation?.confirmed_by || row.caregiver_label)} 于 ${dateTime(row.confirmed_at)} 发布</small></div></div>
     <div class="handoff-actions">
      <a class="button secondary" href="#records-history">${icon('clock')} 查看历史护理记录</a>
-     <button type="button" class="button" data-ws-action="new-turn">${icon('plus')} 记下一条</button>
     </div>`:`<div class="handoff-actions">
-     <button type="button" class="button" data-ws-action="publish" ${ws.publishing?'disabled':''}>${icon('check')} ${ws.publishing?'正在发布…':'发布到历史护理记录'}</button>
-     <button type="button" class="button secondary" data-ws-action="edit-summary">编辑摘要</button>
-     <button type="button" class="text-button" data-ws-action="new-turn">暂不发布，另记一条</button>
+     <button type="button" class="button" data-obs-publish="${esc(row.observation_id)}" ${isPublishing?'disabled':''}>${icon('check')} ${isPublishing?'正在发布…':'发布到历史护理记录'}</button>
+     <button type="button" class="button secondary" data-obs-edit="${esc(row.observation_id)}">编辑摘要</button>
     </div>`}`}
    </section>
   </div>`;
  }
 
+ function renderQueryCard(msg) {
+  const qa=msg.meta?.query_answer || {};
+  const claims=qa.claims || [];
+  const suggestions=qa.suggestions || [];
+  const diag=msg.meta?.retrieval_diagnostics || null;
+  const diagMode=diag?.dense_used?'语义向量 + BM25 混合检索':'照护 BM25 + 同义词检索';
+  const diagRange=diag?.from_date && diag?.to_date?`${diag.from_date} ~ ${diag.to_date}`:'';
+  return `<div class="agent-bubble-row">
+   <section class="agent-card query-card">
+    <div class="agent-card-head">
+     <span class="agent-role">${icon('memory')} <span>照护记忆查询助手</span></span>
+     ${badge('证据溯源','')}
+    </div>
+    <p class="agent-reply-text">${esc(msg.content || qa.conclusion || qa.answer_text || '')}</p>
+    ${diag?`<div class="retrieval-diag-bar">
+     <span>${esc(diagMode)}</span>
+     ${diagRange?`<span>范围：${esc(diagRange)}</span>`:''}
+     ${diag.widened_window?`<span class="diag-pill">已自动扩窗</span>`:''}
+    </div>`:''}
+    ${claims.length?`<div class="query-section">
+     <h3>声明与原始证据（${claims.length} 条）</h3>
+     ${claims.map(c=>`<details class="query-claim">
+      <summary><strong>[${esc(c.claim_id)}]</strong> ${esc(c.text)} ${c.confidence==='limited'?badge('待确认','amber'):''}</summary>
+      <div class="query-claim-refs">
+       ${(c.evidence_refs || []).map(ref=>`<div>
+        <div><strong>${esc((ref.occurred_at || '').slice(0,16).replace('T',' ') || '档案记录')}</strong></div>
+        <div>“${esc(ref.source_excerpt || '')}”</div>
+       </div>`).join('')}
+      </div>
+     </details>`).join('')}
+    </div>`:''}
+    ${suggestions.length?`<div class="query-section">
+     <h3>当班观察与交班建议</h3>
+     <ul class="query-suggestions">${suggestions.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+    </div>`:''}
+    <div class="query-safety-foot">${esc(qa.safety_notice || '照护跟进信息，非医疗诊断。')}</div>
+   </section>
+  </div>`;
+ }
+
+ function renderAssistantBubble(msg, isLatest) {
+  const meta=msg.meta || {};
+  if(meta.card_type==='query_answer') return renderQueryCard(msg);
+  if(meta.card_type==='handoff_draft') {
+   const obsId=meta.observation_id;
+   const row=cache.get(obsId) || ws.session?.observations?.[obsId];
+   return renderHandoffCard(row, msg.content);
+  }
+  const isRecord=msg.intent==='record';
+  const roleTitle=meta.card_type==='query_clarification'?'照护记忆查询助手':isRecord?'照护记录助手':'智能照护助手';
+  const slots=meta.slots || {};
+  const showSlots=meta.card_type==='record_clarification';
+  const draftStillOpen=Boolean(ws.session?.working_draft && ws.session.working_draft.status==='collecting');
+  const quicks=(isLatest && !ws.submitting)?(meta.quick_replies || []):[];
+
+  return `<div class="agent-bubble-row">
+   <div class="agent-card">
+    <div class="agent-card-head">
+     <span class="agent-role">${icon('spark')} <span>${esc(roleTitle)}</span></span>
+     ${showSlots?badge(meta.can_finalize_now?'可生成或补充细节':'待补充关键信息','amber'):''}
+    </div>
+    <p class="agent-reply-text">${esc(msg.content)}</p>
+    ${showSlots?`<div class="slot-progress-row">
+     <span class="slot-tag ${slots.resident_id?'filled':'missing'}">对象：${esc(slots.resident_name || '待确认')}</span>
+     <span class="slot-tag ${slots.observed_at?'filled':'missing'}">时间：${esc(slots.time_label || slots.time_expression || '待确认')}</span>
+     <span class="slot-tag ${slots.core_observation?'filled':'missing'}">观察：${slots.core_observation?'已记录':'待补充'}</span>
+    </div>`:''}
+    ${quicks.length?`<div class="agent-quick-replies">
+     ${quicks.map(qText=>`<button type="button" class="agent-quick-chip" data-ws-quick-send="${esc(qText)}">${esc(qText)}</button>`).join('')}
+    </div>`:''}
+    ${isLatest && draftStillOpen && meta.can_finalize_now?`<div class="agent-finalize-bar">
+     <button type="button" class="button secondary" data-ws-action="finalize-draft" ${ws.submitting?'disabled':''}>${icon('check')} 信息够了，直接生成摘要</button>
+    </div>`:''}
+   </div>
+  </div>`;
+ }
+
+ function renderUserBubble(msg) {
+  const meta=msg.meta || {};
+  const mediaList=meta.media || [];
+  const intentLabel={query:'查询',record:'记录',smalltalk:'对话'}[msg.intent] || '';
+  const bubbleMedia=mediaList.map(m=>m.kind==='image'
+   ? `<a href="${m.url}" target="_blank" rel="noopener" class="chat-thumb"><img src="${m.url}" alt="${esc(m.filename)}"></a>`
+   : `<audio class="chat-audio" controls preload="metadata" src="${m.url}"></audio>`).join('');
+  return `<div class="chat-bubble-row">
+   <div class="chat-bubble">
+    <div class="chat-bubble-meta">
+     ${intentLabel?`<span class="intent-pill">${esc(intentLabel)}</span>`:''}
+     <span>${esc(meta.caregiver_label || ws.caregiver)} · ${shortTime(msg.created_at)}</span>
+    </div>
+    <p>${esc(msg.content)}</p>
+    ${bubbleMedia?`<div class="chat-bubble-media">${bubbleMedia}</div>`:''}
+   </div>
+  </div>`;
+ }
+
  function workspace() {
-  const row=activeWorkspaceRow();
+  const sess=ws.session;
+  const messages=sess?.messages || [];
   const pendingFacts=S.insights?.pending_facts || [];
-  const media=ws.bundle?.media || [];
+  const media=pendingComposerMedia();
   const isRec=ws.recorder?.state==='recording';
-  const chips=['午饭后主动去看薄荷，情绪愉快，喝水约200毫升','下午散步15分钟后说有点累，已回房休息'];
+  const querySamples=['王奶奶最近有什么变化？','王奶奶平时有什么喜好和日常常态？'];
+  const recordSamples=[
+   '刚才散步15分钟后说有点累，已回房休息',
+   '王奶奶今天午饭吃得偏少',
+   '王奶奶午饭后主动去看薄荷，情绪愉快，喝水约200毫升'
+  ];
+  const lastAsstIdx=(()=>{for(let i=messages.length-1;i>=0;i--)if(messages[i].role==='assistant')return i;return -1;})();
+  const sessionTitle=sess?.title || '新对话';
+  const sessionCount=ws.sessionList?.length || 1;
+
   return `<div class="chat-workspace">
    <div class="record-mode-bar">
+    <div class="session-toolbar">
+     <button type="button" class="session-switch-btn" data-ws-action="open-sessions" title="切换会话与查看上下文窗口">
+      ${icon('chat')}
+      <span class="session-switch-title">${esc(sessionTitle)}</span>
+      <small class="muted">(${sessionCount})</small>
+     </button>
+     <button type="button" class="session-new-btn" data-ws-action="new-session">${icon('plus')}<span>新对话</span></button>
+    </div>
     <a class="record-mode-btn" href="#compose">${icon('swap')}<span>切换为填表模式</span></a>
    </div>
    <div class="chat-stream">
-    ${row ? renderHandoffCard(row) : `<div class="chat-welcome">
+    ${messages.length || ws.submitting ? `
+     ${messages.map((m,idx)=>m.role==='user'?renderUserBubble(m):renderAssistantBubble(m,idx===lastAsstIdx)).join('')}
+     ${ws.submitting?`
+      ${ws.pendingTurnText?`<div class="chat-bubble-row"><div class="chat-bubble"><div class="chat-bubble-meta"><span>${esc(ws.caregiver)} · 发送中</span></div><p>${esc(ws.pendingTurnText)}</p></div></div>`:''}
+      <div class="agent-bubble-row"><div class="agent-card"><div class="loading processing" style="padding:6px 0"><span class="loader"></span>正在识别意图并处理上下文…</div></div></div>
+     `:''}
+    ` : `<div class="chat-welcome">
      <div class="tile-icon">${icon('spark')}</div>
-     <h2>新增一条照护记录</h2>
-     <p>随时记下当前观察，支持文字、语音、图片多媒体输入，让AI帮你总结~</p>
-     <div class="chat-chips">${chips.map(c=>`<button type="button" class="chat-chip" data-ws-sample="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+     <h2>查记一体照护助手</h2>
+     <p>支持多轮对话与上下文记忆：既可随时查长者近况与档案，也可发文字、语音、图片做照护记录，缺时间或对象时会自动提醒补充~</p>
+     <div class="chat-chip-group-label">试一试 · 照护记忆查询</div>
+     <div class="chat-chips">${querySamples.map(c=>`<button type="button" class="chat-chip" data-ws-sample="${esc(c)}">${icon('search')}<span>${esc(c)}</span></button>`).join('')}</div>
+     <div class="chat-chip-group-label">试一试 · 多轮互动记录</div>
+     <div class="chat-chips">${recordSamples.map(c=>`<button type="button" class="chat-chip" data-ws-sample="${esc(c)}">${icon('record')}<span>${esc(c)}</span></button>`).join('')}</div>
     </div>`}
     ${pendingFacts.length?`<section class="section fact-section">
      <div class="section-head"><h2>本轮待确认洞察</h2>${badge(pendingFacts.length+' 条','amber')}</div>
@@ -481,10 +789,10 @@ const NursingUI = (() => {
       ${ws.voiceMode
        ? `<button type="button" id="ws-hold-btn" class="composer-hold-btn ${isRec?'recording':''} ${ws.recordCancel?'cancel':''}" ${ws.uploading||ws.micStarting?'disabled':''}>${isRec?(ws.recordCancel?'松开 取消录音':'松开 结束录音'):'按住 说话'}</button>
           <button type="button" class="composer-inline-btn" data-ws-action="toggle-voice-mode" aria-label="切换文字输入">${icon('keyboard')}</button>`
-       : `<textarea id="ws-input" rows="1" maxlength="5000" placeholder="发消息或长按说话…" ${ws.submitting?'disabled':''}>${esc(ws.text)}</textarea>
+       : `<textarea id="ws-input" rows="1" maxlength="5000" placeholder="提问查近况，或发消息/长按记照护…" ${ws.submitting?'disabled':''}>${esc(ws.text)}</textarea>
           <button type="button" class="composer-inline-btn" data-ws-action="toggle-voice-mode" aria-label="切换按住说话">${icon('mic')}</button>`}
      </div>
-     <button type="submit" class="composer-send" aria-label="发送并生成摘要" ${ws.submitting||ws.uploading||isRec?'disabled':''}>${icon('send')}</button>
+     <button type="submit" class="composer-send" aria-label="发送消息" ${ws.submitting||ws.uploading||isRec?'disabled':''}>${icon('send')}</button>
     </form>
    </div>
   </div>`;
@@ -587,9 +895,10 @@ const NursingUI = (() => {
   clearTimeout(timer);
   const entering=route!==lastRoute;lastRoute=route;
   if(route==='records') {
-   const row=activeWorkspaceRow();
-   if(row?.stage==='extracting') pollWorkspaceExtract(row.observation_id);
-   if(ws.bundle?.media?.some(m=>m.stage==='recognizing')) pollWorkspaceMedia();
+   for(const [obsId,row] of Object.entries(ws.session?.observations || {})) {
+    if(row?.stage==='extracting') pollWorkspaceExtract(obsId);
+   }
+   if(pendingComposerMedia().some(m=>m.stage==='recognizing')) pollWorkspaceMedia();
   }
   if(route.startsWith('review/')){
    const id=route.slice(7), row=cache.get(id);
@@ -729,9 +1038,16 @@ const NursingUI = (() => {
   if(e.target.closest('#ws-hold-btn')) e.preventDefault();
  });
 
+ document.addEventListener('keydown',e=>{
+  if(e.target.id==='ws-input' && e.key==='Enter' && !e.shiftKey && !e.isComposing) {
+   e.preventDefault();
+   submitWorkspace();
+  }
+ });
+
  document.addEventListener('submit',async e=>{
   if(e.target.id==='ws-form'){e.preventDefault();return submitWorkspace();}
-  if(e.target.id==='ws-summary-form'){e.preventDefault();const row=activeWorkspaceRow();if(row)return saveActiveSummary(row,e.target);return;}
+  if(e.target.classList.contains('ws-summary-form')){e.preventDefault();return saveObservationSummary(e.target.dataset.obsId,e.target);}
   if(e.target.id==='nursing-compose'){e.preventDefault();return create(true);}
   if(e.target.id!=='nursing-review')return;
   e.preventDefault();const id=currentId(),row=cache.get(id),form=e.target;if(!form.reportValidity())return;
@@ -746,10 +1062,25 @@ const NursingUI = (() => {
    if(page()==='records') render();
   }
   const b=e.target.closest('button,a');if(!b)return;
+  if(b.dataset.agentSession) {
+   return switchSession(b.dataset.agentSession);
+  }
   if(b.dataset.wsSample) {
    ws.text=b.dataset.wsSample; ws.voiceMode=false; ws.cameraMenuOpen=false; ws.error=''; render();
    const input=$('#ws-input'); if(input) { input.focus(); input.style.height='auto'; input.style.height=Math.min(input.scrollHeight, 96)+'px'; }
    return;
+  }
+  if(b.dataset.wsQuickSend) {
+   return submitWorkspace(b.dataset.wsQuickSend);
+  }
+  if(b.dataset.obsPublish) {
+   return publishObservation(b.dataset.obsPublish);
+  }
+  if(b.dataset.obsEdit) {
+   ws.editingObsId=b.dataset.obsEdit; render(); return;
+  }
+  if(b.dataset.obsCancelEdit) {
+   ws.editingObsId=null; render(); return;
   }
   if(b.dataset.wsToggleExclude) {
    const id=b.dataset.wsToggleExclude;
@@ -759,6 +1090,9 @@ const NursingUI = (() => {
   }
   if(b.dataset.wsAction) {
    const act=b.dataset.wsAction;
+   if(act==='open-sessions') return openSessionSheet();
+   if(act==='new-session') return createNewSession();
+   if(act==='finalize-draft') return finalizeDraftNow();
    if(act==='toggle-camera-menu') { ws.cameraMenuOpen=!ws.cameraMenuOpen; render(); return; }
    if(act==='toggle-voice-mode') {
     ws.voiceMode=!ws.voiceMode;
@@ -768,10 +1102,6 @@ const NursingUI = (() => {
     return;
    }
    if(act==='record') return toggleWorkspaceRecord();
-   if(act==='publish') return publishActive(activeWorkspaceRow());
-   if(act==='edit-summary') { ws.editingSummary=true; render(); return; }
-   if(act==='cancel-edit') { ws.editingSummary=false; render(); return; }
-   if(act==='new-turn') { ws.activeId=null; ws.editingSummary=false; ws.error=''; render(); return; }
   }
   if(b.dataset.factReview && b.dataset.factId) {
    b.disabled=true;
@@ -801,5 +1131,5 @@ const NursingUI = (() => {
   }
   if(b.dataset.memoryEvent){const event=S.memory.events.find(x=>x.memory_id===b.dataset.memoryEvent);detail('照护记忆与原始证据',block('已确认观察',esc(event.predicate+'：'+event.value))+block('原文证据',esc(event.source_excerpt))+event.sources.map(source=>block(source.module==='plantcog'?'活动摘要与参与记录':'完整原始记录',esc(source.note)+(source.capture_id?`<br><button class="text-button" data-capture-review="${source.observation_id}">回看原始录音 / 图片与修订稿</button>`:''))+block('确认来源',`${esc(source.caregiver_label)} · ${dateTime(source.confirmed_at)}<br>${originLabel(source.draft_origin)+'，护工已确认'}<br>观察发生于 ${dateTime(source.observed_at)}`)).join(''));}
  });
- return {workspace,historyView,list,compose,review,mount,memory,navigate,getCached:id=>cache.get(id)};
+ return {workspace,historyView,list,compose,review,mount,memory,navigate,syncAgent,getCached:id=>cache.get(id)};
 })();

@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import manage
 import paths
 from nursing import NursingService, WorkflowError, latest_day
+from nursing_agent import NursingAgentService
 from care_loop import CareLoop
 from rhythm import RhythmService
 from capture import CaptureService
@@ -101,12 +102,13 @@ class PortalData:
         return {'garden': [s for s in self.garden if s['activity_time'][:10] <= day], 'rhythm': [s for s in self.rhythm if s['started_at'][:10] <= day], 'rhythm_runtime_connected': False}
 
 
-def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1', nursing_service=None):
+def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1', nursing_service=None, agent_service=None):
     data = PortalData()
     nursing = nursing_service or NursingService()
     loop = CareLoop(nursing, data.master, health_port, garden_port)
     rhythm = RhythmService(nursing)
     capture = CaptureService(nursing)
+    agent = agent_service or NursingAgentService(nursing, capture)
     handover = HandoverService(nursing, loop)
     upstream = {'health_plan': f'http://127.0.0.1:{health_port}', 'plantcog': f'http://127.0.0.1:{garden_port}'}
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -220,6 +222,13 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                     filter_key = query.get('filter', ['all'])[0]
                     author = query.get('author', [''])[0]
                     return self.json(200, nursing.history(day, filter_key=filter_key, author=author, static_records=data.records_upto(day), capture_service=capture))
+                if path == '/api/v0/nursing/agent/sessions':
+                    caregiver = query.get('caregiver', ['当班护工'])[0]
+                    explicit_as_of = query.get('as_of', [None])[0]
+                    return self.json(200, agent.list_sessions(as_of=explicit_as_of, caregiver_label=caregiver))
+                if len(parts) == 6 and parts[:5] == ['api', 'v0', 'nursing', 'agent', 'sessions']:
+                    explicit_as_of = query.get('as_of', [None])[0]
+                    return self.json(200, agent.get_session(parts[5], as_of=explicit_as_of))
                 if path == '/api/v0/memory': return self.json(200, nursing.memory(day))
                 if path == '/api/v0/memory/insights': return self.json(200, nursing.insights(day))
                 if len(parts) == 5 and parts[:4] == ['api', 'v0', 'nursing', 'intakes']:
@@ -227,6 +236,17 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                 return self.json(404, {'error': '未找到对应记录'})
             if self.command != 'POST': return self.json(405, {'error': '不支持此操作'})
             payload = self.read_payload()
+            if path == '/api/v0/nursing/agent/sessions':
+                explicit_as_of = query.get('as_of', [None])[0]
+                return self.json(201, agent.create_session(as_of=explicit_as_of, caregiver_label=payload.get('caregiver_label', '当班护工'), title=payload.get('title', '新对话')))
+            if len(parts) == 7 and parts[:5] == ['api', 'v0', 'nursing', 'agent', 'sessions']:
+                session_id, action = parts[5], parts[6]
+                explicit_as_of = query.get('as_of', [None])[0]
+                if action == 'messages':
+                    return self.json(200, agent.send_message(session_id, payload, as_of=explicit_as_of))
+                if action == 'finalize':
+                    return self.json(200, agent.finalize_draft(session_id, payload, as_of=explicit_as_of))
+                return self.json(404, {'error': '不支持此会话操作'})
             if path == '/api/v0/nursing/preview':
                 return self.json(200, nursing.preview_mentions(payload.get('note', '')))
             if len(parts) == 6 and parts[:4] == ['api', 'v0', 'memory', 'facts'] and parts[5] == 'review':
@@ -414,6 +434,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
     server.nursing = nursing
     server.care_loop = loop
     server.capture = capture
+    server.agent = agent
     close = server.server_close
     def server_close():
         close()

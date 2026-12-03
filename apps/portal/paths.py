@@ -93,3 +93,40 @@ def workspace_path(relative: str | Path) -> Path:
     if not result.is_relative_to(REPO_ROOT):
         raise ValueError(f'Path outside workspace: {relative}')
     return result
+
+
+def read_env_file(env_path: Path | str | None = None) -> dict[str, str]:
+    """Parse a simple KEY=VALUE .env file without mutating os.environ."""
+    path = Path(env_path) if env_path is not None else (REPO_ROOT / '.env')
+    if not path.is_file():
+        return {}
+    parsed: dict[str, str] = {}
+    for raw_line in path.read_text(encoding='utf-8-sig').splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#'):
+            continue
+        if line.startswith('export '):
+            line = line[7:].strip()
+        if '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        key = key.strip()
+        if not key:
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
+            value = value[1:-1]
+        elif ' #' in value:
+            value = value.split(' #', 1)[0].strip()
+        parsed[key] = value
+    return parsed
+
+
+def load_root_env(env_path: Path | str | None = None) -> dict[str, str]:
+    """Load missing keys from repo-root .env into os.environ without overriding existing env vars."""
+    loaded: dict[str, str] = {}
+    for key, value in read_env_file(env_path).items():
+        if key not in os.environ:
+            os.environ[key] = value
+            loaded[key] = value
+    return loaded

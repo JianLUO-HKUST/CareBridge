@@ -9,6 +9,7 @@ CareBridge 是一个养老照护一体化 Web 平台，串联「护理录入 / �
 ### 方式一：Windows 一键脚本（推荐）
 
 - 首次准备（自动 `npm ci` + 初始化运行态数据实例）：双击 `scripts/prepare.cmd`
+- 推荐准备本地中文语义向量模型（约 23MB，`Xenova/bge-small-zh-v1.5` 量化 ONNX，用于开启「语义向量 + BM25 混合检索」）：双击 `scripts/prepare_embedding.cmd`
 - 日常启动（缺依赖也会自动安装）：双击 `scripts/start.cmd`
 
 ### 方式二：命令行
@@ -20,7 +21,10 @@ npm ci
 # 2. 检查并准备数据实例（不覆盖已有记录）
 python apps/portal/manage.py prepare
 
-# 3. 启动服务（自动拉起 8760 门户 + 8761 健康计划 + 8762 园艺共护）
+# 3. 推荐：下载本地中文语义向量模型（首次约 23MB，不上传任何照护记录）
+python apps/portal/setup_embedding.py
+
+# 4. 启动服务（自动拉起 8760 门户 + 8761 健康计划 + 8762 园艺共护）
 python apps/portal/launch.py
 ```
 
@@ -38,7 +42,8 @@ python apps/portal/launch.py --dataset wang-grandma-v2.1 --instance demo-2
 也支持环境变量：`CAREBRIDGE_DATASET`、`CAREBRIDGE_DATASET_DIR`、`CAREBRIDGE_INSTANCE`、`CAREBRIDGE_RUNTIME_DIR`。默认配置位于 `apps/portal/config/app.json`。
 
 可选能力：
-- 护理「AI 整理」：在环境变量中设置 `DEEPSEEK_API_KEY`（模型非密钥配置在 `apps/portal/config/nursing-model.json`）。未配置时可使用「人工整理」。
+- 大模型对话、AI 整理与健康计划生成：复制仓库根目录 `.env.example` 为 `.env`（已被 `.gitignore` 忽略），填入 `DEEPSEEK_API_KEY` 后重启服务即可同时供门户（`:8760`）与健康计划（`:8761`）使用；未配置时自动降级为离线模式。
+- 本地中文语义向量检索（可选）：运行 `scripts/prepare_embedding.cmd` 下载轻量本地模型 `BAAI/bge-small-zh-v1.5`（ONNX），或在 `.env` 中配置兼容 `/v1/embeddings` 接口。
 - 本地语音/图片 OCR 识别：运行 `scripts/prepare_multimodal.cmd` 或 `python apps/portal/setup_multimodal.py --check`。
 - 手机端临时 HTTPS 测试：运行 `scripts/start_iphone_test.cmd`（详见 `docs/integration/iPhone-临时测试指南.md`）。
 

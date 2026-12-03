@@ -173,13 +173,14 @@ class NursingService:
             self.owner_lock.close()
 
     def _deepseek_config(self):
+        paths.load_root_env()
         config = manage.read_json(ROOT / 'config/nursing-model.json')
         key = os.environ.get(config['api_key_environment'], '').strip()
         if key:
             return DeepSeekConfig(
                 api_key=key,
-                base_url=config['base_url'],
-                model=config['model'],
+                base_url=os.environ.get('DEEPSEEK_BASE_URL', config['base_url']).strip().rstrip('/'),
+                model=os.environ.get('DEEPSEEK_MODEL', config['model']).strip(),
                 timeout_seconds=config['timeout_seconds'],
                 max_tokens=1200,
             ), 'env'

@@ -508,24 +508,62 @@ p,.nursing-form input,.nursing-form textarea,.nursing-form select {font-size:15p
 }
 .records-subbar-action .icon { width: 14px; height: 14px; }
 
-/* ---------- 记录模式切换栏 ---------- */
+/* ---------- 记录模式切换与多会话顶栏 ---------- */
 .record-mode-bar {
-  display: flex; justify-content: flex-end; align-items: center;
-  margin: 2px 0 12px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin: 2px 0 12px; flex-wrap: wrap;
 }
+.session-toolbar {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+}
+.session-switch-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 200px;
+  padding: 6px 11px; border-radius: 999px;
+  background: var(--paper); border: 1px solid var(--line);
+  color: var(--ink); font-size: 12px; font-weight: 600;
+  box-shadow: var(--shadow-card); cursor: pointer;
+}
+.session-switch-btn .icon { width: 14px; height: 14px; color: var(--primary); flex: none; }
+.session-switch-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-new-btn {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  padding: 6px 10px; border-radius: 999px;
+  background: var(--primary-soft); border: 1px solid var(--primary-tint);
+  color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.session-new-btn .icon { width: 14px; height: 14px; }
 .record-mode-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
+  padding: 6px 11px; border-radius: 999px;
   background: var(--paper); border: 1px solid var(--line);
   color: var(--primary); font-size: 12px; font-weight: 600;
   box-shadow: var(--shadow-card);
 }
 .record-mode-btn .icon { width: 15px; height: 15px; }
 
-/* ---------- 对话式 AI 多模态记录主视图 ---------- */
-.chat-workspace { display: flex; flex-direction: column; min-height: calc(100dvh - 210px); padding-bottom: 112px; }
+/* ---------- 会话上下文与抽屉列表 ---------- */
+.context-status-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; border-radius: 12px;
+  background: var(--bg); border: 1px solid var(--line);
+  font-size: 11px; color: var(--muted);
+}
+.context-status-bar strong { color: var(--primary); font-weight: 600; }
+.session-sheet-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.session-option {
+  width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px;
+  background: var(--bg); border: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  cursor: pointer;
+}
+.session-option.selected { background: var(--primary-soft); border-color: var(--primary-tint); }
+.session-option strong { display: block; font-size: 14px; color: var(--ink); margin-bottom: 3px; }
+.session-option small { display: block; font-size: 11px; color: var(--muted); }
+
+/* ---------- 对话式 AI 多模态查记一体主视图 ---------- */
+.chat-workspace { display: flex; flex-direction: column; min-height: calc(100dvh - 210px); padding-bottom: 118px; }
 .compact-heading { margin-top: 2px; margin-bottom: 14px; }
-.chat-stream { display: flex; flex-direction: column; gap: 16px; }
+.chat-stream { display: flex; flex-direction: column; gap: 14px; }
 .chat-welcome {
   background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg);
   padding: 22px 18px; text-align: center; box-shadow: var(--shadow-card);
@@ -536,23 +574,72 @@ p,.nursing-form input,.nursing-form textarea,.nursing-form select {font-size:15p
 }
 .chat-welcome h2 { font-size: 17px; margin-bottom: 8px; }
 .chat-welcome p { font-size: 13px; color: var(--muted); line-height: 1.8; }
-.chat-chips { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.chat-chip-group-label {
+  text-align: left; font-size: 11px; font-weight: 650; color: var(--primary);
+  margin: 12px 2px 4px; letter-spacing: .02em;
+}
+.chat-chips { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
 .chat-chip {
   text-align: left; padding: 10px 13px; border-radius: 12px;
   border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 13px;
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
 }
+.chat-chip .icon { width: 15px; height: 15px; color: var(--primary); flex: none; }
 
-.chat-turn { display: flex; flex-direction: column; gap: 14px; }
+.chat-turn { display: flex; flex-direction: column; gap: 12px; }
 .chat-bubble-row { display: flex; justify-content: flex-end; }
 .chat-bubble {
   max-width: 90%; background: var(--primary-soft); border: 1px solid var(--primary-tint);
-  border-radius: 18px 18px 4px 18px; padding: 13px 15px; color: var(--ink);
+  border-radius: 18px 18px 4px 18px; padding: 12px 15px; color: var(--ink);
 }
-.chat-bubble-meta { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+.chat-bubble-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+.intent-pill {
+  display: inline-block; padding: 1px 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 650; background: var(--paper); color: var(--primary); border: 1px solid var(--line);
+}
 .chat-bubble p { font-size: 14px; line-height: 1.75; white-space: pre-wrap; }
 .chat-bubble-media { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .chat-thumb img { display: block; width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; }
 .chat-audio { width: 100%; height: 38px; margin-top: 6px; }
+
+/* ---------- AI 助手气泡（追问 / 查询卡片） ---------- */
+.agent-bubble-row { display: flex; justify-content: flex-start; }
+.agent-card {
+  width: 100%; max-width: 96%; background: var(--paper); border: 1px solid var(--line);
+  border-radius: 18px 18px 18px 4px; padding: 15px 16px;
+  box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 11px;
+}
+.agent-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.agent-role { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; color: var(--primary); }
+.agent-role .icon { width: 17px; height: 17px; }
+.agent-reply-text { font-size: 14px; line-height: 1.75; color: var(--ink); white-space: pre-wrap; }
+.slot-progress-row {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; font-size: 11px;
+}
+.slot-tag { padding: 2px 8px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); color: var(--muted); }
+.slot-tag.filled { background: var(--green-soft); border-color: #bfe0cf; color: #2f5b46; font-weight: 600; }
+.slot-tag.missing { background: var(--amber-soft); border-color: #edd5a8; color: #8c5c16; font-weight: 600; }
+.agent-quick-replies { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+.agent-quick-chip {
+  padding: 7px 12px; border-radius: 999px; font-size: 12px;
+  background: var(--bg); border: 1px solid var(--line); color: var(--primary);
+  font-weight: 550; cursor: pointer; text-align: left;
+}
+.agent-quick-chip:hover, .agent-quick-chip:active { background: var(--primary-soft); border-color: var(--primary-tint); }
+.agent-finalize-bar { padding-top: 4px; border-top: 1px dashed var(--line); }
+.agent-finalize-bar .button { width: 100%; min-height: 38px; font-size: 13px; }
+
+.query-section { border-top: 1px solid var(--line); padding-top: 10px; }
+.query-section h3 { font-size: 12px; color: var(--primary); margin-bottom: 6px; font-weight: 650; }
+.query-claim {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: 9px 11px; margin-bottom: 7px; font-size: 13px;
+}
+.query-claim summary { cursor: pointer; font-weight: 550; color: var(--ink); line-height: 1.6; }
+.query-claim-refs { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.query-suggestions { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: var(--ink); }
+.query-safety-foot { font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
 
 .handoff-card {
   background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg);
@@ -713,5 +800,16 @@ p,.nursing-form input,.nursing-form textarea,.nursing-form select {font-size:15p
 .history-card { margin-bottom: 0; }
 .history-summary-text { font-size: 13px; color: var(--muted); margin: 6px 0 8px; }
 .history-bullets { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink); line-height: 1.7; }
+
+.retrieval-diag-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  margin: 6px 0 8px; padding: 6px 10px; border-radius: 10px;
+  background: var(--bg); border: 1px dashed var(--line);
+  font-size: 11px; color: var(--muted);
+}
+.retrieval-diag-bar .diag-pill {
+  padding: 1px 7px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary); font-weight: 600;
+}
 
 @media(prefers-reduced-motion:reduce){.app-shell * {animation-duration:.01ms!important;transition-duration:.01ms!important}}

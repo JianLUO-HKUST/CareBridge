@@ -83,6 +83,7 @@ def wait_ready(url, process):
 
 
 def main():
+    paths.load_root_env()
     parser = argparse.ArgumentParser(description='启动 CareBridge 本地服务')
     parser.add_argument('--port', type=int, default=paths.app_config().get('default_port', 8760))
     parser.add_argument('--dataset', help='数据集名称或目录（默认读 apps/portal/config/app.json）')
@@ -151,10 +152,11 @@ def main():
             }
             if key == 'health_plan':
                 model_config = manage.read_json(paths.CONFIG_DIR / 'nursing-model.json')
+                ds_cfg, _ = nursing._deepseek_config()
                 child_env.update(
-                    OPENAI_API_KEY=os.environ.get(model_config['api_key_environment'], ''),
-                    OPENAI_BASE_URL=model_config['base_url'],
-                    OPENAI_MODEL=model_config['model'],
+                    OPENAI_API_KEY=(ds_cfg.api_key if ds_cfg else os.environ.get(model_config['api_key_environment'], '')),
+                    OPENAI_BASE_URL=(ds_cfg.base_url if ds_cfg else os.environ.get('DEEPSEEK_BASE_URL', model_config['base_url'])),
+                    OPENAI_MODEL=(ds_cfg.model if ds_cfg else os.environ.get('DEEPSEEK_MODEL', model_config['model'])),
                 )
             child = subprocess.Popen(
                 [node, script],

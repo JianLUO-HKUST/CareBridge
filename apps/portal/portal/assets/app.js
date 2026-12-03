@@ -19,14 +19,16 @@ const paths = {
  send:'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z',
  upload:'M12 16V4m0 0-4 4m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2',
  keyboard:'M3 6h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm4 4h.01M11 10h.01M15 10h.01M19 10h.01M7 14h10',
- swap:'M7 7h12m0 0-3-3m3 3-3 3M17 17H5m0 0 3-3m-3 3 3 3'
+ swap:'M7 7h12m0 0-3-3m3 3-3 3M17 17H5m0 0 3-3m-3 3 3 3',
+ chat:'M21 14a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z',
+ search:'m21 21-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z'
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.record}"/></svg>`;
 const badge = (s, type='') => `<span class="badge ${type}">${esc(s)}</span>`;
 const fmtDate = s => `${Number(s.slice(5,7))}月${Number(s.slice(8,10))}日`;
 const pct = v => Number.isFinite(v) ? `${Math.round(v * 100)}%` : '未记录';
 const defaultDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
-const S = {day:new URLSearchParams(location.search).get('as_of') || defaultDay, overview:null, activities:null, records:[], nursing:null, history:null, insights:null, memory:null, loop:null, rhythm:null, modules:null};
+const S = {day:new URLSearchParams(location.search).get('as_of') || defaultDay, overview:null, activities:null, records:[], nursing:null, history:null, insights:null, memory:null, loop:null, rhythm:null, modules:null, agentSessions:null};
 let controller;
 function page() { return location.hash.slice(1) || 'records'; }
 function heading(title, sub) { return `<div class="page-heading"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><button class="date-button" data-action="scene">${icon('calendar')} ${fmtDate(S.day)}</button></div>`; }
@@ -126,11 +128,15 @@ async function load() {
  controller?.abort(); controller=new AbortController();
  try {
  const q=`?as_of=${encodeURIComponent(S.day)}`;
- const [o,a,r,n,m,l,rh,h,ins]=await Promise.all([
-  '/api/v0/overview','/api/v0/activities','/api/v0/records','/api/v0/nursing',
-  '/api/v0/memory','/api/v0/loop','/api/v0/rhythm','/api/v0/nursing/history','/api/v0/memory/insights'
- ].map(p=>request(p+q,controller.signal)));
- S.overview=o; S.activities=a; S.records=r.items; S.nursing=n; S.memory=m; S.loop=l; S.rhythm=rh; S.history=h; S.insights=ins; render();
+ const [o,a,r,n,m,l,rh,h,ins,ag]=await Promise.all([
+  ...['/api/v0/overview','/api/v0/activities','/api/v0/records','/api/v0/nursing',
+   '/api/v0/memory','/api/v0/loop','/api/v0/rhythm','/api/v0/nursing/history','/api/v0/memory/insights'
+  ].map(p=>request(p+q,controller.signal)),
+  request('/api/v0/nursing/agent/sessions',controller.signal)
+ ]);
+ S.overview=o; S.activities=a; S.records=r.items; S.nursing=n; S.memory=m; S.loop=l; S.rhythm=rh; S.history=h; S.insights=ins; S.agentSessions=ag;
+ if(NursingUI.syncAgent) await NursingUI.syncAgent(ag);
+ render();
  } catch(e) { if(e.name!=='AbortError') $('#app').innerHTML=`<div class="empty"><h2>暂时无法读取数据</h2><p>${esc(e.message)}</p><a class="button" href="/">返回首页</a></div>`; }
 }
 async function refreshModules() { try { S.modules=await request('/api/v0/modules'); if(page()==='connections')render(); } catch(e) { toast(e.message); } }

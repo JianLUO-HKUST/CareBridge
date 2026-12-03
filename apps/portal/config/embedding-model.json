@@ -1,0 +1,17 @@
+{
+  "provider": "auto",
+  "local_model_id": "Xenova/bge-small-zh-v1.5",
+  "local_model_dir": "data/runtime/models/bge-small-zh-v1.5",
+  "local_onnx_filename": "model.onnx",
+  "local_tokenizer_filename": "tokenizer.json",
+  "query_instruction": "为这个句子生成表示以用于检索相关文章：",
+  "max_length": 512,
+  "api_base_url": "",
+  "api_key_environment": "CAREBRIDGE_EMBEDDING_API_KEY",
+  "api_model": "BAAI/bge-m3",
+  "timeout_seconds": 15,
+  "hf_mirrors": [
+    "https://hf-mirror.com",
+    "https://huggingface.co"
+  ]
+}

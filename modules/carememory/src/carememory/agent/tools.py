@@ -116,6 +116,48 @@ class CareMemoryTools:
         ]
         return self._rank_rows(candidates, query=query, kind="trend", limit=min(20, max(1, int(limit))))
 
+    def search_resident_daily_states(
+        self,
+        resident_id: str,
+        *,
+        as_of: str,
+        from_date: str | None = None,
+        query: str = "",
+        limit: int = 10,
+    ) -> list[dict[str, Any]]:
+        """Retrieve daily_states + signals within [from_date, as_of] as grounded evidence items."""
+        self._require_resident(resident_id)
+        end = date.fromisoformat(as_of)
+        start = date.fromisoformat(from_date) if from_date else end - timedelta(days=13)
+        if start > end:
+            raise ValueError("from_date must not be after as_of")
+        candidates: list[dict[str, Any]] = []
+        for row in self.store.load_daily_states():
+            day = str(row.get("date") or "")[:10]
+            if row["resident_id"] != resident_id or not (start.isoformat() <= day <= as_of):
+                continue
+            signals = row.get("signals") or []
+            sig_text = "、".join(
+                f"{s.get('dimension')}({s.get('polarity')})"
+                for s in signals
+                if isinstance(s, dict) and s.get("dimension")
+            )
+            summary = str(row.get("summary_text") or "").strip()
+            if not summary and not sig_text:
+                continue
+            content = f"[{day} 日小结] {summary}" if summary else f"[{day} 日状态信号] {sig_text}"
+            if summary and sig_text:
+                content = f"{content}（信号：{sig_text}）"
+            candidates.append({
+                **row,
+                "memory_id": row["state_id"],
+                "occurred_at": day,
+                "status": "confirmed",
+                "content": content,
+                "source_excerpt": summary or sig_text,
+            })
+        return self._rank_rows(candidates, query=query, kind="daily_state", limit=min(20, max(1, int(limit))))
+
     def get_open_followups(self, *, as_of: str, resident_id: str | None = None, limit: int = 20) -> list[dict[str, Any]]:
         if resident_id:
             self._require_resident(resident_id)
