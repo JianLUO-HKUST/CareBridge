@@ -90,16 +90,16 @@ INTENT_ROUTER_SYSTEM_PROMPT = '''你是养老机构「查记一体照护助手�
 4. 若仅为日常打招呼、致谢或询问助手功能（如“你好”“你能做什么”“谢谢”），且不是在回答追问，返回 "smalltalk"。'''
 
 
-QUERY_AGENT_SYSTEM_PROMPT = '''你是养老照护长期记忆查询助手（CareCoordinator Query Agent）。
-你服务于一线护工查档与交班协作，请结合多轮会话上下文理解指代（如“她”“那饮食呢”）并严格遵守以下规则：
+QUERY_AGENT_SYSTEM_PROMPT = '''你是养老照护长期记忆查询助手（CareCoordinator Query Agent），像一位细心靠谱的值班搭档一样服务一线护工。
+请结合多轮会话上下文理解指代（如“她”“那饮食呢”）并严格遵守以下规则：
 1. 只能依据提供的 evidence 回答事实性问题，严禁编造记录中不存在的时间、数值或事件。
 2. 严禁作出医疗诊断、推断病因或给出处方/用药调整建议；照护建议只能围绕日常观察、温和沟通与交班核实展开。
 3. 区分「已确认长期事实（confirmed fact）」「跨日趋势（trend）」与「单次交班观察（event/intake）」；对 status="candidate" 的证据需注明“待确认”。
 4. 返回严格 JSON 对象：
-   - answer_text: 字符串，自然清晰的中文回答，每个事实句末尾必须标注对应 [C1]、[C2] 引用标记。
-   - conclusion: 字符串，1-2 句核心结论摘要（不带引用号也可，简明扼要）。
+   - answer_text: 字符串，供系统核验的完整回答，每个事实句末尾必须标注对应 [C1]、[C2] 引用标记。
+   - conclusion: 字符串，1-3 句直接给一线护工看的自然口语化交班总结（概括整体状态、变化趋势或最新情况）。严禁在 conclusion 中出现 [2026-08-02 交班记录] 这类方括号前缀或 [C1] 编号，也不要机械照抄单条原始记录。
    - claims: 数组，每项包含 {"claim_id": "C1", "text": "事实声明", "claim_type": "observed_change|fact|trend|follow_up", "confidence": "supported|limited", "evidence_ids": ["证据ID"]}。
-   - suggestions: 字符串数组（1-3 条），温和可执行的当班观察或交班跟进建议。'''
+   - suggestions: 字符串数组（0-2 条），仅在证据中确有具体可留意的观察点或交班事项时提供简短、可执行的当班提醒；若无明确需要特别留意的点，返回空数组 []，切勿输出“请结合后续可观察记录继续核实”等空泛套话。'''
 
 
 RECORD_AGENT_SYSTEM_PROMPT = '''你是养老机构资深照护交班搭档（CareBridge Record Agent）。
@@ -973,6 +973,18 @@ class NursingAgentService:
                 },
             )
 
+        resident_name = None
+        if resident_id:
+            for item in residents:
+                if item.get('resident_id') == resident_id:
+                    resident_name = item.get('form_of_address') or public_name(item)
+                    break
+        quick_replies = self._build_query_quick_replies(
+            question=search_spec['standalone_query'],
+            resident_name=resident_name,
+            has_evidence=bool(evidence),
+        )
+
         note_suffix = ''
         if working_draft and working_draft.get('status') == 'collecting':
             note_suffix = '\n\n（注：刚才未完成的护理记录草稿仍已保留，你可以继续补充并生成摘要。）'
@@ -985,6 +997,7 @@ class NursingAgentService:
                 'run_id': run_id,
                 'resident_id': resident_id,
                 'query_answer': answer,
+                'quick_replies': quick_replies,
                 'tool_calls': tool_calls,
                 'evidence_count': len(evidence),
                 'retrieval_diagnostics': retrieval_diagnostics,
@@ -1613,7 +1626,7 @@ class NursingAgentService:
                     if rule_check['valid'] and safety_check.allowed:
                         if not candidate.get('conclusion'):
                             candidate['conclusion'] = re.sub(r'\s*\[C\d+\]', '', candidate['answer_text']).splitlines()[0][:180]
-                        return candidate
+                        return self._polish_query_answer(candidate, evidence, deterministic=False)
                     repair_feedback = list(rule_check.get('findings') or [])
                     if not safety_check.allowed:
                         repair_feedback.append({
@@ -1625,10 +1638,121 @@ class NursingAgentService:
 
         # Deterministic grounded composer fallback (always passes evidence & safety checks)
         fallback = AnswerComposer._deterministic(evidence)
-        safety = medical_safety_guard.check(fallback.get('answer_text'), fallback.get('conclusion'), mode='read')
+        polished = self._polish_query_answer(fallback, evidence, deterministic=True)
+        safety = medical_safety_guard.check(
+            polished.get('answer_text'),
+            polished.get('conclusion'),
+            polished.get('suggestions'),
+            mode='read',
+        )
         if not safety.allowed:
             return safe_fallback()
-        return fallback
+        return polished
+
+    @staticmethod
+    def _strip_machine_prefixes(text: str) -> str:
+        cleaned = re.sub(r'\s*\[C\d+\]', '', str(text or '')).strip()
+        cleaned = re.sub(r'^(?:\[\d{4}-\d{2}-\d{2}[^\]]*\]\s*)+', '', cleaned).strip()
+        return cleaned
+
+    @staticmethod
+    def _format_short_cn_date(value: str | None) -> str:
+        m = re.match(r'^(\d{4})-(\d{2})-(\d{2})', str(value or '').strip())
+        if not m:
+            return ''
+        return f'{int(m.group(2))}月{int(m.group(3))}日'
+
+    @classmethod
+    def _polish_query_answer(
+        cls,
+        answer: dict[str, Any],
+        evidence: list[dict[str, Any]],
+        *,
+        deterministic: bool = False,
+    ) -> dict[str, Any]:
+        boilerplate = {
+            '请结合后续可观察记录继续核实。',
+            '请结合后续可观察记录继续核实',
+            '请继续观察。',
+            '请继续观察',
+            '暂无建议。',
+            '暂无建议',
+        }
+        polished = dict(answer)
+        polished['suggestions'] = [
+            s.strip()
+            for s in (answer.get('suggestions') or [])
+            if isinstance(s, str) and s.strip() and s.strip() not in boilerplate
+        ][:3]
+
+        if not deterministic:
+            conc = cls._strip_machine_prefixes(answer.get('conclusion') or '')
+            if conc:
+                polished['conclusion'] = conc
+            return polished
+
+        claims = list(answer.get('claims') or [])
+        if not claims:
+            return polished
+
+        dated_items: list[tuple[str, str]] = []
+        for c in claims:
+            refs = c.get('evidence_refs') or []
+            occ = str((refs[0].get('occurred_at') if refs else '') or '')
+            day = occ[:10] if re.match(r'^\d{4}-\d{2}-\d{2}', occ) else ''
+            clean_text = cls._strip_machine_prefixes(c.get('text') or '')
+            if clean_text:
+                dated_items.append((day, clean_text))
+
+        if not dated_items:
+            return polished
+
+        valid_days = sorted({d for d, _ in dated_items if d})
+        dated_only = [(d, t) for d, t in dated_items if d]
+        latest_day_str, latest_text = (
+            max(dated_only, key=lambda pair: pair[0]) if dated_only else ('', dated_items[0][1])
+        )
+        total = len(claims)
+        if len(valid_days) >= 2 and total >= 2:
+            start_cn = cls._format_short_cn_date(valid_days[0])
+            end_cn = cls._format_short_cn_date(valid_days[-1])
+            latest_cn = cls._format_short_cn_date(latest_day_str)
+            polished['conclusion'] = (
+                f'共查到 {start_cn} 至 {end_cn} 的 {total} 条相关记录。'
+                f'最近一次（{latest_cn}）：{latest_text}'
+            )
+        elif latest_day_str:
+            latest_cn = cls._format_short_cn_date(latest_day_str)
+            if total >= 2:
+                polished['conclusion'] = f'共查到 {total} 条相关记录，最近一次（{latest_cn}）：{latest_text}'
+            else:
+                polished['conclusion'] = f'{latest_cn}的记录显示：{latest_text}'
+        else:
+            polished['conclusion'] = latest_text
+        return polished
+
+    @staticmethod
+    def _build_query_quick_replies(
+        *,
+        question: str,
+        resident_name: str | None,
+        has_evidence: bool,
+    ) -> list[str]:
+        who = resident_name or '她'
+        if not has_evidence:
+            return [f'{who}最近有哪些交班记录？', f'{who}平时有什么偏好和常态？']
+
+        q = str(question or '')
+        candidates: list[str] = []
+        if not any(k in q for k in ('吃', '饭', '餐', '胃口', '食', '饮水', '喝水')):
+            candidates.append(f'{who}最近吃饭怎么样？')
+        if not any(k in q for k in ('睡', '夜醒', '精神', '情绪', '心情')):
+            candidates.append(f'{who}最近睡眠和情绪呢？')
+        if not any(k in q for k in ('活动', '散步', '园艺', '走路', '锻炼')):
+            candidates.append(f'{who}最近愿意参加活动吗？')
+        if not any(k in q for k in ('待办', '跟进', '交班重点', '提醒')):
+            candidates.append(f'{who}有哪些待跟进事项？')
+        return candidates[:3]
 
     # --------------------------------------------------------- Record Branch
     def _handle_record(

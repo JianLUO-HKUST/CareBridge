@@ -616,56 +616,122 @@ const NursingUI = (() => {
   </div>`;
  }
 
- function renderQueryCard(msg) {
+ const QUERY_BOILERPLATE_TIPS=new Set([
+  '请结合后续可观察记录继续核实。','请结合后续可观察记录继续核实',
+  '请继续观察。','请继续观察','暂无建议。','暂无建议',
+ ]);
+
+ function cleanQueryProse(text) {
+  return String(text || '')
+   .replace(/\s*\[C\d+\]/g, '')
+   .replace(/^(?:\[\d{4}-\d{2}-\d{2}[^\]]*\]\s*)+/, '')
+   .trim();
+ }
+
+ function shortCnDate(value) {
+  const m=String(value || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m?`${parseInt(m[2],10)}月${parseInt(m[3],10)}日`:'';
+ }
+
+ function inferRefSourceLabel(claim, ref) {
+  const raw=`${claim?.text || ''} ${ref?.source_excerpt || ''}`;
+  if(/日小结/.test(raw) || ref?.kind==='daily_state') return '日小结';
+  if(/交班记录|交班摘要/.test(raw) || ref?.kind==='intake' || ref?.kind==='event') return '交班';
+  if(ref?.kind==='fact' || String(ref?.evidence_id || '').startsWith('profile:')) return '档案';
+  if(ref?.kind==='followup' || ref?.kind==='follow_up' || claim?.claim_type==='follow_up') return '待跟进';
+  return '记录';
+ }
+
+ function buildQueryRefs(claims) {
+  const items=[];
+  const seen=new Set();
+  for(const c of (claims || [])) {
+   const refs=c.evidence_refs || [];
+   const primaryRef=refs[0] || {};
+   const occ=String(primaryRef.occurred_at || '');
+   const day=/^\d{4}-\d{2}-\d{2}/.test(occ)?occ.slice(0,10):'';
+   const rawBody=cleanQueryProse(primaryRef.source_excerpt || c.text || '');
+   if(!rawBody) continue;
+   const dedupKey=`${day}|${rawBody.replace(/\s+/g,'')}`;
+   if(seen.has(dedupKey)) continue;
+   seen.add(dedupKey);
+   items.push({
+    day,
+    dateLabel:shortCnDate(occ) || (day?shortCnDate(day):''),
+    sourceLabel:inferRefSourceLabel(c, primaryRef),
+    text:rawBody,
+    isLimited:c.confidence==='limited',
+   });
+  }
+  items.sort((a,b)=>{
+   if(a.day && b.day) return b.day.localeCompare(a.day);
+   if(a.day) return -1;
+   if(b.day) return 1;
+   return 0;
+  });
+  const validDays=[...new Set(items.map(i=>i.day).filter(Boolean))].sort();
+  let spanLabel='';
+  if(validDays.length>=2) spanLabel=`${shortCnDate(validDays[0])}–${shortCnDate(validDays[validDays.length-1])}`;
+  else if(validDays.length===1) spanLabel=shortCnDate(validDays[0]);
+  return {items, spanLabel};
+ }
+
+ function renderQueryCard(msg, isLatest) {
   const qa=msg.meta?.query_answer || {};
   const claims=qa.claims || [];
-  const suggestions=qa.suggestions || [];
-  const diag=msg.meta?.retrieval_diagnostics || null;
-  const diagMode=diag?.dense_used?'语义向量 + BM25 混合检索':'照护 BM25 + 同义词检索';
-  const diagRange=diag?.from_date && diag?.to_date?`${diag.from_date} ~ ${diag.to_date}`:'';
+  const suggestions=(qa.suggestions || []).map(s=>String(s || '').trim()).filter(s=>s && !QUERY_BOILERPLATE_TIPS.has(s));
+  const {items:refItems, spanLabel}=buildQueryRefs(claims);
+  const rawMain=msg.content || qa.conclusion || qa.answer_text || '';
+  const mainText=cleanQueryProse(rawMain) || rawMain;
+  const quicks=(isLatest && !ws.submitting)?(msg.meta?.quick_replies || []):[];
+
   return `<div class="agent-bubble-row">
    <section class="agent-card query-card">
     <div class="agent-card-head">
-     <span class="agent-role">${icon('memory')} <span>照护记忆查询助手</span></span>
-     ${badge('证据溯源','')}
+     <span class="agent-role">${icon('memory')} <span>照护助手</span></span>
+     ${refItems.length?`<button type="button" class="query-ref-pill" data-toggle-query-refs>参考 ${refItems.length} 条记录</button>`:''}
     </div>
-    <p class="agent-reply-text">${esc(msg.content || qa.conclusion || qa.answer_text || '')}</p>
-    ${diag?`<div class="retrieval-diag-bar">
-     <span>${esc(diagMode)}</span>
-     ${diagRange?`<span>范围：${esc(diagRange)}</span>`:''}
-     ${diag.widened_window?`<span class="diag-pill">已自动扩窗</span>`:''}
+    <p class="agent-reply-text query-answer-main">${esc(mainText)}</p>
+    ${suggestions.length?`<div class="query-tip-box">
+     <div class="query-tip-title">本班留意</div>
+     ${suggestions.length===1
+      ? `<p class="query-tip-single">${esc(suggestions[0])}</p>`
+      : `<ul class="query-tip-list">${suggestions.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`}
     </div>`:''}
-    ${claims.length?`<div class="query-section">
-     <h3>声明与原始证据（${claims.length} 条）</h3>
-     ${claims.map(c=>`<details class="query-claim">
-      <summary><strong>[${esc(c.claim_id)}]</strong> ${esc(c.text)} ${c.confidence==='limited'?badge('待确认','amber'):''}</summary>
-      <div class="query-claim-refs">
-       ${(c.evidence_refs || []).map(ref=>`<div>
-        <div><strong>${esc((ref.occurred_at || '').slice(0,16).replace('T',' ') || '档案记录')}</strong></div>
-        <div>“${esc(ref.source_excerpt || '')}”</div>
-       </div>`).join('')}
-      </div>
-     </details>`).join('')}
+    ${refItems.length?`<details class="query-refs-drawer">
+     <summary class="query-refs-summary">
+      <span class="query-refs-label">查看参考记录</span>
+      <span class="query-refs-meta">${refItems.length} 条${spanLabel?` · ${esc(spanLabel)}`:''}</span>
+     </summary>
+     <div class="query-ref-timeline">
+      ${refItems.map(item=>`<div class="query-ref-item">
+       <div class="query-ref-head">
+        ${item.dateLabel?`<span class="query-ref-date">${esc(item.dateLabel)}</span>`:''}
+        ${item.sourceLabel?`<span class="query-ref-tag">${esc(item.sourceLabel)}</span>`:''}
+        ${item.isLimited?`<span class="query-ref-tag warn">待确认</span>`:''}
+       </div>
+       <p class="query-ref-body">${esc(item.text)}</p>
+      </div>`).join('')}
+     </div>
+    </details>`:''}
+    ${quicks.length?`<div class="agent-quick-replies">
+     ${quicks.map(qText=>`<button type="button" class="agent-quick-chip" data-ws-quick-send="${esc(qText)}">${esc(qText)}</button>`).join('')}
     </div>`:''}
-    ${suggestions.length?`<div class="query-section">
-     <h3>当班观察与交班建议</h3>
-     <ul class="query-suggestions">${suggestions.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
-    </div>`:''}
-    <div class="query-safety-foot">${esc(qa.safety_notice || '照护跟进信息，非医疗诊断。')}</div>
+    <div class="query-safety-foot">仅作照护参考，不作为医疗诊断</div>
    </section>
   </div>`;
  }
 
  function renderAssistantBubble(msg, isLatest) {
   const meta=msg.meta || {};
-  if(meta.card_type==='query_answer') return renderQueryCard(msg);
+  if(meta.card_type==='query_answer') return renderQueryCard(msg, isLatest);
   if(meta.card_type==='handoff_draft') {
    const obsId=meta.observation_id;
    const row=cache.get(obsId) || ws.session?.observations?.[obsId];
    return renderHandoffCard(row, msg.content);
   }
   const isRecord=msg.intent==='record';
-  const roleTitle=meta.card_type==='query_clarification'?'照护记忆查询助手':isRecord?'照护记录助手':'智能照护助手';
+  const roleTitle=meta.card_type==='query_clarification'?'照护助手':isRecord?'照护记录助手':'智能照护助手';
   const slots=meta.slots || {};
   const showSlots=meta.card_type==='record_clarification';
   const draftStillOpen=Boolean(ws.session?.working_draft && ws.session.working_draft.status==='collecting');
@@ -1072,6 +1138,11 @@ const NursingUI = (() => {
   }
   if(b.dataset.wsQuickSend) {
    return submitWorkspace(b.dataset.wsQuickSend);
+  }
+  if(b.hasAttribute('data-toggle-query-refs')) {
+   const drawer=b.closest('.query-card')?.querySelector('.query-refs-drawer');
+   if(drawer) drawer.open=!drawer.open;
+   return;
   }
   if(b.dataset.obsPublish) {
    return publishObservation(b.dataset.obsPublish);

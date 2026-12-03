@@ -335,6 +335,27 @@ class NursingAgentTests(unittest.TestCase):
         published = self.nursing.publish(obs['observation_id'], obs['revision'])
         self.assertTrue(published['published'])
 
+    def test_query_fallback_human_readable_summary_and_quick_replies(self):
+        sess = self.agent.create_session(as_of='2026-08-28', caregiver_label='林护工')
+        res = self.agent.send_message(
+            sess['session_id'],
+            {'text': '王奶奶最近活动怎么样？'},
+            as_of='2026-08-28',
+        )
+        last = res['messages'][-1]
+        self.assertEqual(last['meta']['card_type'], 'query_answer')
+        qa = last['meta']['query_answer']
+        # No machine bracket prefixes or citation markers in caregiver-facing conclusion
+        self.assertFalse(qa['conclusion'].startswith('['))
+        self.assertNotIn('[C1]', qa['conclusion'])
+        self.assertNotIn('交班记录]', qa['conclusion'])
+        # Boilerplate filler suggestion must be filtered out
+        self.assertNotIn('请结合后续可观察记录继续核实。', qa['suggestions'])
+        # Quick replies should be generated for follow-up conversation
+        quicks = last['meta'].get('quick_replies') or []
+        self.assertGreaterEqual(len(quicks), 2)
+        self.assertTrue(any('王奶奶' in q for q in quicks))
+
 
 if __name__ == '__main__':
     unittest.main()
