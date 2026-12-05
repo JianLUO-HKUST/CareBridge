@@ -70,7 +70,7 @@ python -m unittest discover -s v0 -p test_portal.py -v
 
 本轮保留两个明确标注的联调演示记录：8月28日一条真实AI整理并经人工修改确认的记录（4个事件、1份日记忆）；8月30日一条人工整理、尚未确认的草稿。后者可以继续演示确认。组内原始的两条待确认Mock仍在共享历史区，保持原状。
 
-模型从进程环境的DEEPSEEK_API_KEY读取，不写入网页、日志或代码。非密钥配置位于config/nursing-model.json；当前model为deepseek-flash，已用模型列表和实际调用核对。改配置后重新启动。未配置、网络错误或无有效证据时会保留原文并提示重试/人工整理，不用预设答案替代AI。两侧Node工作台仍保持原来的离线/Mock运行设置。
+模型从进程环境的DEEPSEEK_API_KEY读取，不写入网页、日志或代码。非密钥配置位于config/nursing-model.json；当前model为deepseek-flash，已用模型列表和实际调用核对。改配置后重新启动。未配置、网络错误或无有效证据时会保留原文并提示重试/人工整理，不用预设答案替代AI。健康计划仍通过 DeepSeek 配置调用模型。园艺识图读取仓库根目录 `.env` 里的 `AI_API_KEY`、`AI_API_BASE_URL`、`AI_MODEL` 与 `AI_VISION_MODEL`；未配置时才保持 mock。
 
 同一护理数据库只允许一个服务实例管理，即使换端口也不会并发启动它。退出时正在进行的模型请求会在受限超时内结束；异常关闭后下次启动会把未完成整理标为可重试。原文、AI原稿、人工修改及确认版本保存在同一carememory.sqlite，重新启动不会清空。
 

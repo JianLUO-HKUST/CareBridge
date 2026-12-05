@@ -68,6 +68,35 @@ def find_node():
     raise RuntimeError('未找到Node.js，请先安装或配置Node.js运行环境')
 
 
+def apply_plantcog_vision_env(child_env, source=None):
+    """Use real PlantCog vision settings when the root env has them.
+
+    launch strips AI_* so a teammate shell cannot leak unrelated keys into every
+    module, then forces AI_PROVIDER=mock. PlantCog reads AI_* (not OPENAI_*),
+    and loadEnv will not replace a provider that is already set. Without this
+    overlay the integrated garden service never calls the vision API.
+    Missing credentials keep the mock provider so offline demos still start.
+    """
+    source = os.environ if source is None else source
+
+    def val(name):
+        return str(source.get(name) or '').strip()
+
+    key = val('AI_API_KEY') or val('GARDEN_AI_API_KEY')
+    base = val('AI_API_BASE_URL') or val('GARDEN_AI_API_BASE_URL')
+    if not key or not base:
+        return child_env
+    provider = val('AI_PROVIDER') or val('GARDEN_AI_PROVIDER') or 'openai_compatible'
+    model = val('AI_MODEL') or val('GARDEN_AI_MODEL') or 'gpt-6.2-sol'
+    vision = val('AI_VISION_MODEL') or val('GARDEN_AI_VISION_MODEL') or model
+    child_env['AI_PROVIDER'] = provider
+    child_env['AI_API_BASE_URL'] = base
+    child_env['AI_API_KEY'] = key
+    child_env['AI_MODEL'] = model
+    child_env['AI_VISION_MODEL'] = vision
+    return child_env
+
+
 def wait_ready(url, process):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     for _ in range(80):
@@ -158,6 +187,8 @@ def main():
                     OPENAI_BASE_URL=(ds_cfg.base_url if ds_cfg else os.environ.get('DEEPSEEK_BASE_URL', model_config['base_url'])),
                     OPENAI_MODEL=(ds_cfg.model if ds_cfg else os.environ.get('DEEPSEEK_MODEL', model_config['model'])),
                 )
+            elif key == 'plantcog':
+                apply_plantcog_vision_env(child_env)
             child = subprocess.Popen(
                 [node, script],
                 cwd=cwd,
