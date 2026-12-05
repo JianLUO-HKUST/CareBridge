@@ -43,7 +43,7 @@ python apps/portal/launch.py --dataset wang-grandma-v2.1 --instance demo-2
 
 可选能力：
 - 大模型对话、AI 整理与健康计划生成：复制仓库根目录 `.env.example` 为 `.env`（已被 `.gitignore` 忽略），填入 `DEEPSEEK_API_KEY` 后重启服务即可同时供门户（`:8760`）与健康计划（`:8761`）使用；未配置时自动降级为离线模式。
-- 园艺识图：在同一个 `.env` 填入 `AI_API_KEY`、`AI_API_BASE_URL`、`AI_MODEL` 与 `AI_VISION_MODEL`（当前示例为 `gpt-6.2-sol`）。启动器会把这些变量传给 PlantCog（`:8762`）。未配置时园艺对比保持 mock，不影响其他模块启动。
+- 园艺识图：在同一个 `.env` 填入 `AI_API_KEY`、`AI_API_BASE_URL`、`AI_MODEL` 与 `AI_VISION_MODEL`（当前示例为 `gpt-6.2-sol`）。启动器会把这些变量传给 PlantCog（`:8762`）。未配置时园艺对比保持 mock，不影响其他模块启动。交接说明见 [`docs/integration/PlantCog-识图交接.md`](docs/integration/PlantCog-识图交接.md)。
 - 本地中文语义向量检索（可选）：运行 `scripts/prepare_embedding.cmd` 下载轻量本地模型 `BAAI/bge-small-zh-v1.5`（ONNX），或在 `.env` 中配置兼容 `/v1/embeddings` 接口。
 - 本地语音/图片 OCR 识别：运行 `scripts/prepare_multimodal.cmd` 或 `python apps/portal/setup_multimodal.py --check`。
 - 手机端临时 HTTPS 测试：运行 `scripts/start_iphone_test.cmd`（详见 `docs/integration/iPhone-临时测试指南.md`）。
