@@ -30,6 +30,8 @@ python apps/portal/launch.py
 
 默认打开：**http://127.0.0.1:8760/**
 
+换到另一台电脑、准备 12 月 8 日现场演示时，按 [`docs/integration/CareBridge-现场部署.md`](docs/integration/CareBridge-现场部署.md) 操作。园艺识图和听写的密钥说明也在那份文档里。
+
 ## 数据集与运行实例注入
 
 代码与数据完全分离，支持在不改代码的情况下切换数据集或新建干净的演示实例：

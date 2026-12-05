@@ -75,6 +75,15 @@ class BaselineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'source note differs'):
             manage.prepare(self.runtime)
 
+    def test_lf_checkout_matches_crlf_manifest(self):
+        path = self.runtime / 'notes.csv'
+        text = b'a,b\n1,2\n'
+        path.write_bytes(text)
+        crlf = text.replace(b'\n', b'\r\n')
+        entry = {'path': path.name, 'sha256': hashlib.sha256(crlf).hexdigest(), 'bytes': len(crlf)}
+        manage.verify_files(self.runtime, [entry], repair_crlf=True)
+        self.assertEqual(path.read_bytes(), text)
+
     def test_dataset_file_drift_is_detected(self):
         path = self.runtime / 'fixture.json'
         path.write_bytes(b'{"version":1}')

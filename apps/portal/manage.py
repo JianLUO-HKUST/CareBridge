@@ -41,15 +41,21 @@ def file_digest(data, entry):
     return digest, entry['blob_sha']
 
 
+def manifest_bytes_match(data, entry):
+    digest, expected = file_digest(data, entry)
+    if digest != expected:
+        return False
+    if 'bytes' in entry and entry['bytes'] != len(data):
+        return False
+    return True
+
+
 def repair_crlf_to_locked_bytes(path, data, entry):
     """Windows checkouts may expand LF snapshots to CRLF; restore locked LF bytes when that is the only drift."""
     if b'\r\n' not in data:
         return data
     normalized = data.replace(b'\r\n', b'\n')
-    digest, expected = file_digest(normalized, entry)
-    if digest != expected:
-        return data
-    if 'bytes' in entry and entry['bytes'] != len(normalized):
+    if not manifest_bytes_match(normalized, entry):
         return data
     path.write_bytes(normalized)
     return normalized
@@ -63,9 +69,14 @@ def verify_files(base, entries, *, repair_crlf=False):
         data = path.read_bytes()
         if repair_crlf:
             data = repair_crlf_to_locked_bytes(path, data, entry)
-        digest, expected = file_digest(data, entry)
-        if digest != expected:
-            raise ValueError(f'Dataset file changed; review before using: {path}')
+        if manifest_bytes_match(data, entry):
+            continue
+        # The locked manifest for several CSVs is the CRLF form, while git stores LF.
+        if repair_crlf and b'\r\n' not in data:
+            crlf = data.replace(b'\n', b'\r\n')
+            if manifest_bytes_match(crlf, entry):
+                continue
+        raise ValueError(f'Dataset file changed; review before using: {path}')
 
 
 def verify_local_modules():

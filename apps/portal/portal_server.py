@@ -157,7 +157,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
             headers = {k: self.headers[k] for k in ('Content-Type', 'Accept') if k in self.headers}
             req = urllib.request.Request(upstream[module] + path, data=body, headers=headers, method=self.command)
             try:
-                response = opener.open(req, timeout=50)
+                response = opener.open(req, timeout=120)
             except urllib.error.HTTPError as error:
                 response = error
             except OSError:
