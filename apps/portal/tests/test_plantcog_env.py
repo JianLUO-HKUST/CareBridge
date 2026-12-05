@@ -35,6 +35,26 @@ class PlantCogVisionEnvTests(unittest.TestCase):
         self.assertEqual(child['AI_PROVIDER'], 'openai_compatible')
         self.assertEqual(child['AI_VISION_MODEL'], 'gpt-6.2-sol')
 
+    def test_xunfei_requires_all_three_values(self):
+        child = {'AI_PROVIDER': 'mock'}
+        apply_plantcog_vision_env(child, {
+            'XFYUN_APP_ID': 'app',
+            'XFYUN_API_KEY': 'key',
+        })
+        self.assertNotIn('XFYUN_APP_ID', child)
+
+    def test_xunfei_is_passed_without_changing_vision_mode(self):
+        child = {'AI_PROVIDER': 'mock'}
+        apply_plantcog_vision_env(child, {
+            'XFYUN_APP_ID': 'app',
+            'XFYUN_API_KEY': 'key',
+            'XFYUN_API_SECRET': 'secret',
+        })
+        self.assertEqual(child['AI_PROVIDER'], 'mock')
+        self.assertEqual(child['XFYUN_APP_ID'], 'app')
+        self.assertEqual(child['XFYUN_API_KEY'], 'key')
+        self.assertEqual(child['XFYUN_API_SECRET'], 'secret')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -69,13 +69,13 @@ def find_node():
 
 
 def apply_plantcog_vision_env(child_env, source=None):
-    """Use real PlantCog vision settings when the root env has them.
+    """Pass PlantCog vision and Xunfei speech settings into the garden process.
 
-    launch strips AI_* so a teammate shell cannot leak unrelated keys into every
-    module, then forces AI_PROVIDER=mock. PlantCog reads AI_* (not OPENAI_*),
-    and loadEnv will not replace a provider that is already set. Without this
-    overlay the integrated garden service never calls the vision API.
-    Missing credentials keep the mock provider so offline demos still start.
+    launch strips AI_* and XFYUN_* so unrelated keys are not copied into every
+    module, then forces AI_PROVIDER=mock. PlantCog reads those names directly.
+    loadEnv will not replace a provider or credential that is already set.
+    Vision stays on mock unless both the API key and base URL are present.
+    Speech is enabled only when all three Xunfei values are present.
     """
     source = os.environ if source is None else source
 
@@ -84,16 +84,19 @@ def apply_plantcog_vision_env(child_env, source=None):
 
     key = val('AI_API_KEY') or val('GARDEN_AI_API_KEY')
     base = val('AI_API_BASE_URL') or val('GARDEN_AI_API_BASE_URL')
-    if not key or not base:
-        return child_env
-    provider = val('AI_PROVIDER') or val('GARDEN_AI_PROVIDER') or 'openai_compatible'
-    model = val('AI_MODEL') or val('GARDEN_AI_MODEL') or 'gpt-6.2-sol'
-    vision = val('AI_VISION_MODEL') or val('GARDEN_AI_VISION_MODEL') or model
-    child_env['AI_PROVIDER'] = provider
-    child_env['AI_API_BASE_URL'] = base
-    child_env['AI_API_KEY'] = key
-    child_env['AI_MODEL'] = model
-    child_env['AI_VISION_MODEL'] = vision
+    if key and base:
+        provider = val('AI_PROVIDER') or val('GARDEN_AI_PROVIDER') or 'openai_compatible'
+        model = val('AI_MODEL') or val('GARDEN_AI_MODEL') or 'gpt-6.2-sol'
+        vision = val('AI_VISION_MODEL') or val('GARDEN_AI_VISION_MODEL') or model
+        child_env['AI_PROVIDER'] = provider
+        child_env['AI_API_BASE_URL'] = base
+        child_env['AI_API_KEY'] = key
+        child_env['AI_MODEL'] = model
+        child_env['AI_VISION_MODEL'] = vision
+
+    speech = {name: val(name) for name in ('XFYUN_APP_ID', 'XFYUN_API_KEY', 'XFYUN_API_SECRET')}
+    if all(speech.values()):
+        child_env.update(speech)
     return child_env
 
 
