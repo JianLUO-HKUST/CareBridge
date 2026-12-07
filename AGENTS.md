@@ -16,7 +16,7 @@
 
 ### 1.2 核心业务与数据边界
 - **代码与数据分离**：静态基准数据集放在 `data/datasets/`（受 Git 管理），运行态可变数据放在 `data/runtime/<instance>/`（已被 `.gitignore` 忽略）。禁止在代码中硬编码运行态绝对路径，统一通过 `apps/portal/paths.py` 获取路径。
-- **人工确认护栏**：AI 抽取的照护要点、交班摘要草稿和长期候选事实（`candidate`）均属于候选态；只有经护工点击发布/确认后，才写入正式记忆（`events` / `daily_states` / `confirmed facts`）。
+- **人工确认护栏**：AI 抽取的照护要点、交班摘要草稿和长期候选事实（`candidate`）均属于候选态；只有经护工点击发布/确认后，才写入正式记忆（`events` / `daily_states` / `confirmed facts`）。例外（产品决定）：`fact_type=preference` 的偏好类事实——无论护工在档案页手动编辑，还是 AI 巩固生成——直接生效并进入长者画像的「她喜欢的事」，无需逐条确认；其余类型的长期事实仍保持候选待确认。
 - **涉及长者自动识别**：对话式录入无需用户提交前预先指定涉及人，后端优先通过 `resolve_mentions_local` 从记录正文自动解析涉及长者；同时保持对显式非法 `resident_id` 的校验以兼容安全边界与单测。
 - **不引入重型前端构建链**：`apps/portal/portal/` 为轻量原生 HTML/CSS/JS 移动端 SPA，修改后无需打包，直接刷新即可生效，修改 JS 后应使用 `node --check` 做语法检查。
 

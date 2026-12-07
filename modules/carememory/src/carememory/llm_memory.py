@@ -68,7 +68,12 @@ def _cluster_time_stats(cluster: dict[str, Any], as_of: str) -> dict[str, Any]:
 
 FACT_SYSTEM_PROMPT = """只返回一个 JSON 对象。不要诊断或用药。
 根据材料包中的多日事件，写出 0–N 条低风险长期事实候选。
-只允许 fact_type：preference / routine / baseline_context / care_preference。
+只允许 fact_type：preference / routine / baseline_context / care_preference，按以下含义区分：
+- preference：长者本人的喜好或抗拒——喜欢或不喜欢的事物、活动、氛围、人；多日里主动参与、明显投入、表达愉快或期待的事，也算喜好（如「喜欢闻薄荷等有气味的植物」「愿意参加小组园艺，不喜欢嘈杂」）。
+- routine：与喜好无关的作息与日常规律，如起床/午睡/就寝时间、按计划完成的训练频次与时长。
+- baseline_context：身体与功能的稳定基线，如进食量、行动能力、听力。
+- care_preference：照护方式上的偏好，如喜欢先喝温水再活动、希望面对面慢慢说。
+同一批证据里若既有规律又有喜好，喜好部分单独写成 preference，不要并入 routine；predicate 用「喜欢……」「不喜欢……」这类长者视角的短句。
 不要把瞬时计量（如步数）、单日情绪、照护记录缺不缺写成 Fact；那些留给 Trend。
 每条事实必须引用材料包内的 evidence_event_ids；new 类至少覆盖两个不同日期且跨度足够。
 topic_key 用短中文主题（如「手工活动参与」），同题近义说法应合并为一条。

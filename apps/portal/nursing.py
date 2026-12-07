@@ -5,12 +5,15 @@ are durable separately; no fixture answers or automatic fact promotion.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
 import os
+import re
 import sqlite3
 import sys
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -27,6 +30,8 @@ ROOT = paths.PORTAL_ROOT
 SOURCE = paths.CAREMEMORY_DIR
 sys.path.insert(0, str(SOURCE / 'src'))
 from carememory.deepseek import DeepSeekChatClient, DeepSeekConfig
+from carememory.fact_cluster import normalize_text
+from carememory.portrait import build_portrait
 from carememory.fact_review import (
     apply_confirm,
     apply_reject,
@@ -69,6 +74,28 @@ FACT_STATUS_ZH = {
     'superseded': '已取代',
 }
 
+SEVERITY_ZH = {
+    'high': '需重点关注',
+    'medium': '建议留意',
+    'moderate': '建议留意',
+    'low': '相对平稳',
+    'info': '日常参考',
+}
+
+PRIORITY_ZH = {
+    'high': '优先关注',
+    'medium': '建议留意',
+    'low': '常规跟进',
+}
+
+ITEM_CATEGORIES = {
+    'life': '生活照料',
+    'medication': '用药提醒',
+    'visit': '家属探视',
+    'followup': '复诊随访',
+    'other': '其他事项',
+}
+
 HANDOFF_SUMMARY_PROMPT = '''你是养老机构专业照护交班助手。请严格依据护工记录原文与已抽取的照护要点，生成简洁、真实、可直接用于护工交班协作的中文摘要。
 要求：
 1. 严禁编造原文未提及的数值、症状或医疗诊断；不确定之处写“待核实”。
@@ -86,6 +113,35 @@ def now():
 
 def latest_day():
     return datetime.now(SHANGHAI).date().isoformat()
+
+
+AUTO_CONFIRM_FACT_TYPES = {'preference'}
+AUTO_CONFIRM_REVIEW_STATUS = 'auto_confirmed'
+
+
+def auto_confirm_preference_facts(store):
+    """AI 整理出的偏好类长期事实直接生效（产品决定：偏好无需护工逐条确认），其余类型仍保持候选待确认。"""
+    facts = store.load_facts()
+    clusters = store.load_fact_clusters()
+    confirmed = 0
+    for fact in facts:
+        if fact.get('resident_id') != RESIDENT_ID or fact.get('fact_type') not in AUTO_CONFIRM_FACT_TYPES or fact.get('status') != 'candidate':
+            continue
+        old_id = fact.get('supersedes')
+        if fact.get('relation') == 'supersedes' and old_id and find_by(facts, 'memory_id', old_id):
+            ok, _ = apply_supersede_rows(facts, clusters, old_id, fact['memory_id'])
+        else:
+            ok, _ = apply_confirm(facts, clusters, fact['memory_id'])
+        if ok:
+            fact['review_status'] = AUTO_CONFIRM_REVIEW_STATUS
+            confirmed += 1
+    if confirmed:
+        for fact in facts:
+            store.upsert_fact(fact)
+        for cluster in clusters:
+            store.upsert_fact_cluster(cluster)
+        store.commit()
+    return confirmed
 
 
 class WorkflowError(ValueError):
@@ -113,6 +169,31 @@ CREATE TABLE IF NOT EXISTS v0_nursing_revisions (
 CREATE TABLE IF NOT EXISTS v0_nursing_summaries (
  observation_id TEXT PRIMARY KEY REFERENCES v0_nursing(observation_id),
  summary_json TEXT NOT NULL,
+ updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS v0_resident_profile_overrides (
+ resident_id TEXT PRIMARY KEY,
+ overrides_json TEXT NOT NULL,
+ updated_by TEXT NOT NULL,
+ updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS v0_resident_personal_items (
+ item_id TEXT PRIMARY KEY,
+ resident_id TEXT NOT NULL,
+ title TEXT NOT NULL,
+ category TEXT NOT NULL,
+ item_date TEXT NOT NULL,
+ note TEXT NOT NULL DEFAULT '',
+ status TEXT NOT NULL DEFAULT 'open',
+ created_by TEXT NOT NULL,
+ created_at TEXT NOT NULL,
+ updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS v0_residents_extra (
+ resident_id TEXT PRIMARY KEY,
+ profile_json TEXT NOT NULL,
+ created_by TEXT NOT NULL,
+ created_at TEXT NOT NULL,
  updated_at TEXT NOT NULL
 );
 '''
@@ -154,6 +235,7 @@ class NursingService:
             # A stopped extraction never silently becomes a successful draft.
             store.execute("UPDATE v0_nursing SET stage='extraction_failed',error_code='interrupted',revision=revision+1,updated_at=? WHERE stage='extracting'", (now(),))
             store.commit()
+            self._migrate_legacy_preferences(store)
 
     @contextmanager
     def store(self):
@@ -223,17 +305,161 @@ class NursingService:
 
     def _resident_profile(self, store):
         residents = store.load_residents()
-        for person in residents:
-            if person.get('resident_id') == RESIDENT_ID:
-                return person
-        return residents[0] if residents else {
-            'resident_id': RESIDENT_ID,
-            'full_name': '王桂芳',
-            'form_of_address': '王奶奶',
-            'room': '207',
-            'bed': 'A',
-            'preferences': [],
-        }
+        person = None
+        for item in residents:
+            if item.get('resident_id') == RESIDENT_ID:
+                person = item
+                break
+        if person is None:
+            person = residents[0] if residents else {
+                'resident_id': RESIDENT_ID,
+                'full_name': '王桂芳',
+                'form_of_address': '王奶奶',
+                'room': '207',
+                'bed': 'A',
+                'preferences': [],
+            }
+        if person.get('resident_id') == RESIDENT_ID:
+            person = dict(person)
+            rows = self._preference_rows(store, self._seed_preferences(), self._read_overrides(store)[0])
+            person['preferences'] = [r['text'] for r in rows]
+        return person
+
+    # ---- 长者画像：喜好（种子档案 + 已确认的偏好事实） ----
+    PREF_REVIEW_MANUAL = 'manual_confirmed'
+    _seed_preferences_cache = None
+
+    def _seed_preferences(self):
+        """种子档案里的喜好（静态基准数据，只读）；与档案页展示的 resident_master 保持同一来源。"""
+        if self._seed_preferences_cache is None:
+            path = paths.dataset_source_dir() / '01_core_profile/resident_master.json'
+            data = json.loads(path.read_text(encoding='utf-8'))
+            self._seed_preferences_cache = [str(x).strip() for x in (data.get('preferences') or []) if str(x).strip()]
+        return list(self._seed_preferences_cache)
+
+    @staticmethod
+    def _read_overrides(store):
+        row = store.execute(
+            'SELECT overrides_json, updated_by, updated_at FROM v0_resident_profile_overrides WHERE resident_id=?',
+            (RESIDENT_ID,),
+        ).fetchone()
+        if not row:
+            return {}, None, None
+        try:
+            data = json.loads(row['overrides_json'])
+        except (TypeError, json.JSONDecodeError):
+            data = {}
+        return (data if isinstance(data, dict) else {}), row['updated_by'], row['updated_at']
+
+    @staticmethod
+    def _write_overrides(store, overrides, updated_by):
+        store.execute(
+            '''INSERT INTO v0_resident_profile_overrides(resident_id, overrides_json, updated_by, updated_at)
+               VALUES (?, ?, ?, ?)
+               ON CONFLICT(resident_id) DO UPDATE SET
+                 overrides_json=excluded.overrides_json,
+                 updated_by=excluded.updated_by,
+                 updated_at=excluded.updated_at''',
+            (RESIDENT_ID, json.dumps(overrides, ensure_ascii=False), updated_by or '当班护工', now()),
+        )
+
+    def _preference_rows(self, store, seed_prefs, overrides):
+        """画像里的喜好：种子档案（去掉被移除的）+ 已确认且仍有效的偏好事实。"""
+        suppressed = set(overrides.get('suppressed_seed_preferences') or [])
+        facts = [f for f in store.load_facts() if f.get('resident_id') == RESIDENT_ID]
+        by_id = {f['memory_id']: f for f in facts}
+        portrait = build_portrait(
+            {'resident_id': RESIDENT_ID, 'preferences': list(seed_prefs or [])},
+            facts,
+            as_of=latest_day(),
+            suppressed_topics=suppressed,
+        )
+        seed_rows, fact_rows = [], []
+        for row in portrait.get('preferences') or []:
+            text = str(row.get('text') or '').strip()
+            if not text:
+                continue
+            if row.get('source') == 'fact':
+                fact = by_id.get(row.get('fact_id')) or {}
+                manual = fact.get('review_status') == self.PREF_REVIEW_MANUAL
+                if manual and str(fact.get('value') or '').strip():
+                    text = str(fact['value']).strip()
+                elif not manual and str(fact.get('predicate') or '').strip():
+                    text = str(fact['predicate']).strip()
+                fact_rows.append((
+                    str(fact.get('valid_from') or ''),
+                    str(fact.get('memory_id') or ''),
+                    {'text': text, 'source': 'manual' if manual else 'observed', 'fact_id': fact.get('memory_id'), 'topic_key': row.get('topic_key')},
+                ))
+            else:
+                seed_rows.append({'text': text, 'source': 'seed', 'fact_id': None, 'topic_key': row.get('topic_key')})
+        fact_rows.sort(key=lambda item: (item[0], item[1]))
+        rows = seed_rows + [item[2] for item in fact_rows]
+        # 护工手动调整过的顺序优先；没排过序的新条目（如新整理出的）按原顺序排在最后。
+        rank = {key: i for i, key in enumerate(overrides.get('preference_order') or [])}
+        if rank:
+            rows.sort(key=lambda r: rank.get(normalize_text(r['text']), len(rank)))
+        return rows
+
+    def _save_preferences(self, store, seed_prefs, desired, updated_by, overrides):
+        """把护工编辑后的喜好列表直接更新到画像：新增写成已确认事实，删除则让事实失效或隐藏种子条目。"""
+        seed_prefs = list(seed_prefs or [])
+        kept_texts, seen = [], set()
+        for text in desired or []:
+            key = normalize_text(text)
+            if key and key not in seen:
+                seen.add(key)
+                kept_texts.append(text)
+        current = {normalize_text(r['text']): r for r in self._preference_rows(store, seed_prefs, overrides)}
+        seed_topics = {normalize_text(s) for s in seed_prefs}
+        suppressed = set(overrides.get('suppressed_seed_preferences') or [])
+        today = latest_day()
+        for key, row in current.items():
+            if key in seen:
+                continue
+            if row['source'] == 'seed':
+                suppressed.add(key)
+            else:
+                store.execute('UPDATE facts SET valid_to=? WHERE memory_id=?', (today, row['fact_id']))
+                if row.get('topic_key') in seed_topics:
+                    suppressed.add(row['topic_key'])
+        for idx, text in enumerate(kept_texts):
+            key = normalize_text(text)
+            if key in current:
+                continue
+            if key in seed_topics and key in suppressed:
+                suppressed.discard(key)
+                continue
+            store.upsert_fact({
+                'memory_id': f'pref_{time.time_ns()}_{idx:02d}',
+                'resident_id': RESIDENT_ID,
+                'predicate': '个人喜好',
+                'value': text,
+                'fact_type': 'preference',
+                'valid_from': today,
+                'valid_to': None,
+                'support_count': 1,
+                'confidence': 1.0,
+                'relation': 'new',
+                'status': 'confirmed',
+                'as_of': today,
+                'cluster_id': None,
+                'topic_key': key,
+                'supersedes': None,
+                'review_status': self.PREF_REVIEW_MANUAL,
+            })
+        overrides['suppressed_seed_preferences'] = sorted(suppressed)
+        overrides['preference_order'] = [normalize_text(t) for t in kept_texts]
+        overrides.pop('preferences', None)
+
+    def _migrate_legacy_preferences(self, store):
+        overrides, updated_by, _ = self._read_overrides(store)
+        legacy = overrides.get('preferences')
+        if not isinstance(legacy, list):
+            return
+        self._save_preferences(store, self._seed_preferences(), [str(x) for x in legacy], updated_by, overrides)
+        self._write_overrides(store, overrides, updated_by)
+        store.commit()
 
     @staticmethod
     def _row(store, observation_id):
@@ -627,6 +853,7 @@ class NursingService:
                 observations=observations,
                 run_dir=self.pipeline_dir,
             )
+            auto_confirm_preference_facts(store)
             pipeline.reflect_for_day(
                 as_of=as_of,
                 profiles=profiles,
@@ -658,6 +885,12 @@ class NursingService:
             display_name = resident.get('form_of_address') or resident.get('full_name') or '长者'
             all_facts = [f for f in store.load_facts() if f.get('resident_id') == RESIDENT_ID and str(f.get('valid_from') or '') <= as_of]
             clusters_by_id = {c['cluster_id']: c for c in store.load_fact_clusters() if c.get('resident_id') == RESIDENT_ID}
+            recent_events = [
+                e for e in store.load_events()
+                if e.get('resident_id') == RESIDENT_ID and str(e.get('occurred_at') or '')[:10] <= as_of
+            ]
+            recent_events.sort(key=lambda e: str(e.get('occurred_at') or ''), reverse=True)
+            recent_events = recent_events[:3]
             pending = []
             for f in filter_pending_facts(all_facts):
                 cluster = clusters_by_id.get(f.get('cluster_id') or '')
@@ -666,7 +899,7 @@ class NursingService:
                     'resident_id': f['resident_id'],
                     'display_name': display_name,
                     'predicate': f['predicate'],
-                    'value': f['value'],
+                    'value': self._sanitize_insight_text(f['value']),
                     'status': f['status'],
                     'status_zh': FACT_STATUS_ZH.get(f['status'], f['status']),
                     'relation': f.get('relation'),
@@ -679,14 +912,15 @@ class NursingService:
                 {
                     'memory_id': f['memory_id'],
                     'predicate': f['predicate'],
-                    'value': f['value'],
+                    'value': self._sanitize_insight_text(f['value']),
                     'fact_type': f.get('fact_type'),
                     'valid_from': f.get('valid_from'),
                     'support_count': f.get('support_count'),
                 }
                 for f in all_facts if f.get('status') == 'confirmed'
             ]
-            trends = [
+            severity_rank = {'high': 0, 'medium': 1, 'moderate': 1, 'low': 2, 'info': 3}
+            raw_trends = [
                 {
                     'memory_id': t['memory_id'],
                     'dimension': t['dimension'],
@@ -696,35 +930,604 @@ class NursingService:
                     'window_end': t.get('window_end'),
                     'detected_on': t.get('detected_on'),
                     'severity': t.get('severity'),
+                    'severity_zh': SEVERITY_ZH.get(str(t.get('severity') or '').lower(), '建议留意'),
                     'status': t.get('status'),
-                    'content': t.get('content'),
+                    'content': self._sanitize_insight_text(t.get('content')),
                 }
                 for t in store.load_trends()
                 if t.get('resident_id') == RESIDENT_ID and str(t.get('detected_on') or '') <= as_of
             ]
-            follow_ups = [
-                {
-                    'follow_up_id': fu['follow_up_id'],
-                    'title': fu['title'],
-                    'priority': fu.get('priority'),
-                    'question_to_confirm': fu.get('question_to_confirm'),
-                    'suggested_action': fu.get('suggested_action'),
-                    'due_date': fu.get('due_date'),
-                    'status': fu.get('status'),
-                }
-                for fu in store.load_follow_ups()
+            raw_trends.sort(key=lambda t: severity_rank.get(str(t.get('severity') or '').lower(), 2))
+            raw_trends.sort(
+                key=lambda t: (str(t.get('window_end') or t.get('detected_on') or ''), str(t.get('detected_on') or '')),
+                reverse=True,
+            )
+            trends = raw_trends
+
+            priority_rank = {'high': 0, 'medium': 1, 'moderate': 1, 'low': 2}
+            raw_follow_ups = [
+                fu for fu in store.load_follow_ups()
                 if fu.get('resident_id') == RESIDENT_ID and str(fu.get('created_at') or '')[:10] <= as_of
             ]
+            raw_follow_ups.sort(key=lambda fu: str(fu.get('created_at') or ''), reverse=True)
+            seen_titles = set()
+            deduped_follow_ups = []
+            for fu in raw_follow_ups:
+                title = self._sanitize_insight_text(fu.get('title'))
+                norm_key = re.sub(r'\s+', '', title).lower()
+                if norm_key and norm_key in seen_titles:
+                    continue
+                if norm_key:
+                    seen_titles.add(norm_key)
+                is_audit = ('记录完整性' in title or title.startswith('核实'))
+                action_full = self._sanitize_insight_text(fu.get('suggested_action'))
+                deduped_follow_ups.append({
+                    'follow_up_id': fu['follow_up_id'],
+                    'title': title,
+                    'priority': fu.get('priority'),
+                    'priority_zh': PRIORITY_ZH.get(str(fu.get('priority') or '').lower(), '建议留意'),
+                    'question_to_confirm': self._sanitize_insight_text(fu.get('question_to_confirm')),
+                    'suggested_action': action_full,
+                    'action_brief': self._extract_action_brief(action_full),
+                    'is_audit': is_audit,
+                    'due_date': fu.get('due_date'),
+                    'status': fu.get('status'),
+                    '_created_at': str(fu.get('created_at') or ''),
+                })
+            deduped_follow_ups.sort(key=lambda fu: fu['_created_at'], reverse=True)
+            deduped_follow_ups.sort(
+                key=lambda fu: (
+                    1 if fu['is_audit'] else 0,
+                    priority_rank.get(str(fu.get('priority') or '').lower(), 2),
+                )
+            )
+            follow_ups = [{k: v for k, v in fu.items() if not k.startswith('_')} for fu in deduped_follow_ups]
+
+            latest_highlight = None
+            if recent_events:
+                latest = recent_events[0]
+                date_zh = self._short_date_zh(latest.get('occurred_at'))
+                pred = self._sanitize_insight_text(latest.get('predicate'))
+                val = self._sanitize_insight_text(latest.get('value')).rstrip('。')
+                if pred and val:
+                    sep = '' if (len(val) <= 6 and not pred.endswith('：')) else '：'
+                    latest_highlight = {'date_zh': date_zh, 'text': f'{pred}{sep}{val}'}
+                elif val:
+                    latest_highlight = {'date_zh': date_zh, 'text': val}
+            trend_brief = self._extract_trend_brief(trends[0]['content']) if trends else ''
+
+            summary = self._build_insight_summary(display_name, trends, follow_ups, pending, recent_events=recent_events)
             status = 'completed' if (all_facts or trends or follow_ups) else ('ready' if self.model_info()['configured'] else 'not_configured')
             return {
                 'resident_id': RESIDENT_ID,
                 'as_of': as_of,
+                'summary': summary,
+                'latest_highlight': latest_highlight,
+                'trend_brief': trend_brief,
                 'pending_facts': pending,
                 'confirmed_facts': confirmed,
                 'trends': trends,
                 'follow_ups': follow_ups,
                 'consolidation_status': status if self._consolidation_state == 'idle' else self._consolidation_state,
             }
+
+    @staticmethod
+    def _sanitize_insight_text(text):
+        s = str(text or '').strip()
+        if not s:
+            return ''
+        # Remove parenthesized internal IDs/UUIDs such as (270730ac) or (事件 92d5ef9c-...)
+        s = re.sub(r'[（(][^（）()]*[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){0,3}(?:-[0-9a-fA-F]{12})?[^（）()]*[）)]', '', s)
+        # Remove bare UUIDs
+        s = re.sub(r'\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b', '', s)
+        # Clean leftover empty brackets or duplicate punctuation/whitespace
+        s = re.sub(r'[（(]\s*[）)]', '', s)
+        s = re.sub(r'[、,，]{2,}', '、', s)
+        s = re.sub(r'。{2,}', '。', s)
+        s = re.sub(r'\s{2,}', ' ', s)
+        return s.strip()
+
+    @staticmethod
+    def _short_date_zh(iso_str):
+        m = re.match(r'^(\d{4})-(\d{2})-(\d{2})', str(iso_str or ''))
+        if not m:
+            return ''
+        return f'{int(m.group(2))}月{int(m.group(3))}日'
+
+    @classmethod
+    def _extract_trend_brief(cls, text):
+        cleaned = cls._sanitize_insight_text(text)
+        if not cleaned:
+            return ''
+        sentences = [seg.strip() for seg in cleaned.split('。') if seg.strip()]
+        chosen = ''
+        for seg in sentences:
+            if any(kw in seg for kw in ('建议', '留意', '注意', '可维持')):
+                chosen = seg
+                break
+        if not chosen:
+            chosen = sentences[0]
+        if '建议' in chosen:
+            idx = chosen.find('建议')
+            if idx > 0:
+                chosen = chosen[idx:]
+        if len(chosen) > 56:
+            clauses = [c.strip() for c in re.split(r'[；;，,]', chosen) if c.strip()]
+            buf = ''
+            for c in clauses:
+                nxt = f'{buf}，{c}' if buf else c
+                if len(nxt) > 54 and buf:
+                    break
+                buf = nxt
+            chosen = buf or chosen[:54]
+        return chosen.rstrip('。，；') + '。'
+
+    @classmethod
+    def _extract_action_brief(cls, text):
+        cleaned = cls._sanitize_insight_text(text)
+        if not cleaned:
+            return ''
+        first = re.split(r'[；;。]', cleaned)[0].strip()
+        if len(first) > 48:
+            first = first[:48].rstrip('，,、') + '…'
+        return first
+
+    @classmethod
+    def _build_insight_summary(cls, display_name, trends, follow_ups, pending_facts, recent_events=None):
+        parts = []
+        recent = recent_events or []
+        if recent:
+            latest = recent[0]
+            date_zh = cls._short_date_zh(latest.get('occurred_at'))
+            pred = cls._sanitize_insight_text(latest.get('predicate'))
+            val = cls._sanitize_insight_text(latest.get('value'))
+            if pred and val:
+                sep = '' if (len(val) <= 6 and not pred.endswith('：')) else '，'
+                parts.append(f"最新记录显示，{date_zh}{display_name}{pred}{sep}{val.rstrip('。')}。")
+            elif val:
+                parts.append(f"最新记录显示，{date_zh}{display_name}{val.rstrip('。')}。")
+        if trends:
+            top = trends[0]
+            content = cls._sanitize_insight_text(top.get('content')).rstrip('。')
+            if content:
+                sentences = [seg.strip() for seg in content.split('。') if seg.strip()]
+                brief = '。'.join(sentences[:2])
+                if len(brief) > 110:
+                    brief = sentences[0]
+                parts.append(brief.rstrip('。') + '。')
+            elif top.get('dimension_zh'):
+                parts.append(f"{display_name}近期在{top['dimension_zh']}方面有新的变化，建议多留意。")
+        active_follow_ups = [fu for fu in follow_ups if str(fu.get('status') or 'open').lower() not in {'done', 'closed', 'completed'}]
+        if active_follow_ups:
+            parts.append(f"当前有 {len(active_follow_ups)} 项当班建议需要重点留意。")
+        if pending_facts:
+            parts.append(f"另有 {len(pending_facts)} 条近期观察出的习惯或变化，等待护工核对确认。")
+        if not parts:
+            return f"{display_name}近期整体状态平稳，暂未发现明显异常波动。"
+        return ''.join(parts)
+
+    def apply_profile_overrides(self, master_profile):
+        merged = copy.deepcopy(master_profile)
+        with self.store() as store:
+            overrides, updated_by, updated_at = self._read_overrides(store)
+            pref_rows = self._preference_rows(store, self._seed_preferences(), overrides)
+        merged['preferences'] = [r['text'] for r in pref_rows]
+        merged['preference_items'] = [{'text': r['text'], 'source': r['source']} for r in pref_rows]
+        if updated_at is None:
+            return merged
+        for key in ('room', 'bed', 'care_level'):
+            if overrides.get(key):
+                merged[key] = overrides[key]
+        locale = merged.setdefault('locale_context', {})
+        if overrides.get('preferred_spoken_language'):
+            locale['preferred_spoken_language'] = overrides['preferred_spoken_language']
+        if overrides.get('secondary_language'):
+            locale['secondary_language'] = overrides['secondary_language']
+        contact = merged.setdefault('emergency_contact', {})
+        if overrides.get('emergency_relationship'):
+            contact['relationship'] = overrides['emergency_relationship']
+        if overrides.get('emergency_display_name'):
+            contact['display_name'] = overrides['emergency_display_name']
+        mobility = merged.setdefault('mobility', {})
+        if overrides.get('mobility_usual'):
+            mobility['usual'] = overrides['mobility_usual']
+        health = merged.setdefault('health_background', {})
+        if 'known_conditions' in overrides and isinstance(overrides['known_conditions'], list):
+            health['known_conditions'] = overrides['known_conditions']
+        if overrides.get('dentition_diet'):
+            health['dentition_diet'] = overrides['dentition_diet']
+        merged['profile_updated_by'] = updated_by
+        merged['profile_updated_at'] = updated_at
+        return merged
+
+    @staticmethod
+    def _clean_text(value, label, max_len=120, allow_empty=False):
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise WorkflowError(f'{label}格式不正确', 422)
+        cleaned = value.strip()
+        if not cleaned and not allow_empty:
+            raise WorkflowError(f'请填写{label}', 422)
+        if len(cleaned) > max_len:
+            raise WorkflowError(f'{label}最多 {max_len} 个字', 422)
+        return cleaned
+
+    @staticmethod
+    def _clean_list(value, label, max_items=20, max_item_len=80):
+        if value is None:
+            return None
+        if isinstance(value, str):
+            items = [part.strip() for part in value.replace('；', '\n').splitlines() if part.strip()]
+        elif isinstance(value, list):
+            items = [str(item).strip() for item in value if str(item).strip()]
+        else:
+            raise WorkflowError(f'{label}格式不正确', 422)
+        if len(items) > max_items:
+            raise WorkflowError(f'{label}最多 {max_items} 条', 422)
+        for item in items:
+            if len(item) > max_item_len:
+                raise WorkflowError(f'{label}每条最多 {max_item_len} 个字', 422)
+        return items
+
+    @staticmethod
+    def _calc_age(birth_date, fallback=None):
+        m = re.match(r'^(\d{4})-(\d{2})-(\d{2})$', str(birth_date or '').strip())
+        if not m:
+            return fallback
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        ref = datetime.now(SHANGHAI).date()
+        age = ref.year - y - ((ref.month, ref.day) < (mo, d))
+        return max(0, age)
+
+    def list_residents(self, master_profile):
+        primary = self.apply_profile_overrides(master_profile)
+        primary['is_primary'] = True
+        primary['age'] = primary.get('age_on_2026_08_30') or self._calc_age(primary.get('birth_date'))
+        extras = []
+        with self.store() as store:
+            rows = store.execute(
+                'SELECT profile_json, created_at, updated_at FROM v0_residents_extra ORDER BY created_at DESC'
+            ).fetchall()
+        for r in rows:
+            try:
+                p = json.loads(r['profile_json'])
+            except (TypeError, json.JSONDecodeError):
+                continue
+            p['is_primary'] = False
+            p['age'] = self._calc_age(p.get('birth_date'), p.get('age'))
+            extras.append(p)
+        return [primary, *extras]
+
+    def create_resident(self, payload):
+        if not isinstance(payload, dict):
+            raise WorkflowError('提交内容格式不正确', 422)
+        full_name = self._clean_text(payload.get('full_name'), '长者姓名', 40)
+        display_name = self._clean_text(payload.get('display_name', ''), '平时称呼', 40, allow_empty=True) or full_name
+        sex = self._clean_text(payload.get('sex', '女'), '性别', 10)
+        if sex not in {'男', '女'}:
+            raise WorkflowError('性别请选择男或女', 422)
+        birth_date = self._clean_text(payload.get('birth_date', ''), '出生日期', 20, allow_empty=True) or ''
+        if birth_date:
+            try:
+                if len(birth_date) != 10 or datetime.strptime(birth_date, '%Y-%m-%d').strftime('%Y-%m-%d') != birth_date:
+                    raise ValueError()
+            except ValueError:
+                raise WorkflowError('出生日期格式需为 YYYY-MM-DD', 422)
+        admission_date = self._clean_text(payload.get('admission_date', ''), '入院日期', 20, allow_empty=True) or latest_day()
+        try:
+            if len(admission_date) != 10 or datetime.strptime(admission_date, '%Y-%m-%d').strftime('%Y-%m-%d') != admission_date:
+                raise ValueError()
+        except ValueError:
+            raise WorkflowError('入院日期格式需为 YYYY-MM-DD', 422)
+        room = self._clean_text(payload.get('room'), '房间', 60)
+        bed = self._clean_text(payload.get('bed'), '床位', 40)
+        care_level = self._clean_text(payload.get('care_level', '二级护理'), '护理等级', 40)
+        pref_lang = self._clean_text(payload.get('preferred_spoken_language', '普通话'), '常用语言', 40, allow_empty=True) or '普通话'
+        sec_lang = self._clean_text(payload.get('secondary_language', '普通话交流顺畅'), '沟通习惯', 80, allow_empty=True) or '普通话交流顺畅'
+        em_rel = self._clean_text(payload.get('emergency_relationship', ''), '家属关系', 40, allow_empty=True) or '家属'
+        em_name = self._clean_text(payload.get('emergency_display_name', ''), '家属称呼', 60, allow_empty=True) or '待补充'
+        preferences = self._clean_list(payload.get('preferences', ''), '爱好', 40, 80) or []
+        mobility_usual = self._clean_text(payload.get('mobility_usual', ''), '行动与转移', 300, allow_empty=True) or '日常行动平稳，需常规看护。'
+        known_conditions = self._clean_list(payload.get('known_conditions', ''), '既往档案', 20, 100) or []
+        dentition_diet = self._clean_text(payload.get('dentition_diet', ''), '饮食偏好', 200, allow_empty=True) or '普通饮食，清淡温热。'
+        created_by = self._clean_text(payload.get('created_by', '当班护工'), '记录人', 40) or '当班护工'
+
+        rid = 'res_' + uuid.uuid4().hex[:12]
+        ts = now()
+        age = self._calc_age(birth_date)
+        profile = {
+            'resident_id': rid,
+            'full_name': full_name,
+            'form_of_address': display_name,
+            'display_name': display_name,
+            'sex': sex,
+            'birth_date': birth_date or '未填写',
+            'age': age,
+            'age_on_2026_08_30': age if age is not None else '',
+            'admission_date': admission_date,
+            'room': room,
+            'bed': bed,
+            'care_level': care_level,
+            'locale_context': {
+                'preferred_spoken_language': pref_lang,
+                'secondary_language': sec_lang,
+            },
+            'emergency_contact': {
+                'relationship': em_rel,
+                'display_name': em_name,
+            },
+            'preferences': preferences,
+            'mobility': {'usual': mobility_usual},
+            'health_background': {
+                'known_conditions': known_conditions,
+                'dentition_diet': dentition_diet,
+            },
+            'is_primary': False,
+        }
+        with self.store() as store:
+            store.execute(
+                'INSERT INTO v0_residents_extra(resident_id, profile_json, created_by, created_at, updated_at) VALUES(?,?,?,?,?)',
+                (rid, json.dumps(profile, ensure_ascii=False), created_by, ts, ts),
+            )
+            store.commit()
+        return profile
+
+    def update_profile_overrides(self, payload, master_profile, resident_id=None):
+        if not isinstance(payload, dict):
+            raise WorkflowError('提交内容格式不正确', 422)
+        target_id = str(resident_id or payload.get('resident_id') or RESIDENT_ID).strip() or RESIDENT_ID
+        updated_by = self._clean_text(payload.get('updated_by', '当班护工'), '记录人', 40) or '当班护工'
+        if target_id != RESIDENT_ID:
+            with self.store() as store:
+                row = store.execute('SELECT profile_json FROM v0_residents_extra WHERE resident_id=?', (target_id,)).fetchone()
+                if not row:
+                    raise WorkflowError('未找到该照护对象档案', 404)
+                prof = json.loads(row['profile_json'])
+                for field, label, max_len in [
+                    ('full_name', '长者姓名', 40),
+                    ('room', '房间', 60),
+                    ('bed', '床位', 40),
+                    ('care_level', '护理等级', 40),
+                ]:
+                    if field in payload:
+                        val = self._clean_text(payload.get(field), label, max_len)
+                        if val is not None:
+                            prof[field] = val
+                loc = prof.setdefault('locale_context', {})
+                if 'preferred_spoken_language' in payload:
+                    loc['preferred_spoken_language'] = self._clean_text(payload.get('preferred_spoken_language'), '常用语言', 40)
+                if 'secondary_language' in payload:
+                    loc['secondary_language'] = self._clean_text(payload.get('secondary_language'), '沟通习惯', 80)
+                ec = prof.setdefault('emergency_contact', {})
+                if 'emergency_relationship' in payload:
+                    ec['relationship'] = self._clean_text(payload.get('emergency_relationship'), '家属关系', 40)
+                if 'emergency_display_name' in payload:
+                    ec['display_name'] = self._clean_text(payload.get('emergency_display_name'), '家属称呼', 60)
+                if 'preferences' in payload:
+                    prof['preferences'] = self._clean_list(payload.get('preferences'), '爱好', 40, 80)
+                if 'mobility_usual' in payload:
+                    prof.setdefault('mobility', {})['usual'] = self._clean_text(payload.get('mobility_usual'), '行动与转移', 300)
+                if 'known_conditions' in payload:
+                    prof.setdefault('health_background', {})['known_conditions'] = self._clean_list(payload.get('known_conditions'), '既往档案', 20, 100)
+                if 'dentition_diet' in payload:
+                    prof.setdefault('health_background', {})['dentition_diet'] = self._clean_text(payload.get('dentition_diet'), '饮食偏好', 200)
+                ts = now()
+                store.execute(
+                    'UPDATE v0_residents_extra SET profile_json=?, updated_at=? WHERE resident_id=?',
+                    (json.dumps(prof, ensure_ascii=False), ts, target_id),
+                )
+                store.commit()
+            prof['is_primary'] = False
+            prof['age'] = self._calc_age(prof.get('birth_date'), prof.get('age'))
+            return prof
+        with self.store() as store:
+            current, _, _ = self._read_overrides(store)
+            text_fields = [
+                ('room', '房间', 60),
+                ('bed', '床位', 40),
+                ('care_level', '护理等级', 40),
+                ('preferred_spoken_language', '常用语言', 40),
+                ('secondary_language', '沟通习惯', 80),
+                ('emergency_relationship', '家属关系', 40),
+                ('emergency_display_name', '家属称呼', 60),
+                ('mobility_usual', '行动与转移', 300),
+                ('dentition_diet', '饮食偏好', 200),
+            ]
+            for field, label, max_len in text_fields:
+                if field in payload:
+                    val = self._clean_text(payload.get(field), label, max_len)
+                    if val is not None:
+                        current[field] = val
+            if 'preferences' in payload:
+                desired = self._clean_list(payload.get('preferences'), '爱好', 40, 80)
+                if desired is not None:
+                    # 护工手动编辑等同一次对照护画像的更新：直接写成已确认事实，无需再次确认。
+                    self._save_preferences(store, self._seed_preferences(), desired, updated_by, current)
+            if 'known_conditions' in payload:
+                current['known_conditions'] = self._clean_list(payload.get('known_conditions'), '既往档案', 20, 100)
+            self._write_overrides(store, current, updated_by)
+            store.commit()
+        return self.apply_profile_overrides(master_profile)
+
+    @staticmethod
+    def _serialize_item(row):
+        return {
+            'item_id': row['item_id'],
+            'resident_id': row['resident_id'],
+            'title': row['title'],
+            'category': row['category'],
+            'category_zh': ITEM_CATEGORIES.get(row['category'], '其他事项'),
+            'item_date': row['item_date'],
+            'note': row['note'],
+            'status': row['status'],
+            'created_by': row['created_by'],
+            'created_at': row['created_at'],
+            'updated_at': row['updated_at'],
+        }
+
+    def list_personal_items(self, as_of=None, resident_id=None):
+        target_id = str(resident_id or RESIDENT_ID).strip() or RESIDENT_ID
+        with self.store() as store:
+            if as_of:
+                rows = store.execute(
+                    '''SELECT item_id, resident_id, title, category, item_date, note, status, created_by, created_at, updated_at
+                       FROM v0_resident_personal_items
+                       WHERE resident_id=? AND item_date<=?
+                       ORDER BY item_date DESC, created_at DESC''',
+                    (target_id, as_of),
+                ).fetchall()
+            else:
+                rows = store.execute(
+                    '''SELECT item_id, resident_id, title, category, item_date, note, status, created_by, created_at, updated_at
+                       FROM v0_resident_personal_items
+                       WHERE resident_id=?
+                       ORDER BY item_date DESC, created_at DESC''',
+                    (target_id,),
+                ).fetchall()
+        items = [self._serialize_item(r) for r in rows]
+        return {'resident_id': target_id, 'as_of': as_of, 'items': items}
+
+    def merge_recent_activity_minutes(self, recent_daily, as_of):
+        start_day = (datetime.strptime(as_of, '%Y-%m-%d').date() - timedelta(days=6)).isoformat()
+        extra = {}
+        with self.store() as store:
+            if store.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='v0_activity_memory'").fetchone():
+                for row in store.execute(
+                    'SELECT occurred_at, normalized_json FROM v0_activity_memory WHERE substr(occurred_at,1,10) BETWEEN ? AND ?',
+                    (start_day, as_of),
+                ).fetchall():
+                    day = str(row['occurred_at'])[:10]
+                    try:
+                        parsed = json.loads(row['normalized_json'])
+                        if parsed.get('included_in_daily_activity_minutes'):
+                            continue
+                        mins = round(float(parsed.get('duration_minutes') or 0))
+                    except (TypeError, ValueError, json.JSONDecodeError):
+                        mins = 0
+                    if mins > 0:
+                        extra[day] = extra.get(day, 0) + mins
+            if store.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='v0_rhythm_trials'").fetchone():
+                for row in store.execute(
+                    '''SELECT t.occurred_at, t.raw_json
+                       FROM v0_rhythm_trials t
+                       JOIN v0_nursing n USING(observation_id)
+                       WHERE n.stage='confirmed' AND substr(t.occurred_at,1,10) BETWEEN ? AND ?''',
+                    (start_day, as_of),
+                ).fetchall():
+                    day = str(row['occurred_at'])[:10]
+                    try:
+                        parsed = json.loads(row['raw_json'])
+                        if parsed.get('included_in_daily_activity_minutes'):
+                            continue
+                        ms = float(parsed.get('duration_ms') or 0)
+                        mins = max(1, round(ms / 60000.0)) if ms > 0 else 0
+                    except (TypeError, ValueError, json.JSONDecodeError):
+                        mins = 0
+                    if mins > 0:
+                        extra[day] = extra.get(day, 0) + mins
+        if not extra:
+            return recent_daily
+        by_day = {row['date']: copy.deepcopy(row) for row in (recent_daily or [])}
+        for day, mins in extra.items():
+            if day in by_day:
+                by_day[day]['activity_minutes'] = int(by_day[day].get('activity_minutes') or 0) + mins
+            else:
+                by_day[day] = {'date': day, 'activity_minutes': mins}
+        return [by_day[d] for d in sorted(by_day)]
+
+    def create_personal_item(self, payload, default_date=None, resident_id=None):
+        if not isinstance(payload, dict):
+            raise WorkflowError('提交内容格式不正确', 422)
+        target_id = str(resident_id or payload.get('resident_id') or RESIDENT_ID).strip() or RESIDENT_ID
+        title = self._clean_text(payload.get('title'), '事项内容', 80)
+        category = str(payload.get('category') or 'life').strip().lower()
+        if category not in ITEM_CATEGORIES:
+            raise WorkflowError('请选择正确的事项分类', 422)
+        raw_date = str(payload.get('item_date') or default_date or latest_day()).strip()
+        try:
+            if len(raw_date) != 10 or datetime.strptime(raw_date, '%Y-%m-%d').strftime('%Y-%m-%d') != raw_date:
+                raise ValueError()
+        except ValueError:
+            raise WorkflowError('请选择正确的日期格式（YYYY-MM-DD）', 422)
+        note = self._clean_text(payload.get('note', ''), '备注', 300, allow_empty=True) or ''
+        created_by = self._clean_text(payload.get('created_by', '当班护工'), '记录人', 40) or '当班护工'
+        item_id = 'item_' + uuid.uuid4().hex[:12]
+        ts = now()
+        with self.store() as store:
+            store.execute(
+                '''INSERT INTO v0_resident_personal_items
+                   (item_id, resident_id, title, category, item_date, note, status, created_by, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?, ?)''',
+                (item_id, target_id, title, category, raw_date, note, created_by, ts, ts),
+            )
+            row = store.execute('SELECT * FROM v0_resident_personal_items WHERE item_id=?', (item_id,)).fetchone()
+            store.commit()
+        return self._serialize_item(row)
+
+    def update_personal_item(self, item_id, payload):
+        if not isinstance(payload, dict):
+            raise WorkflowError('提交内容格式不正确', 422)
+        with self.store() as store:
+            row = store.execute(
+                'SELECT * FROM v0_resident_personal_items WHERE item_id=? AND resident_id=?',
+                (item_id, RESIDENT_ID),
+            ).fetchone()
+            if not row:
+                raise WorkflowError('未找到该个人事项', 404)
+            title = row['title']
+            category = row['category']
+            item_date = row['item_date']
+            note = row['note']
+            status = row['status']
+            if 'title' in payload:
+                title = self._clean_text(payload.get('title'), '事项内容', 80)
+            if 'category' in payload:
+                category = str(payload.get('category') or '').strip().lower()
+                if category not in ITEM_CATEGORIES:
+                    raise WorkflowError('请选择正确的事项分类', 422)
+            if 'item_date' in payload:
+                raw_date = str(payload.get('item_date') or '').strip()
+                try:
+                    if len(raw_date) != 10 or datetime.strptime(raw_date, '%Y-%m-%d').strftime('%Y-%m-%d') != raw_date:
+                        raise ValueError()
+                except ValueError:
+                    raise WorkflowError('请选择正确的日期格式（YYYY-MM-DD）', 422)
+                item_date = raw_date
+            if 'note' in payload:
+                note = self._clean_text(payload.get('note', ''), '备注', 300, allow_empty=True) or ''
+            if 'status' in payload:
+                status = str(payload.get('status') or '').strip().lower()
+                if status not in {'open', 'done'}:
+                    raise WorkflowError('事项状态只能为待处理或已完成', 422)
+            ts = now()
+            store.execute(
+                '''UPDATE v0_resident_personal_items
+                   SET title=?, category=?, item_date=?, note=?, status=?, updated_at=?
+                   WHERE item_id=? AND resident_id=?''',
+                (title, category, item_date, note, status, ts, item_id, RESIDENT_ID),
+            )
+            updated = store.execute('SELECT * FROM v0_resident_personal_items WHERE item_id=?', (item_id,)).fetchone()
+            store.commit()
+        return self._serialize_item(updated)
+
+    def delete_personal_item(self, item_id, resident_id=None):
+        target_id = str(resident_id or '').strip()
+        with self.store() as store:
+            if target_id:
+                cur = store.execute(
+                    'DELETE FROM v0_resident_personal_items WHERE item_id=? AND resident_id=?',
+                    (item_id, target_id),
+                )
+            else:
+                cur = store.execute(
+                    'DELETE FROM v0_resident_personal_items WHERE item_id=?',
+                    (item_id,),
+                )
+            if cur.rowcount == 0:
+                raise WorkflowError('未找到该个人事项', 404)
+            store.commit()
+        return {'deleted': True, 'item_id': item_id}
 
     def review_fact(self, memory_id, action):
         action = str(action or '').strip().lower()

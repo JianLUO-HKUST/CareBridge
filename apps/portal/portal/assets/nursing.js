@@ -61,7 +61,7 @@ const NursingUI = (() => {
  }
 
  async function sendAgent(path, payload) {
-  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const response=await fetch(path+q(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const body=await response.json();
   if(!response.ok)throw Error(body.error || '对话请求未完成，请重试');
   return body;
@@ -117,7 +117,7 @@ const NursingUI = (() => {
     ingestSession(agPayload.active_session,list);
    } else {
     try {
-     const full=await request(`${agentBase}/${encodeURIComponent(ws.sessionId)}`);
+     const full=await request(`${agentBase}/${encodeURIComponent(ws.sessionId)}${q()}`);
      ingestSession(full,list);
     } catch {
      ingestSession(agPayload.active_session,list);
@@ -160,7 +160,7 @@ const NursingUI = (() => {
  async function switchSession(sessionId) {
   if(!sessionId || ws.submitting) return;
   try {
-   const full=await request(`${agentBase}/${encodeURIComponent(sessionId)}`);
+   const full=await request(`${agentBase}/${encodeURIComponent(sessionId)}${q()}`);
    ws.bundle=null;
    ws.mediaNotes={};
    ws.editingObsId=null;
@@ -1359,5 +1359,5 @@ const NursingUI = (() => {
   }
   if(b.dataset.memoryEvent){const event=S.memory.events.find(x=>x.memory_id===b.dataset.memoryEvent);detail('照护记忆与原始证据',block('已确认观察',esc(event.predicate+'：'+event.value))+block('原文证据',esc(event.source_excerpt))+event.sources.map(source=>block(source.module==='plantcog'?'活动摘要与参与记录':'完整原始记录',esc(source.note)+(source.capture_id?`<br><button class="text-button" data-capture-review="${source.observation_id}">回看原始录音 / 图片与修订稿</button>`:''))+block('确认来源',`${esc(source.caregiver_label)} · ${dateTime(source.confirmed_at)}<br>${originLabel(source.draft_origin)+'，护工已确认'}<br>观察发生于 ${dateTime(source.observed_at)}`)).join(''));}
  });
- return {workspace,historyView,list,compose,review,mount,memory,navigate,syncAgent,getCached:id=>cache.get(id)};
+ return {workspace,historyView,list,compose,review,mount,memory,navigate,syncAgent,pendingFactCard,getCached:id=>cache.get(id)};
 })();

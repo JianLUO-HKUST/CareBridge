@@ -23,8 +23,19 @@ def topic_key_of(fact: dict[str, Any]) -> str:
     return normalize_text(raw)
 
 
-def build_portrait(profile: dict[str, Any], facts: list[dict[str, Any]], *, as_of: str) -> dict[str, Any]:
-    """Compose portrait blocks from seed roster + confirmed facts."""
+def build_portrait(
+    profile: dict[str, Any],
+    facts: list[dict[str, Any]],
+    *,
+    as_of: str,
+    suppressed_topics: set[str] | None = None,
+) -> dict[str, Any]:
+    """Compose portrait blocks from seed roster + confirmed facts.
+
+    ``suppressed_topics`` holds normalized topic keys of seed preferences that
+    caregivers explicitly removed; they are dropped from the seed layer only.
+    """
+    suppressed = {normalize_text(t) for t in (suppressed_topics or set())}
     confirmed = facts_valid_as_of(facts, resident_id=profile.get("resident_id"), as_of=as_of, statuses={"confirmed"})
     # Prefer newest valid_from on topic collision.
     confirmed.sort(key=lambda row: (str(row.get("valid_from") or ""), str(row.get("memory_id") or "")), reverse=True)
@@ -42,7 +53,7 @@ def build_portrait(profile: dict[str, Any], facts: list[dict[str, Any]], *, as_o
 
     for text in profile.get("preferences") or []:
         label = str(text).strip()
-        if not label:
+        if not label or normalize_text(label) in suppressed:
             continue
         preferences.append({"text": label, "source": "seed", "topic_key": normalize_text(label)})
 

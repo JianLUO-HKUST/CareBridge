@@ -199,6 +199,11 @@ class PortraitProjectionTests(unittest.TestCase):
         fact_rows = [row for row in portrait["preferences"] if row.get("source") == "fact"]
         self.assertEqual(fact_rows[0]["fact_id"], "fact_hand")
 
+    def test_suppressed_seed_preferences_are_dropped(self):
+        profile = {"resident_id": "r_wang", "preferences": ["喜欢听戏曲", "喜欢晒太阳"]}
+        portrait = build_portrait(profile, [], as_of="2026-08-30", suppressed_topics={"喜欢听戏曲"})
+        self.assertEqual(portrait_preference_texts(portrait), ["喜欢晒太阳"])
+
     def test_baseline_projects_into_usual(self):
         profile = {"resident_id": "r_wang", "preferences": [], "usual": {"eating": "一般"}}
         facts = [
