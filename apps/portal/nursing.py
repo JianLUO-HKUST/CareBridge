@@ -394,7 +394,12 @@ class NursingService:
             else:
                 seed_rows.append({'text': text, 'source': 'seed', 'fact_id': None, 'topic_key': row.get('topic_key')})
         fact_rows.sort(key=lambda item: (item[0], item[1]))
-        return seed_rows + [item[2] for item in fact_rows]
+        rows = seed_rows + [item[2] for item in fact_rows]
+        # 护工手动调整过的顺序优先；没排过序的新条目（如新整理出的）按原顺序排在最后。
+        rank = {key: i for i, key in enumerate(overrides.get('preference_order') or [])}
+        if rank:
+            rows.sort(key=lambda r: rank.get(normalize_text(r['text']), len(rank)))
+        return rows
 
     def _save_preferences(self, store, seed_prefs, desired, updated_by, overrides):
         """把护工编辑后的喜好列表直接更新到画像：新增写成已确认事实，删除则让事实失效或隐藏种子条目。"""
@@ -444,6 +449,7 @@ class NursingService:
                 'review_status': self.PREF_REVIEW_MANUAL,
             })
         overrides['suppressed_seed_preferences'] = sorted(suppressed)
+        overrides['preference_order'] = [normalize_text(t) for t in kept_texts]
         overrides.pop('preferences', None)
 
     def _migrate_legacy_preferences(self, store):
@@ -1221,7 +1227,7 @@ class NursingService:
         sec_lang = self._clean_text(payload.get('secondary_language', '普通话交流顺畅'), '沟通习惯', 80, allow_empty=True) or '普通话交流顺畅'
         em_rel = self._clean_text(payload.get('emergency_relationship', ''), '家属关系', 40, allow_empty=True) or '家属'
         em_name = self._clean_text(payload.get('emergency_display_name', ''), '家属称呼', 60, allow_empty=True) or '待补充'
-        preferences = self._clean_list(payload.get('preferences', ''), '喜欢的事', 20, 80) or []
+        preferences = self._clean_list(payload.get('preferences', ''), '爱好', 40, 80) or []
         mobility_usual = self._clean_text(payload.get('mobility_usual', ''), '行动与转移', 300, allow_empty=True) or '日常行动平稳，需常规看护。'
         known_conditions = self._clean_list(payload.get('known_conditions', ''), '既往档案', 20, 100) or []
         dentition_diet = self._clean_text(payload.get('dentition_diet', ''), '饮食偏好', 200, allow_empty=True) or '普通饮食，清淡温热。'
@@ -1299,7 +1305,7 @@ class NursingService:
                 if 'emergency_display_name' in payload:
                     ec['display_name'] = self._clean_text(payload.get('emergency_display_name'), '家属称呼', 60)
                 if 'preferences' in payload:
-                    prof['preferences'] = self._clean_list(payload.get('preferences'), '喜欢的事', 20, 80)
+                    prof['preferences'] = self._clean_list(payload.get('preferences'), '爱好', 40, 80)
                 if 'mobility_usual' in payload:
                     prof.setdefault('mobility', {})['usual'] = self._clean_text(payload.get('mobility_usual'), '行动与转移', 300)
                 if 'known_conditions' in payload:
@@ -1334,7 +1340,7 @@ class NursingService:
                     if val is not None:
                         current[field] = val
             if 'preferences' in payload:
-                desired = self._clean_list(payload.get('preferences'), '她喜欢的事', 20, 80)
+                desired = self._clean_list(payload.get('preferences'), '爱好', 40, 80)
                 if desired is not None:
                     # 护工手动编辑等同一次对照护画像的更新：直接写成已确认事实，无需再次确认。
                     self._save_preferences(store, self._seed_preferences(), desired, updated_by, current)

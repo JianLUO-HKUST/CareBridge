@@ -300,8 +300,29 @@ class PreferencePortraitTests(unittest.TestCase):
         self.assertEqual(self.patch('\n'.join(remaining)), remaining)
         self.assertEqual(self.prefs(), remaining)
         self.assertEqual(self.confirmed_pref_facts(), [])
-        self.assertEqual(self.patch('\n'.join(remaining + [removed])), self.seed)
+        # 重新加回被移除的预设条目：按护工给出的顺序排在末尾，不产生新的事实。
+        self.assertEqual(self.patch('\n'.join(remaining + [removed])), remaining + [removed])
         self.assertEqual(self.confirmed_pref_facts(), [])
+
+    def test_reorder_is_persisted_without_new_facts(self):
+        self.patch('\n'.join(self.seed + ['喜欢吃桂花糕']))
+        reordered = ['喜欢吃桂花糕'] + self.seed[:-1][::-1] + [self.seed[-1]]
+        self.assertEqual(self.patch('\n'.join(reordered)), reordered)
+        self.assertEqual(self.prefs(), reordered)
+        self.assertEqual(len(self.confirmed_pref_facts()), 1)
+        # 新增条目排在末尾
+        self.assertEqual(self.patch('\n'.join(reordered + ['爱养茉莉']))[-1], '爱养茉莉')
+
+    def test_edit_single_item_replaces_it_in_place(self):
+        self.patch('\n'.join(self.seed + ['喜欢吃桂花糕']))
+        edited = list(self.seed)
+        edited[1] = '喜欢和老姐妹聊旧时家常'
+        edited.append('喜欢吃桂花糕')
+        self.assertEqual(self.patch('\n'.join(edited)), edited)
+        edited[-1] = '爱吃桂花糕和绿豆糕'
+        self.assertEqual(self.patch('\n'.join(edited)), edited)
+        values = sorted(f['value'] for f in self.confirmed_pref_facts() if not f.get('valid_to'))
+        self.assertEqual(values, sorted(['喜欢和老姐妹聊旧时家常', '爱吃桂花糕和绿豆糕']))
 
     def test_removing_manual_fact_retires_it(self):
         self.patch('\n'.join(self.seed + ['喜欢吃桂花糕']))

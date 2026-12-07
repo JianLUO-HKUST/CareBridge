@@ -71,23 +71,30 @@ function home() {
 function residentBasicTab(r, d) {
  const prefLang = r.locale_context?.preferred_spoken_language ? `${r.locale_context.preferred_spoken_language}优先` : '普通话优先';
  const prefItems = Array.isArray(r.preference_items) && r.preference_items.length ? r.preference_items : (r.preferences || []).map(text=>({text, source:'seed'}));
- const prefs = prefItems.map(x=>`<p>${icon('leaf')}<span>${esc(x.text)}${x.source==='observed'?' <em class="pref-tag">日常观察</em>':''}</span></p>`).join('') || '<p class="form-help">暂未填写，可点击右上角“编辑”补充</p>';
+ const prefs = prefItems.map((x,i)=>`<div class="pref-item" data-pref-idx="${i}">
+  <div class="pref-actions"><button type="button" class="pref-act edit" data-action="pref-edit" data-idx="${i}">${icon('edit')}<span>编辑</span></button><button type="button" class="pref-act del" data-action="pref-delete" data-idx="${i}">${icon('trash')}<span>删除</span></button></div>
+  <div class="pref-content">${icon('leaf')}<span>${esc(x.text)}${x.source==='observed'?' <em class="pref-tag">日常观察</em>':''}</span></div>
+ </div>`).join('');
+ const prefBlock = prefItems.length
+  ? `<div class="preference pref-list">${prefs}</div><p class="form-help pref-hint">${prefItems.length>5?`共 ${prefItems.length} 条，上下滑动查看更多 · `:''}长按拖动可调整顺序，向左滑可编辑或删除</p>`
+  : '<div class="preference"><p class="form-help">暂未填写，可点击右上角“手动新增”补充</p></div>';
  const conditions = (r.health_background?.known_conditions || []).map(esc).join('；') || '暂无记录';
  const ageNum = r.age ?? r.age_on_2026_08_30;
  const ageText = (ageNum !== '' && ageNum !== null && ageNum !== undefined) ? `${ageNum}岁 · ` : '';
- const likeTitle = r.sex === '男' ? '他喜欢的事' : '她喜欢的事';
  return `<div class="profile-card">
   <div class="profile-head-row">
    <div class="profile-person"><div class="avatar">${esc((r.full_name || '长').slice(0,1))}</div><div><h2>${esc(r.full_name)}</h2><p>${ageText}${esc(r.sex)} · ${esc(r.room)} ${esc(r.bed)}</p></div></div>
    ${editChip('basic')}
   </div>
   <div class="tag-row">${badge(r.care_level)}${badge(prefLang,'gray')}</div>
-  <dl class="info-grid"><dt>出生日期</dt><dd>${esc(r.birth_date || '未填写')}</dd><dt>入院日期</dt><dd>${esc(r.admission_date || '未填写')}</dd><dt>沟通习惯</dt><dd>${esc(r.locale_context?.secondary_language || '')}</dd><dt>家属联系</dt><dd>${esc(r.emergency_contact?.relationship || '')} · ${esc(r.emergency_contact?.display_name || '')}</dd></dl>
-  <div class="profile-quick-actions">
-   <button type="button" class="button secondary" data-action="add-resident-item">${icon('plus')} 补充一条记录</button>
-  </div>
+  <dl class="info-grid info-grid-2">
+   <div><dt>出生日期</dt><dd>${esc(r.birth_date || '未填写')}</dd></div>
+   <div><dt>入院日期</dt><dd>${esc(r.admission_date || '未填写')}</dd></div>
+   <div><dt>沟通习惯</dt><dd>${esc(r.locale_context?.secondary_language || '未填写')}</dd></div>
+   <div><dt>家属联系</dt><dd>${esc([r.emergency_contact?.relationship, r.emergency_contact?.display_name].filter(Boolean).join(' · ') || '未填写')}</dd></div>
+  </dl>
  </div>
- <section class="section"><div class="section-head"><h2>${likeTitle}</h2>${editChip('preferences')}</div><div class="preference">${prefs}</div></section>
+ <section class="section"><div class="section-head"><h2>爱好</h2><button type="button" class="profile-edit-btn" data-action="pref-add">${icon('plus')}<span>手动新增</span></button></div>${prefBlock}</section>
  <section class="section"><div class="section-head"><h2>日常照护要点</h2>${editChip('care')}</div><div class="list-card"><div class="list-row"><span class="row-label">行动与转移</span><p>${esc(r.mobility?.usual || '')}</p></div><div class="list-row"><span class="row-label">既往档案</span><p>${conditions}</p></div><div class="list-row"><span class="row-label">饮食偏好</span><p>${esc(r.health_background?.dentition_diet || '')}</p></div><div class="list-row"><span class="row-label">当日血压</span><p>${d?`${d.morning_sbp}/${d.morning_dbp} mmHg（早） · ${d.evening_sbp}/${d.evening_dbp} mmHg（晚）`:'未记录'}</p></div></div></section>`;
 }
 function residentTimelineItems() {
@@ -267,7 +274,7 @@ function openAddResidentSheet() {
    <label>家属关系（选填）<input name="emergency_relationship" placeholder="例如：儿子" maxlength="40"></label>
    <label>家属称呼（选填）<input name="emergency_display_name" placeholder="例如：李先生" maxlength="60"></label>
   </div>
-  <label>平时喜欢的事（选填，每行一条）<textarea name="preferences" rows="3" maxlength="1000" placeholder="例如：听戏曲、散步、养花"></textarea></label>
+  <label>平时的爱好（选填，每行一条）<textarea name="preferences" rows="3" maxlength="1000" placeholder="例如：听戏曲、散步、养花"></textarea></label>
   <label>行动与饮食备注（选填）<textarea name="mobility_usual" rows="2" maxlength="300" placeholder="例如：需助行器辅助行走，饮食偏软烂"></textarea></label>
   <p class="form-error" id="resident-form-error" role="alert"></p>
   <button class="button" type="submit">保存并添加</button>
@@ -290,10 +297,6 @@ const PROFILE_EDIT_MODULES = {
    <label>家属称呼<input name="emergency_display_name" value="${esc(r.emergency_contact?.display_name || '')}" maxlength="60" required></label>
   </div>`,
  },
- preferences: {
-  title:r=>r.sex==='男'?'编辑他喜欢的事':'编辑她喜欢的事',
-  fields:r=>`<label>每行写一条<textarea name="preferences" rows="6" maxlength="1000" placeholder="例如：听粤曲、晒太阳、看园艺">${esc((r.preferences || []).join('\n'))}</textarea></label>`,
- },
  care: {
   title:'编辑日常照护要点',
   fields:r=>`<label>行动与转移<textarea name="mobility_usual" rows="3" maxlength="300" required>${esc(r.mobility?.usual || '')}</textarea></label>
@@ -314,6 +317,140 @@ function openProfileEditSheet(module='living') {
   <button class="button" type="submit">保存修改</button>
  </form>`);
 }
+function prefTexts(r) {
+ return (Array.isArray(r.preference_items) && r.preference_items.length ? r.preference_items.map(x=>x.text) : (r.preferences || [])).map(x=>String(x).trim()).filter(Boolean);
+}
+async function savePrefs(list, okText) {
+ const rid=currentResident().resident_id || '';
+ const keepScroll=document.querySelector('.pref-list')?.scrollTop || 0;
+ try {
+  await sendJson(`/api/v0/resident/profile?as_of=${encodeURIComponent(S.day)}&resident_id=${encodeURIComponent(rid)}`, 'PATCH', {preferences:list});
+  await load();
+  const box=document.querySelector('.pref-list'); if(box) box.scrollTop=keepScroll;
+  if(okText) toast(okText);
+  return true;
+ } catch(err) { toast(err.message); render(); return false; }
+}
+function openPrefSheet(idx) {
+ const list=prefTexts(currentResident());
+ const editing=idx>=0 && idx<list.length;
+ detail(editing?'编辑爱好':'手动新增爱好', `<form id="pref-form" class="nursing-form resident-sheet-form" data-idx="${editing?idx:-1}">
+  <label>${editing?'爱好内容':'写一条爱好'}<input name="text" value="${editing?esc(list[idx]):''}" maxlength="80" placeholder="例如：听粤曲、晒太阳、看园艺" required autocomplete="off"></label>
+  <p class="form-error" id="resident-form-error" role="alert"></p>
+  <button class="button" type="submit">${editing?'保存修改':'添加'}</button>
+ </form>`);
+}
+// 爱好列表手势：向左滑出现「编辑 / 删除」，长按后上下拖动调整顺序。
+const PrefGesture = (() => {
+ const OPEN_W = 132, LONG_MS = 420, MOVE_PX = 8;
+ let st = null, openEl = null;
+ const items = () => [...document.querySelectorAll('.pref-list .pref-item')];
+ const setX = (el, x, animate) => {
+  const c = el.querySelector('.pref-content');
+  c.style.transition = animate ? 'transform .18s ease' : 'none';
+  c.style.transform = x ? `translateX(${x}px)` : '';
+  clearTimeout(el._hideT);
+  if (x) el.classList.add('revealed');
+  else el._hideT = setTimeout(() => el.classList.remove('revealed'), animate ? 200 : 0);
+ };
+ const closeOpen = () => { if (openEl) { setX(openEl, 0, true); openEl = null; } };
+ const finish = () => { if (st) { clearTimeout(st.timer); cancelAnimationFrame(st.raf); st = null; } };
+ function startDrag() {
+  st.mode = 'drag';
+  closeOpen();
+  st.box = st.el.parentElement;               // 可滚动的列表容器
+  st.rects = items().map(el => ({ top: el.offsetTop, height: el.offsetHeight }));
+  st.startScroll = st.box.scrollTop;
+  st.lastY = st.startY;
+  st.el.classList.add('dragging');
+  if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+  const tick = () => {
+   if (!st || st.mode !== 'drag') return;
+   const r = st.box.getBoundingClientRect(), edge = 36;
+   if (st.lastY < r.top + edge) st.box.scrollTop -= 7;
+   else if (st.lastY > r.bottom - edge) st.box.scrollTop += 7;
+   moveDrag(st.lastY);
+   st.raf = requestAnimationFrame(tick);
+  };
+  st.raf = requestAnimationFrame(tick);
+ }
+ function moveDrag(y) {
+  st.lastY = y;
+  // 位移 = 手指移动距离 + 列表滚动距离（都在列表内部坐标里计算）
+  const dy = y - st.startY + (st.box.scrollTop - st.startScroll), from = st.idx, rects = st.rects, h = rects[from].height;
+  st.el.style.transform = `translateY(${dy}px)`;
+  const center = rects[from].top + h / 2 + dy;
+  let to = from;
+  rects.forEach((r, i) => { if (i < from && center < r.top + r.height / 2) to = Math.min(to, i); if (i > from && center > r.top + r.height / 2) to = Math.max(to, i); });
+  st.to = to;
+  items().forEach((el, i) => {
+   if (i === from) return;
+   let shift = 0;
+   if (from < to && i > from && i <= to) shift = -h;
+   if (from > to && i < from && i >= to) shift = h;
+   el.style.transition = 'transform .15s ease';
+   el.style.transform = shift ? `translateY(${shift}px)` : '';
+  });
+ }
+ function onDown(e) {
+  const content = e.target.closest('.pref-content');
+  if (!content) { if (!e.target.closest('.pref-act')) closeOpen(); return; }
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const el = content.closest('.pref-item');
+  if (openEl && openEl !== el) closeOpen();
+  const idx = Number(el.dataset.prefIdx);
+  st = { el, content, idx, pid: e.pointerId, startX: e.clientX, startY: e.clientY, base: openEl === el ? -OPEN_W : 0, mode: 'wait', to: idx };
+  st.timer = setTimeout(() => { if (st && st.mode === 'wait') startDrag(); }, LONG_MS);
+ }
+ function onMove(e) {
+  if (!st || e.pointerId !== st.pid) return;
+  if (st.mode === 'drag') { e.preventDefault(); moveDrag(e.clientY); return; }
+  const dx = e.clientX - st.startX, dy = e.clientY - st.startY;
+  if (st.mode === 'wait') {
+   if (Math.abs(dx) < MOVE_PX && Math.abs(dy) < MOVE_PX) return;
+   clearTimeout(st.timer);
+   if (Math.abs(dx) > Math.abs(dy)) { st.mode = 'swipe'; try { st.content.setPointerCapture(e.pointerId); } catch (_) {} }
+   else { st.mode = 'scroll'; return; }
+  }
+  if (st.mode === 'swipe') setX(st.el, Math.max(-OPEN_W, Math.min(0, st.base + dx)), false);
+ }
+ function onUp(e) {
+  if (!st || e.pointerId !== st.pid) return;
+  const s = st; finish();
+  if (s.mode === 'drag') {
+   s.el.classList.remove('dragging');
+   const from = s.idx, to = s.to;
+   items().forEach(el => { el.style.transition = ''; el.style.transform = ''; });
+   if (to !== from) {
+    const list = prefTexts(currentResident());
+    const [moved] = list.splice(from, 1);
+    list.splice(to, 0, moved);
+    savePrefs(list, '顺序已调整');
+   }
+   return;
+  }
+  if (s.mode === 'swipe') {
+   const dx = e.clientX - s.startX, x = Math.max(-OPEN_W, Math.min(0, s.base + dx));
+   if (x < -OPEN_W / 2) { setX(s.el, -OPEN_W, true); openEl = s.el; } else { setX(s.el, 0, true); if (openEl === s.el) openEl = null; }
+   return;
+  }
+  if (s.mode === 'wait' && openEl === s.el) closeOpen();
+ }
+ function onCancel(e) {
+  if (!st || e.pointerId !== st.pid) return;
+  const s = st; finish();
+  if (s.mode === 'drag') { s.el.classList.remove('dragging'); items().forEach(el => { el.style.transition = ''; el.style.transform = ''; }); }
+  else if (s.mode === 'swipe') closeOpen();
+ }
+ document.addEventListener('pointerdown', onDown);
+ document.addEventListener('pointermove', onMove, { passive: false });
+ document.addEventListener('pointerup', onUp);
+ document.addEventListener('pointercancel', onCancel);
+ // 长按进入拖动后，阻止页面跟着滚动；同时屏蔽长按弹出的系统菜单。
+ document.addEventListener('touchmove', e => { if (st && st.mode === 'drag' && e.cancelable) e.preventDefault(); }, { passive: false });
+ document.addEventListener('contextmenu', e => { if (e.target.closest('.pref-item')) e.preventDefault(); });
+ return { closeOpen };
+})();
 function openAddItemSheet() {
  detail('补充一条记录', `<form id="resident-item-form" class="nursing-form resident-sheet-form">
   <label>记录内容<input name="title" placeholder="例如：女儿下午来探视，一起听了粤曲" maxlength="80" required></label>
@@ -487,6 +624,16 @@ document.addEventListener('click',async e=>{
  if(action==='add-resident') return openAddResidentSheet();
  if(action==='edit-profile') return openProfileEditSheet(b.dataset.module);
  if(action==='add-resident-item') return openAddItemSheet();
+ if(action==='pref-add') return openPrefSheet(-1);
+ if(action==='pref-edit') return openPrefSheet(Number(b.dataset.idx));
+ if(action==='pref-delete') {
+  const list=prefTexts(currentResident()), idx=Number(b.dataset.idx);
+  if(!(idx>=0 && idx<list.length)) return;
+  const [gone]=list.splice(idx,1);
+  b.disabled=true;
+  await savePrefs(list, `已删除：${gone}`);
+  return;
+ }
  if(action==='more-resident-life') { S.residentLifeLimit=(S.residentLifeLimit || 10) + 15; render(); return; }
  if(action==='collapse-resident-life') { S.residentLifeLimit=10; render(); return; }
  if(action==='timeline') {
@@ -512,6 +659,18 @@ document.addEventListener('submit', async e=>{
    toast(`已添加照护对象：${res?.resident?.full_name || fd.full_name}`);
   } catch(err) { if(errBox) errBox.textContent=err.message; else toast(err.message); }
  }
+ if(e.target.id==='pref-form') {
+  e.preventDefault();
+  const errBox=$('#resident-form-error'); if(errBox) errBox.textContent='';
+  const text=String(new FormData(e.target).get('text') || '').trim().replace(/\s+/g,' ');
+  const idx=Number(e.target.dataset.idx);
+  const list=prefTexts(currentResident());
+  if(!text) { if(errBox) errBox.textContent='请先写一条爱好'; return; }
+  if(list.some((x,i)=>i!==idx && x===text)) { if(errBox) errBox.textContent='已经有这一条了'; return; }
+  if(idx>=0 && idx<list.length) list[idx]=text; else list.push(text);
+  if(await savePrefs(list, idx>=0?'已修改':'已添加')) $('#detail-dialog')?.close();
+  return;
+ }
  if(e.target.id==='resident-profile-form') {
   e.preventDefault();
   const errBox=$('#resident-form-error'); if(errBox) errBox.textContent='';
@@ -521,7 +680,7 @@ document.addEventListener('submit', async e=>{
    await sendJson(`/api/v0/resident/profile?as_of=${encodeURIComponent(S.day)}&resident_id=${encodeURIComponent(rid)}`, 'PATCH', fd);
    $('#detail-dialog')?.close();
    await load();
-   toast('preferences' in fd ? '喜好已更新' : '基本档案已更新');
+   toast('基本档案已更新');
   } catch(err) { if(errBox) errBox.textContent=err.message; else toast(err.message); }
  }
  if(e.target.id==='resident-item-form') {

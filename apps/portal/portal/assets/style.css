@@ -250,6 +250,20 @@ svg.icon {
 .profile-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .profile-edit-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--bg); color: var(--primary-deep); font-size: 12px; font-weight: 550; padding: 6px 10px; border-radius: 999px; }
 .profile-edit-btn .icon { width: 14px; height: 14px; }
+.preference.pref-list { position: relative; padding: 0; overflow-x: hidden; overflow-y: auto; max-height: 243px; scrollbar-width: thin; }
+.pref-item { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--paper); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pref-item:last-child { border-bottom: 0; }
+.pref-content { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 10px; padding: 12px 17px; background: var(--paper); font-size: 13px; color: #4E5A6C; line-height: 1.8; touch-action: pan-y; cursor: grab; will-change: transform; }
+.pref-content .icon { width: 16px; height: 16px; color: var(--green); flex: none; margin-top: 3px; }
+.pref-actions { position: absolute; top: 0; right: 0; bottom: 0; width: 132px; display: flex; visibility: hidden; }
+.pref-item.revealed .pref-actions { visibility: visible; }
+.pref-act { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; color: #fff; font-size: 12px; font-weight: 550; }
+.pref-act .icon { width: 16px; height: 16px; }
+.pref-act.edit { background: var(--primary); }
+.pref-act.del { background: #D9534F; }
+.pref-item.dragging { z-index: 5; box-shadow: 0 8px 22px rgba(60, 40, 20, .18); border-radius: 12px; opacity: .96; transition: none !important; }
+.pref-item.dragging .pref-content { cursor: grabbing; }
+.pref-hint { margin: 8px 4px 0; font-size: 11px; color: var(--muted); }
 .pref-tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-size: 10px; font-style: normal; line-height: 1.7; vertical-align: 1px; }
 .profile-quick-actions { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .profile-person { display: flex; gap: 15px; align-items: center; min-width: 0; }
@@ -259,6 +273,9 @@ svg.icon {
 .profile-person p { color: var(--muted); font-size: 12px; margin-top: 6px; }
 .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 17px; }
 .info-grid { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.info-grid.info-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-top: 14px; padding-top: 14px; }
+.info-grid-2 > div { min-width: 0; }
+.info-grid.info-grid-2 dt { margin-bottom: 2px; }
 .info-grid dt { font-size: 11px; color: var(--muted); margin: 0; line-height: 1.6; }
 .info-grid dd { font-size: 13px; margin: 0; line-height: 1.6; min-width: 0; overflow-wrap: anywhere; }
 .preference { display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 19px; padding: 6px 17px; }
