@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 
 from portal_server import PortalData, RESIDENT_ID, create_server
-from nursing import NursingService, latest_day
+from nursing import NursingService, auto_confirm_preference_facts, latest_day
 import manage
 from pathlib import Path
 
@@ -253,6 +253,111 @@ class PortalHTTPTests(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertEqual(upd['resident']['preferences'], [])
         self.assertEqual(upd['resident']['health_background']['dentition_diet'], '软烂少盐')
+
+
+class PreferencePortraitTests(unittest.TestCase):
+    """「她喜欢的事」读取 CareMemory 画像：种子档案 + 已确认偏好事实。"""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='portal-pref-test-', dir=manage.RUNTIME_ROOT)
+        manage.prepare(Path(self.temp.name))
+        self.service = NursingService(Path(self.temp.name) / 'carememory.sqlite')
+        self.master = PortalData().master
+        self.seed = list(self.master['preferences'])
+
+    def tearDown(self):
+        self.service.close()
+        self.temp.cleanup()
+
+    def prefs(self):
+        return self.service.apply_profile_overrides(self.master)['preferences']
+
+    def patch(self, text):
+        return self.service.update_profile_overrides({'preferences': text}, self.master)['preferences']
+
+    def confirmed_pref_facts(self):
+        with self.service.store() as store:
+            return [f for f in store.load_facts() if f['fact_type'] == 'preference']
+
+    def test_initial_portrait_equals_seed_and_dataset_untouched(self):
+        self.assertEqual(self.prefs(), self.seed)
+        self.assertEqual(self.confirmed_pref_facts(), [])
+        self.assertEqual(PortalData().master['preferences'], self.seed)
+
+    def test_manual_edit_writes_confirmed_facts_without_review(self):
+        keep = self.seed[0]
+        result = self.patch('\n'.join([keep, '喜欢吃桂花糕', '傍晚想去花园走走']))
+        self.assertEqual(result, [keep, '喜欢吃桂花糕', '傍晚想去花园走走'])
+        facts = self.confirmed_pref_facts()
+        self.assertEqual(sorted(f['value'] for f in facts), ['傍晚想去花园走走', '喜欢吃桂花糕'])
+        self.assertTrue(all(f['status'] == 'confirmed' and f['review_status'] == 'manual_confirmed' for f in facts))
+        items = self.service.apply_profile_overrides(self.master)['preference_items']
+        self.assertEqual([i['source'] for i in items], ['seed', 'manual', 'manual'])
+
+    def test_removed_seed_stays_removed_and_can_be_restored(self):
+        removed = self.seed[1]
+        remaining = [x for x in self.seed if x != removed]
+        self.assertEqual(self.patch('\n'.join(remaining)), remaining)
+        self.assertEqual(self.prefs(), remaining)
+        self.assertEqual(self.confirmed_pref_facts(), [])
+        self.assertEqual(self.patch('\n'.join(remaining + [removed])), self.seed)
+        self.assertEqual(self.confirmed_pref_facts(), [])
+
+    def test_removing_manual_fact_retires_it(self):
+        self.patch('\n'.join(self.seed + ['喜欢吃桂花糕']))
+        self.assertIn('喜欢吃桂花糕', self.prefs())
+        self.assertEqual(self.patch('\n'.join(self.seed)), self.seed)
+        fact = self.confirmed_pref_facts()[0]
+        self.assertEqual(fact['valid_to'], latest_day())
+        self.assertEqual(self.patch(''), [])
+
+    def test_ai_confirmed_preference_fact_appears_in_portrait(self):
+        with self.service.store() as store:
+            store.upsert_fact({
+                'memory_id': 'fact_ai_pref', 'resident_id': RESIDENT_ID, 'predicate': '手工活动参与',
+                'value': '常在下午主动参加折纸', 'fact_type': 'preference', 'valid_from': '2026-08-20',
+                'status': 'confirmed', 'topic_key': '手工活动参与', 'relation': 'new',
+            })
+            store.commit()
+        items = self.service.apply_profile_overrides(self.master)['preference_items']
+        self.assertEqual(items[-1]['source'], 'observed')
+        self.assertEqual(items[-1]['text'], '手工活动参与')
+        kept = [i['text'] for i in items]
+        self.assertEqual(self.patch('\n'.join(kept)), kept)
+        with self.service.store() as store:
+            ai_fact = next(f for f in store.load_facts() if f['memory_id'] == 'fact_ai_pref')
+        self.assertIsNone(ai_fact['valid_to'])
+
+    def test_ai_candidate_preference_auto_confirmed_but_other_types_wait(self):
+        base = {'resident_id': RESIDENT_ID, 'valid_from': '2026-08-20', 'status': 'candidate', 'relation': 'new'}
+        with self.service.store() as store:
+            store.upsert_fact({**base, 'memory_id': 'cand_pref', 'predicate': '园艺偏好', 'value': '喜欢给茉莉浇水', 'fact_type': 'preference', 'topic_key': '园艺偏好'})
+            store.upsert_fact({**base, 'memory_id': 'cand_routine', 'predicate': '午睡', 'value': '午饭后小睡半小时', 'fact_type': 'routine', 'topic_key': '午睡'})
+            store.commit()
+            self.assertEqual(auto_confirm_preference_facts(store), 1)
+            facts = {f['memory_id']: f for f in store.load_facts()}
+        self.assertEqual((facts['cand_pref']['status'], facts['cand_pref']['review_status']), ('confirmed', 'auto_confirmed'))
+        self.assertEqual(facts['cand_routine']['status'], 'candidate')
+        items = self.service.apply_profile_overrides(self.master)['preference_items']
+        self.assertEqual(items[-1]['source'], 'observed')
+        pending_ids = {f['memory_id'] for f in self.service.insights('2026-08-30')['pending_facts']}
+        self.assertEqual(pending_ids, {'cand_routine'})
+
+    def test_legacy_override_preferences_are_migrated(self):
+        with self.service.store() as store:
+            self.service._write_overrides(store, {'room': '旧房间', 'preferences': ['旧版手填喜好']}, '护工')
+            store.commit()
+            self.service._migrate_legacy_preferences(store)
+        self.assertEqual(self.prefs(), ['旧版手填喜好'])
+        with self.service.store() as store:
+            overrides, _, _ = self.service._read_overrides(store)
+        self.assertNotIn('preferences', overrides)
+        self.assertEqual(overrides['room'], '旧房间')
+
+    def test_resident_profile_helper_uses_portrait(self):
+        self.patch('只留这一条')
+        with self.service.store() as store:
+            self.assertEqual(self.service._resident_profile(store)['preferences'], ['只留这一条'])
 
 
 if __name__ == '__main__':

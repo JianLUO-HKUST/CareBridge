@@ -20,7 +20,7 @@ sys.path.insert(0, str(PORTAL_DIR))
 
 import manage
 import paths
-from nursing import RESIDENT_ID, SCHEMA as NURSING_SCHEMA
+from nursing import RESIDENT_ID, SCHEMA as NURSING_SCHEMA, auto_confirm_preference_facts
 
 sys.path.insert(0, str(paths.CAREMEMORY_DIR / 'src'))
 from carememory.deepseek import DeepSeekChatClient, DeepSeekConfig
@@ -285,18 +285,74 @@ def rebuild_daily_states_and_consolidate(store: MemoryStore, client: DeepSeekCha
     profiles = store.load_residents(as_of=as_of)
     observations = store.load_intakes()
     pipeline = LLMPipeline(client, store=store)
-    manifest = {'stages': {}}
-    print('[backfill] 正在调用 DeepSeek 巩固长期事实与候选发现（run_facts）…', flush=True)
-    pipeline.run_facts(profiles, observations, all_events, run_dir, manifest, resume=False)
+    manifest = _load_manifest(run_dir)
+    consolidate_facts_windowed(store, pipeline, run_dir, manifest, end=as_of)
     facts = store.load_facts()
-    print(f'[backfill] 长期事实/候选巩固完成：{len(facts)} 条。正在生成跨日趋势与当班建议（run_reflect）…', flush=True)
+    print(f'[backfill] 正在生成跨日趋势与当班建议（run_reflect）…', flush=True)
     pipeline.run_reflect(profiles, observations, all_events, facts, run_dir, manifest, resume=False)
     store.commit()
 
 
+def _load_manifest(run_dir: Path) -> dict:
+    path = run_dir / 'run_manifest.json'
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding='utf-8'))
+            if isinstance(data, dict):
+                data.setdefault('stages', {})
+                return data
+        except json.JSONDecodeError:
+            pass
+    return {'stages': {}}
+
+
+def reset_fact_candidates(store: MemoryStore, run_dir: Path) -> None:
+    facts = store.load_facts()
+    keep = [f for f in facts if f.get('status') not in {'candidate', 'contested'}]
+    store.replace_facts_and_clusters(keep, store.load_fact_clusters())
+    store.commit()
+    (run_dir / 'llm_fact_window_state.json').write_text('{}\n', encoding='utf-8')
+    print(f'[backfill] 已清除 {len(facts) - len(keep)} 条未确认的候选事实，并重置长期习惯整理进度。', flush=True)
+
+
+def consolidate_facts_windowed(store: MemoryStore, pipeline: LLMPipeline, run_dir: Path, manifest: dict, *, end: str) -> None:
+    """按 12 天一个窗口从最早事件推进到 end，逐窗巩固长期事实。
+
+    run_facts 以传入事件里最晚的日期作为截止日、首次只看 12 天，所以必须分批喂入事件，
+    否则晚于 end 的零星新记录会让历史窗口永远不满足“≥2 天、跨度 ≥3 天”而被跳过。
+    resume=True 保留库里已有事实（含护工手动写入的偏好），并沿用窗口进度，可重复执行。
+    """
+    from carememory.llm_pipeline import FIRST_WINDOW_MAX_DAYS
+
+    all_events = [e for e in store.load_events() if e.get('resident_id') == RESIDENT_ID and str(e.get('occurred_at') or '')[:10] <= end]
+    if not all_events:
+        return
+    days = sorted({str(e['occurred_at'])[:10] for e in all_events})
+    first, last = datetime.fromisoformat(days[0]).date(), datetime.fromisoformat(min(days[-1], end)).date()
+    cutoffs = []
+    cursor = first + timedelta(days=FIRST_WINDOW_MAX_DAYS - 1)
+    while cursor < last:
+        cutoffs.append(cursor.isoformat())
+        cursor += timedelta(days=FIRST_WINDOW_MAX_DAYS)
+    cutoffs.append(last.isoformat())
+    profiles = store.load_residents(as_of=end)
+    observations = store.load_intakes()
+    total_confirmed = 0
+    for idx, cutoff in enumerate(cutoffs, 1):
+        window_events = [e for e in all_events if str(e['occurred_at'])[:10] <= cutoff]
+        print(f'[backfill] 长期习惯整理 {idx}/{len(cutoffs)}：截至 {cutoff}（{len(window_events)} 条事件）…', flush=True)
+        pipeline.run_facts(profiles, observations, window_events, run_dir, manifest, resume=True)
+        total_confirmed += auto_confirm_preference_facts(store)
+    facts = [f for f in store.load_facts() if f.get('resident_id') == RESIDENT_ID]
+    pref = sum(1 for f in facts if f.get('fact_type') == 'preference' and f.get('status') == 'confirmed')
+    print(f'[backfill] 长期事实共 {len(facts)} 条（已生效偏好 {pref} 条，本次自动生效 {total_confirmed} 条）。', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description='使用 DeepSeek 回填 6-8 月园艺/节奏/护理观察到运行态 CareMemory')
-    parser.add_argument('--as-of', default='2026-08-30', help='趋势与建议巩固的目标日期（默认 2026-08-30）')
+    parser.add_argument('--as-of', default='2026-08-30', help='长期事实、趋势与建议巩固的截止日期（默认 2026-08-30）')
+    parser.add_argument('--facts-only', action='store_true', help='只按窗口补跑长期事实（偏好等），不重新回填事件与趋势')
+    parser.add_argument('--reset-fact-candidates', action='store_true', help='补跑前清掉 AI 生成、尚未确认的候选事实并重置窗口进度（保留已生效事实与手动偏好）')
     args = parser.parse_args()
 
     runtime_dir = paths.runtime_dir()
@@ -311,6 +367,13 @@ def main():
     try:
         store.conn.executescript(NURSING_SCHEMA)
         store.conn.executescript(AUX_SCHEMA)
+        if args.facts_only:
+            run_dir = runtime_dir / 'carememory-pipeline'
+            run_dir.mkdir(parents=True, exist_ok=True)
+            if args.reset_fact_candidates:
+                reset_fact_candidates(store, run_dir)
+            consolidate_facts_windowed(store, LLMPipeline(client, store=store), run_dir, _load_manifest(run_dir), end=args.as_of)
+            return
         profiles = store.load_residents()
         display_name = (profiles[0].get('form_of_address') or profiles[0].get('full_name') or '王奶奶') if profiles else '王奶奶'
 

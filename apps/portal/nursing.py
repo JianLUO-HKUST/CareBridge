@@ -13,6 +13,7 @@ import os
 import re
 import sqlite3
 import sys
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -29,6 +30,8 @@ ROOT = paths.PORTAL_ROOT
 SOURCE = paths.CAREMEMORY_DIR
 sys.path.insert(0, str(SOURCE / 'src'))
 from carememory.deepseek import DeepSeekChatClient, DeepSeekConfig
+from carememory.fact_cluster import normalize_text
+from carememory.portrait import build_portrait
 from carememory.fact_review import (
     apply_confirm,
     apply_reject,
@@ -110,6 +113,35 @@ def now():
 
 def latest_day():
     return datetime.now(SHANGHAI).date().isoformat()
+
+
+AUTO_CONFIRM_FACT_TYPES = {'preference'}
+AUTO_CONFIRM_REVIEW_STATUS = 'auto_confirmed'
+
+
+def auto_confirm_preference_facts(store):
+    """AI 整理出的偏好类长期事实直接生效（产品决定：偏好无需护工逐条确认），其余类型仍保持候选待确认。"""
+    facts = store.load_facts()
+    clusters = store.load_fact_clusters()
+    confirmed = 0
+    for fact in facts:
+        if fact.get('resident_id') != RESIDENT_ID or fact.get('fact_type') not in AUTO_CONFIRM_FACT_TYPES or fact.get('status') != 'candidate':
+            continue
+        old_id = fact.get('supersedes')
+        if fact.get('relation') == 'supersedes' and old_id and find_by(facts, 'memory_id', old_id):
+            ok, _ = apply_supersede_rows(facts, clusters, old_id, fact['memory_id'])
+        else:
+            ok, _ = apply_confirm(facts, clusters, fact['memory_id'])
+        if ok:
+            fact['review_status'] = AUTO_CONFIRM_REVIEW_STATUS
+            confirmed += 1
+    if confirmed:
+        for fact in facts:
+            store.upsert_fact(fact)
+        for cluster in clusters:
+            store.upsert_fact_cluster(cluster)
+        store.commit()
+    return confirmed
 
 
 class WorkflowError(ValueError):
@@ -203,6 +235,7 @@ class NursingService:
             # A stopped extraction never silently becomes a successful draft.
             store.execute("UPDATE v0_nursing SET stage='extraction_failed',error_code='interrupted',revision=revision+1,updated_at=? WHERE stage='extracting'", (now(),))
             store.commit()
+            self._migrate_legacy_preferences(store)
 
     @contextmanager
     def store(self):
@@ -272,17 +305,155 @@ class NursingService:
 
     def _resident_profile(self, store):
         residents = store.load_residents()
-        for person in residents:
-            if person.get('resident_id') == RESIDENT_ID:
-                return person
-        return residents[0] if residents else {
-            'resident_id': RESIDENT_ID,
-            'full_name': '王桂芳',
-            'form_of_address': '王奶奶',
-            'room': '207',
-            'bed': 'A',
-            'preferences': [],
-        }
+        person = None
+        for item in residents:
+            if item.get('resident_id') == RESIDENT_ID:
+                person = item
+                break
+        if person is None:
+            person = residents[0] if residents else {
+                'resident_id': RESIDENT_ID,
+                'full_name': '王桂芳',
+                'form_of_address': '王奶奶',
+                'room': '207',
+                'bed': 'A',
+                'preferences': [],
+            }
+        if person.get('resident_id') == RESIDENT_ID:
+            person = dict(person)
+            rows = self._preference_rows(store, self._seed_preferences(), self._read_overrides(store)[0])
+            person['preferences'] = [r['text'] for r in rows]
+        return person
+
+    # ---- 长者画像：喜好（种子档案 + 已确认的偏好事实） ----
+    PREF_REVIEW_MANUAL = 'manual_confirmed'
+    _seed_preferences_cache = None
+
+    def _seed_preferences(self):
+        """种子档案里的喜好（静态基准数据，只读）；与档案页展示的 resident_master 保持同一来源。"""
+        if self._seed_preferences_cache is None:
+            path = paths.dataset_source_dir() / '01_core_profile/resident_master.json'
+            data = json.loads(path.read_text(encoding='utf-8'))
+            self._seed_preferences_cache = [str(x).strip() for x in (data.get('preferences') or []) if str(x).strip()]
+        return list(self._seed_preferences_cache)
+
+    @staticmethod
+    def _read_overrides(store):
+        row = store.execute(
+            'SELECT overrides_json, updated_by, updated_at FROM v0_resident_profile_overrides WHERE resident_id=?',
+            (RESIDENT_ID,),
+        ).fetchone()
+        if not row:
+            return {}, None, None
+        try:
+            data = json.loads(row['overrides_json'])
+        except (TypeError, json.JSONDecodeError):
+            data = {}
+        return (data if isinstance(data, dict) else {}), row['updated_by'], row['updated_at']
+
+    @staticmethod
+    def _write_overrides(store, overrides, updated_by):
+        store.execute(
+            '''INSERT INTO v0_resident_profile_overrides(resident_id, overrides_json, updated_by, updated_at)
+               VALUES (?, ?, ?, ?)
+               ON CONFLICT(resident_id) DO UPDATE SET
+                 overrides_json=excluded.overrides_json,
+                 updated_by=excluded.updated_by,
+                 updated_at=excluded.updated_at''',
+            (RESIDENT_ID, json.dumps(overrides, ensure_ascii=False), updated_by or '当班护工', now()),
+        )
+
+    def _preference_rows(self, store, seed_prefs, overrides):
+        """画像里的喜好：种子档案（去掉被移除的）+ 已确认且仍有效的偏好事实。"""
+        suppressed = set(overrides.get('suppressed_seed_preferences') or [])
+        facts = [f for f in store.load_facts() if f.get('resident_id') == RESIDENT_ID]
+        by_id = {f['memory_id']: f for f in facts}
+        portrait = build_portrait(
+            {'resident_id': RESIDENT_ID, 'preferences': list(seed_prefs or [])},
+            facts,
+            as_of=latest_day(),
+            suppressed_topics=suppressed,
+        )
+        seed_rows, fact_rows = [], []
+        for row in portrait.get('preferences') or []:
+            text = str(row.get('text') or '').strip()
+            if not text:
+                continue
+            if row.get('source') == 'fact':
+                fact = by_id.get(row.get('fact_id')) or {}
+                manual = fact.get('review_status') == self.PREF_REVIEW_MANUAL
+                if manual and str(fact.get('value') or '').strip():
+                    text = str(fact['value']).strip()
+                elif not manual and str(fact.get('predicate') or '').strip():
+                    text = str(fact['predicate']).strip()
+                fact_rows.append((
+                    str(fact.get('valid_from') or ''),
+                    str(fact.get('memory_id') or ''),
+                    {'text': text, 'source': 'manual' if manual else 'observed', 'fact_id': fact.get('memory_id'), 'topic_key': row.get('topic_key')},
+                ))
+            else:
+                seed_rows.append({'text': text, 'source': 'seed', 'fact_id': None, 'topic_key': row.get('topic_key')})
+        fact_rows.sort(key=lambda item: (item[0], item[1]))
+        return seed_rows + [item[2] for item in fact_rows]
+
+    def _save_preferences(self, store, seed_prefs, desired, updated_by, overrides):
+        """把护工编辑后的喜好列表直接更新到画像：新增写成已确认事实，删除则让事实失效或隐藏种子条目。"""
+        seed_prefs = list(seed_prefs or [])
+        kept_texts, seen = [], set()
+        for text in desired or []:
+            key = normalize_text(text)
+            if key and key not in seen:
+                seen.add(key)
+                kept_texts.append(text)
+        current = {normalize_text(r['text']): r for r in self._preference_rows(store, seed_prefs, overrides)}
+        seed_topics = {normalize_text(s) for s in seed_prefs}
+        suppressed = set(overrides.get('suppressed_seed_preferences') or [])
+        today = latest_day()
+        for key, row in current.items():
+            if key in seen:
+                continue
+            if row['source'] == 'seed':
+                suppressed.add(key)
+            else:
+                store.execute('UPDATE facts SET valid_to=? WHERE memory_id=?', (today, row['fact_id']))
+                if row.get('topic_key') in seed_topics:
+                    suppressed.add(row['topic_key'])
+        for idx, text in enumerate(kept_texts):
+            key = normalize_text(text)
+            if key in current:
+                continue
+            if key in seed_topics and key in suppressed:
+                suppressed.discard(key)
+                continue
+            store.upsert_fact({
+                'memory_id': f'pref_{time.time_ns()}_{idx:02d}',
+                'resident_id': RESIDENT_ID,
+                'predicate': '个人喜好',
+                'value': text,
+                'fact_type': 'preference',
+                'valid_from': today,
+                'valid_to': None,
+                'support_count': 1,
+                'confidence': 1.0,
+                'relation': 'new',
+                'status': 'confirmed',
+                'as_of': today,
+                'cluster_id': None,
+                'topic_key': key,
+                'supersedes': None,
+                'review_status': self.PREF_REVIEW_MANUAL,
+            })
+        overrides['suppressed_seed_preferences'] = sorted(suppressed)
+        overrides.pop('preferences', None)
+
+    def _migrate_legacy_preferences(self, store):
+        overrides, updated_by, _ = self._read_overrides(store)
+        legacy = overrides.get('preferences')
+        if not isinstance(legacy, list):
+            return
+        self._save_preferences(store, self._seed_preferences(), [str(x) for x in legacy], updated_by, overrides)
+        self._write_overrides(store, overrides, updated_by)
+        store.commit()
 
     @staticmethod
     def _row(store, observation_id):
@@ -676,6 +847,7 @@ class NursingService:
                 observations=observations,
                 run_dir=self.pipeline_dir,
             )
+            auto_confirm_preference_facts(store)
             pipeline.reflect_for_day(
                 as_of=as_of,
                 profiles=profiles,
@@ -931,17 +1103,11 @@ class NursingService:
     def apply_profile_overrides(self, master_profile):
         merged = copy.deepcopy(master_profile)
         with self.store() as store:
-            row = store.execute(
-                'SELECT overrides_json, updated_by, updated_at FROM v0_resident_profile_overrides WHERE resident_id=?',
-                (RESIDENT_ID,),
-            ).fetchone()
-        if not row:
-            return merged
-        try:
-            overrides = json.loads(row['overrides_json'])
-        except (TypeError, json.JSONDecodeError):
-            return merged
-        if not isinstance(overrides, dict):
+            overrides, updated_by, updated_at = self._read_overrides(store)
+            pref_rows = self._preference_rows(store, self._seed_preferences(), overrides)
+        merged['preferences'] = [r['text'] for r in pref_rows]
+        merged['preference_items'] = [{'text': r['text'], 'source': r['source']} for r in pref_rows]
+        if updated_at is None:
             return merged
         for key in ('room', 'bed', 'care_level'):
             if overrides.get(key):
@@ -956,8 +1122,6 @@ class NursingService:
             contact['relationship'] = overrides['emergency_relationship']
         if overrides.get('emergency_display_name'):
             contact['display_name'] = overrides['emergency_display_name']
-        if 'preferences' in overrides and isinstance(overrides['preferences'], list):
-            merged['preferences'] = overrides['preferences']
         mobility = merged.setdefault('mobility', {})
         if overrides.get('mobility_usual'):
             mobility['usual'] = overrides['mobility_usual']
@@ -966,8 +1130,8 @@ class NursingService:
             health['known_conditions'] = overrides['known_conditions']
         if overrides.get('dentition_diet'):
             health['dentition_diet'] = overrides['dentition_diet']
-        merged['profile_updated_by'] = row['updated_by']
-        merged['profile_updated_at'] = row['updated_at']
+        merged['profile_updated_by'] = updated_by
+        merged['profile_updated_at'] = updated_at
         return merged
 
     @staticmethod
@@ -1152,16 +1316,7 @@ class NursingService:
             prof['age'] = self._calc_age(prof.get('birth_date'), prof.get('age'))
             return prof
         with self.store() as store:
-            row = store.execute(
-                'SELECT overrides_json FROM v0_resident_profile_overrides WHERE resident_id=?',
-                (RESIDENT_ID,),
-            ).fetchone()
-            current = {}
-            if row:
-                try:
-                    current = json.loads(row['overrides_json']) or {}
-                except (TypeError, json.JSONDecodeError):
-                    current = {}
+            current, _, _ = self._read_overrides(store)
             text_fields = [
                 ('room', '房间', 60),
                 ('bed', '床位', 40),
@@ -1179,19 +1334,13 @@ class NursingService:
                     if val is not None:
                         current[field] = val
             if 'preferences' in payload:
-                current['preferences'] = self._clean_list(payload.get('preferences'), '她喜欢的事', 20, 80)
+                desired = self._clean_list(payload.get('preferences'), '她喜欢的事', 20, 80)
+                if desired is not None:
+                    # 护工手动编辑等同一次对照护画像的更新：直接写成已确认事实，无需再次确认。
+                    self._save_preferences(store, self._seed_preferences(), desired, updated_by, current)
             if 'known_conditions' in payload:
                 current['known_conditions'] = self._clean_list(payload.get('known_conditions'), '既往档案', 20, 100)
-            ts = now()
-            store.execute(
-                '''INSERT INTO v0_resident_profile_overrides(resident_id, overrides_json, updated_by, updated_at)
-                   VALUES (?, ?, ?, ?)
-                   ON CONFLICT(resident_id) DO UPDATE SET
-                     overrides_json=excluded.overrides_json,
-                     updated_by=excluded.updated_by,
-                     updated_at=excluded.updated_at''',
-                (RESIDENT_ID, json.dumps(current, ensure_ascii=False), updated_by, ts),
-            )
+            self._write_overrides(store, current, updated_by)
             store.commit()
         return self.apply_profile_overrides(master_profile)
 

@@ -70,7 +70,8 @@ function home() {
 }
 function residentBasicTab(r, d) {
  const prefLang = r.locale_context?.preferred_spoken_language ? `${r.locale_context.preferred_spoken_language}优先` : '普通话优先';
- const prefs = (r.preferences || []).map(x=>`<p>${icon('leaf')}<span>${esc(x)}</span></p>`).join('') || '<p class="form-help">暂未填写，可点击右上角“编辑”补充</p>';
+ const prefItems = Array.isArray(r.preference_items) && r.preference_items.length ? r.preference_items : (r.preferences || []).map(text=>({text, source:'seed'}));
+ const prefs = prefItems.map(x=>`<p>${icon('leaf')}<span>${esc(x.text)}${x.source==='observed'?' <em class="pref-tag">日常观察</em>':''}</span></p>`).join('') || '<p class="form-help">暂未填写，可点击右上角“编辑”补充</p>';
  const conditions = (r.health_background?.known_conditions || []).map(esc).join('；') || '暂无记录';
  const ageNum = r.age ?? r.age_on_2026_08_30;
  const ageText = (ageNum !== '' && ageNum !== null && ageNum !== undefined) ? `${ageNum}岁 · ` : '';
@@ -520,7 +521,7 @@ document.addEventListener('submit', async e=>{
    await sendJson(`/api/v0/resident/profile?as_of=${encodeURIComponent(S.day)}&resident_id=${encodeURIComponent(rid)}`, 'PATCH', fd);
    $('#detail-dialog')?.close();
    await load();
-   toast('基本档案已更新');
+   toast('preferences' in fd ? '喜好已更新' : '基本档案已更新');
   } catch(err) { if(errBox) errBox.textContent=err.message; else toast(err.message); }
  }
  if(e.target.id==='resident-item-form') {
