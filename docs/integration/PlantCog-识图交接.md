@@ -1,11 +1,12 @@
 # PlantCog 识图与听写交接
 
-日期：2026-12-05  
+日期：2026-12-05，2026-12-07 更新  
 分支：`chengwen/plantcog-vision`  
-基线：`feat_cyb_1`（`0d7d75e`）  
+原先基线：`feat_cyb_1` 的 `0d7d75e`  
+2026-12-07 已并入：`feat_cyb_1` 当时的最新提交 `2202c24`  
 仓库：https://github.com/JianLUO-HKUST/CareBridge/tree/chengwen/plantcog-vision
 
-`feat_cyb_1` 没有被修改。园艺模块自己的仓库 `ChengwenE/plantcog` 的 `main` 已单独把示例模型改成 `gpt-6.2-sol`（`8c7f8c1`）。密钥只留在各自的本地 `.env`，提交里不含 Key。
+`feat_cyb_1` 和 `main` 都没有被改写。是把 `feat_cyb_1` 合并进本分支，不是把本分支合并回去。园艺模块自己的仓库 `ChengwenE/plantcog` 的 `main` 已单独把示例模型改成 `gpt-6.2-sol`（`8c7f8c1`）。密钥只留在各自的本地 `.env`，提交里不含 Key。
 
 ## 结论
 
@@ -14,6 +15,14 @@
 本分支在仓库根目录 `.env` 配好之后，`python apps/portal/launch.py` 会把识图变量和讯飞三项传给 PlantCog（默认 `:8762`）。识图缺 Key 或 Base URL 时仍走 mock。讯飞缺任一项时园艺语音不启用。`SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY` 都有值时，也只传给园艺进程；缺一项就继续只用本机 JSON。平台可以离线启动。
 
 护理记录里的录音仍走本机 Whisper，不改成讯飞。
+
+## 2026-12-07 已并入 feat_cyb_1 最新版
+
+本分支原先基于 `feat_cyb_1` 的 `0d7d75e`。2026-12-07 把该分支当时的最新提交 `2202c24`（老人爱好界面优化）合并进来，合并提交是 `5943912`。要同时使用园艺接通和老人档案，拉 `chengwen/plantcog-vision`。只拉 `feat_cyb_1` 时，没有这次的识图、讯飞传入，也没有可选 Supabase。
+
+从 `feat_cyb_1` 带入的是 12 月 7 日的护理与档案改动：CareMemory 数据生成、AI 摘要、老人爱好接入和界面。记录在 `docs/changes/2026-12-07_1.md` 到 `2026-12-07_11.md`。园艺 Supabase 的记录原来也叫 `2026-12-07_1.md`，合并时改放到 `docs/changes/2026-12-07_12.md`，避免盖掉老人档案那一份。
+
+这次合并没有改启动器把识图、讯飞和 Supabase 传给园艺进程的方式，门户等待仍是 120 秒。老人档案、爱好和护理记录走 CareMemory 与本机 SQLite，不写入 PlantCog 的 Supabase。
 
 ## 原因
 
@@ -165,4 +174,4 @@ Mock 结果的 `provider` 是 `mock`，没有 `visual_findings`。候选说明�
 - 没配 `AI_API_KEY` 或 `AI_API_BASE_URL` 时，整合版继续 mock。这是故意保留的离线路径。
 - 讯飞三项缺任一，园艺语音保持关闭。前端在健康检查看到未配置时，会退回浏览器自带识别。
 - 多模态护理入口里的照片识别仍是本机 OCR（RapidOCR）。那条链路不走 PlantCog 的植物对比接口。
-- 本分支没有合并回 `feat_cyb_1` 或 `main`。
+- 本分支已经包含 `feat_cyb_1` 的 `2202c24`，但没有合并回 `feat_cyb_1` 或 `main`。对方分支上的人要看到识图、讯飞和 Supabase，需要改拉 `chengwen/plantcog-vision`。
