@@ -132,4 +132,34 @@ class LoopTests(unittest.TestCase):
         self.assertEqual(row['tasks'],[])
 
 
+class BackfilledActivityProjectionTests(unittest.TestCase):
+    """回填格式的园艺记录（normalized_json 无 event_ids）也必须能投影并通过校验。"""
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='loop-backfill-test-', dir=manage.RUNTIME_ROOT)
+        self.addCleanup(self.temp.cleanup)
+        manage.prepare(Path(self.temp.name))
+        self.service = NursingService(Path(self.temp.name) / 'carememory.sqlite')
+        self.addCleanup(self.service.close)
+        self.loop = CareLoop(self.service, PortalData().master, 0, 0)
+
+    def test_backfilled_session_gets_event_ids_and_validates(self):
+        day = latest_day()
+        row = self.service.create(dict(resident_id=RESIDENT_ID, observed_at=now(), note='【隔离测试】观察薄荷', caregiver_label='测试护工', idempotency_key=str(uuid.uuid4()), generate_draft=False))
+        row = self.service.save_draft(row['observation_id'], row['revision'], [dict(category='activity', predicate='活动观察', value='观察薄荷', source_excerpt='观察薄荷')])
+        self.service.confirm(row['observation_id'], row['revision'])
+        event_id = self.service.memory(day)['events'][0]['memory_id']
+        # 模拟回填写入：normalized_json 不含 event_ids，只有 event_ids_json 列有值。
+        normalized = {'activity_id': 'GA-TEST-001', 'plant_name': '薄荷', 'duration_minutes': 5, 'included_in_daily_activity_minutes': True, 'occurred_at': now(), 'participation_summary': '回填测试'}
+        with self.service.store() as store:
+            ts = now()
+            store.execute('INSERT INTO v0_activity_memory(observation_id,activity_id,source_activity_id,source_ref,content_hash,raw_json,normalized_json,event_ids_json,actor,occurred_at,confirmed_at,imported_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                          (row['observation_id'], 'GA-TEST-001', 'GA-TEST-001', 'backfill:test', 'hash', '{}', json.dumps(normalized, ensure_ascii=False), json.dumps([event_id]), '值班护工', ts, ts, ts))
+            store.commit()
+        projection, _ = self.loop.memory_projection(day)
+        self.assertEqual(projection['session_support'][-1]['event_ids'], [event_id])
+        tasks = [dict(type=t, time=tm, title='观察薄荷', detail='坐姿观察，5分钟', risk='留意疲劳', reason='根据已确认的活动观察安排', evidenceIds=[event_id], feedbackIds=[], module=m, durationMinutes=5 if m else None)
+                 for t, tm, m in [('身体活动', '10:00', 'plantcog'), ('状态观察', '08:30', None), ('情绪陪伴', '14:00', None)]]
+        self.assertEqual(len(self.loop.validate_tasks(tasks, {'careMemory': projection})), 3)
+
+
 if __name__ == '__main__': unittest.main()

@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 import threading
+import traceback
 import urllib.error
 import urllib.request
 import uuid
@@ -134,16 +135,25 @@ class CareLoop:
                      'statement':e['predicate']+'：'+e['value'], 'source_excerpt':e['source_excerpt'],
                      'source_refs':[s['source_ref'] for s in e['sources']]} for e in memory['events']]
         with self.nursing.store() as store:
-            sessions = [json.loads(r[0]) for r in store.execute('SELECT normalized_json FROM v0_activity_memory WHERE substr(occurred_at,1,10)<=? ORDER BY occurred_at,activity_id', (day,))]
+            # 历史回填的园艺记录 normalized_json 不含 event_ids，用 event_ids_json 列补齐，保证校验可以识别。
+            sessions = []
+            for r in store.execute('SELECT normalized_json,event_ids_json FROM v0_activity_memory WHERE substr(occurred_at,1,10)<=? ORDER BY occurred_at,activity_id', (day,)):
+                session = json.loads(r[0])
+                if 'event_ids' not in session:
+                    session['event_ids'] = json.loads(r[1]) if r[1] else []
+                sessions.append(session)
             exists=store.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='v0_rhythm_trials'").fetchone()
-            training=[json.loads(r[0]) for r in store.execute("SELECT t.raw_json FROM v0_rhythm_trials t JOIN v0_nursing n USING(observation_id) WHERE n.stage='confirmed' AND substr(t.occurred_at,1,10)<=? ORDER BY t.occurred_at",(day,))] if exists else []
+            # 历史回填的训练记录只有精简字段（无 phase_code/started_at/ended_at），用 occurred_at 兜底，避免整份计划无法生成。
+            training=[{**json.loads(r[0]),'_occurred_at':r[1]} for r in store.execute("SELECT t.raw_json,t.occurred_at FROM v0_rhythm_trials t JOIN v0_nursing n USING(observation_id) WHERE n.stage='confirmed' AND substr(t.occurred_at,1,10)<=? ORDER BY t.occurred_at",(day,))] if exists else []
         # Plan from the caregiver-confirmed interpretation, never silently override
         # an edited observation with the original camera metric snapshot.
         reviewed_training=[]
         for trial in training[-10:]:
             source='rhythm:trial:'+trial['trial_id']
             linked=[e for e in evidence if source in e['source_refs']]
-            if linked:reviewed_training.append({'trial_id':trial['trial_id'],'phase_code':trial['phase_code'],'started_at':trial['started_at'],'ended_at':trial['ended_at'],'source_ref':source,'evidenceIds':[e['memory_id'] for e in linked],'confirmed_observations':[e['statement'] for e in linked]})
+            if linked:
+                occurred=trial.get('_occurred_at')
+                reviewed_training.append({'trial_id':trial['trial_id'],'phase_code':trial.get('phase_code'),'started_at':trial.get('started_at') or occurred,'ended_at':trial.get('ended_at') or occurred,'source_ref':source,'evidenceIds':[e['memory_id'] for e in linked],'confirmed_observations':[e['statement'] for e in linked]})
         projection = {'evidence_events':evidence, 'session_support':sessions, 'training_results':reviewed_training,
                       'activityTolerance':self.master['usual']['activity'],
                       'cognitiveTraining':'本次园艺支持情况和已确认的节奏训练表现只用于日常任务建议，不是认知诊断；准确率为0–100百分数，时间偏差是相对本轮首拍的平均绝对延迟。',
@@ -198,7 +208,7 @@ class CareLoop:
                 garden.append(t)
         if not garden: raise WorkflowError('本轮闭环需至少一项标记为园艺共护的任务',422)
         sessions = context['careMemory']['session_support']
-        if sessions and not any(set(sessions[-1]['event_ids']) & set(t['evidenceIds']) for t in garden):
+        if sessions and not any(set(sessions[-1].get('event_ids', [])) & set(t['evidenceIds']) for t in garden):
             raise WorkflowError('下一轮园艺计划尚未引用最新活动证据，请重新核对',422)
         return tasks
 
@@ -212,6 +222,9 @@ class CareLoop:
             for index,t in enumerate(tasks): t.update(id=f'{plan_id}:{index}',residentId=1001,planDate=row['plan_date'],status='pending')
             stage, error, model = 'draft_ready', None, result.get('model')
         except Exception as exc:
+            if not isinstance(exc, WorkflowError):
+                # 未预期异常：打印堆栈到启动终端，便于排查；前端仍只看到通用提示。
+                traceback.print_exc()
             tasks, stage, error, model = [], 'failed', str(exc) if isinstance(exc,WorkflowError) else '计划生成未完成，请核对配置后重新生成', None
         with self.nursing.store() as store:
             store.execute('UPDATE v0_loop_plans SET stage=?,tasks_json=?,error=?,model=?,revision=revision+1 WHERE plan_id=? AND stage=\'generating\'',(stage,encode(tasks),error,model,plan_id))

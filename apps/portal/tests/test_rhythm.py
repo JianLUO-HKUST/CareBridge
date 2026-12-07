@@ -54,6 +54,20 @@ class RhythmTests(unittest.TestCase):
         self.nursing.close();self.nursing=NursingService(Path(self.temp.name)/'carememory.sqlite');self.service=RhythmService(self.nursing)
         self.assertEqual(self.service.list(latest_day())['items'][0]['stage'],'confirmed')
 
+    def test_plan_projection_tolerates_backfilled_trials_without_phase_fields(self):
+        result=self.service.submit(self.run['run_id'],self.trial)
+        row=self.nursing.get(result['observation_id'])
+        self.nursing.confirm(row['observation_id'],row['revision'])
+        slim={'trial_id':self.trial['trial_id'],'duration_ms':8000,'included_in_daily_activity_minutes':True,'overall_accuracy':63}
+        with self.nursing.store() as store:
+            store.execute('UPDATE v0_rhythm_trials SET raw_json=? WHERE trial_id=?',(json.dumps(slim),self.trial['trial_id']));store.commit()
+            occurred=store.execute('SELECT occurred_at FROM v0_rhythm_trials WHERE trial_id=?',(self.trial['trial_id'],)).fetchone()[0]
+        loop=CareLoop(self.nursing,PortalData().master,0,0)
+        training=loop.memory_projection(latest_day())[0]['training_results']
+        self.assertEqual(training[0]['trial_id'],self.trial['trial_id'])
+        self.assertIsNone(training[0]['phase_code'])
+        self.assertEqual(training[0]['started_at'],occurred)
+
     def test_identity_scores_conflicts_and_date_validation(self):
         for change in [{'participant_id':'OTHER'},{'left_hits':8},{'left_accuracy':.75},{'duration_ms':999999},{'overall_accuracy':62},{'started_at':'2026-01-01T00:00:00Z'},{'carebridge_session_id':'other'}]:
             bad={**self.trial,**change}

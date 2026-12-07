@@ -5,6 +5,7 @@ import json
 import mimetypes
 import os
 import sqlite3
+import traceback
 import urllib.error
 import urllib.request
 from contextlib import closing
@@ -472,6 +473,10 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                 self.json(400, {'error': str(error)})
             except (OSError, sqlite3.Error):
                 self.json(500, {'error': '数据读取失败，请重新准备联调环境'})
+            except Exception:
+                # 兜底：未预期异常也要给前端返回可读错误，避免连接被直接断开后只显示“Failed to fetch”。
+                traceback.print_exc()
+                self.json(500, {'error': '服务处理出错，请稍后重试；若仍失败请联系管理员查看服务日志'})
 
     server = ThreadingHTTPServer((host, port), Handler)
     server.nursing = nursing
