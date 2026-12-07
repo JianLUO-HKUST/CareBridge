@@ -1359,5 +1359,5 @@ const NursingUI = (() => {
   }
   if(b.dataset.memoryEvent){const event=S.memory.events.find(x=>x.memory_id===b.dataset.memoryEvent);detail('照护记忆与原始证据',block('已确认观察',esc(event.predicate+'：'+event.value))+block('原文证据',esc(event.source_excerpt))+event.sources.map(source=>block(source.module==='plantcog'?'活动摘要与参与记录':'完整原始记录',esc(source.note)+(source.capture_id?`<br><button class="text-button" data-capture-review="${source.observation_id}">回看原始录音 / 图片与修订稿</button>`:''))+block('确认来源',`${esc(source.caregiver_label)} · ${dateTime(source.confirmed_at)}<br>${originLabel(source.draft_origin)+'，护工已确认'}<br>观察发生于 ${dateTime(source.observed_at)}`)).join(''));}
  });
- return {workspace,historyView,list,compose,review,mount,memory,navigate,syncAgent,getCached:id=>cache.get(id)};
+ return {workspace,historyView,list,compose,review,mount,memory,navigate,syncAgent,pendingFactCard,getCached:id=>cache.get(id)};
 })();

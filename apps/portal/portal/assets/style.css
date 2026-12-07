@@ -238,9 +238,18 @@ svg.icon {
 .bottom-nav a.active::after { content: ""; width: 4px; height: 4px; background: var(--primary); border-radius: 50%; position: absolute; bottom: 7px; }
 
 /* ---------- 档案页 ---------- */
+.resident-tabs { display: flex; padding: 4px; background: var(--surface-muted, #ECE6DE); border-radius: 14px; margin-bottom: 16px; gap: 4px; }
+.resident-tabs button { flex: 1; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; min-height: 38px; padding: 6px 4px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: background .15s, color .15s; }
+.resident-tabs button.active { background: var(--paper); color: var(--primary-deep); font-weight: 600; box-shadow: 0 2px 6px rgba(68, 52, 39, .08); }
+.tab-count { font-style: normal; font-size: 11px; line-height: 1; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-deep); display: inline-flex; align-items: center; justify-content: center; }
+.resident-tabs button.active .tab-count { background: var(--primary); color: #fff; }
 .profile-card { padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 21px; box-shadow: var(--shadow-card); }
-.profile-person { display: flex; gap: 15px; align-items: center; }
-.profile-person .avatar { width: 69px; height: 69px; border: 0; box-shadow: inset 0 0 0 1px var(--primary-tint); }
+.profile-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.profile-edit-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--bg); color: var(--primary-deep); font-size: 12px; font-weight: 550; padding: 6px 10px; border-radius: 999px; }
+.profile-edit-btn .icon { width: 14px; height: 14px; }
+.profile-quick-actions { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.profile-person { display: flex; gap: 15px; align-items: center; min-width: 0; }
+.profile-person .avatar { width: 69px; height: 69px; border: 0; box-shadow: inset 0 0 0 1px var(--primary-tint); flex: none; }
 .profile-person h2 { font-size: 22px; }
 .profile-person h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
 .profile-person p { color: var(--muted); font-size: 12px; margin-top: 6px; }
@@ -260,6 +269,41 @@ svg.icon {
 .bar-col:last-child i { background: var(--primary); }
 .bar-col small { font-size: 10px; color: var(--faint); }
 .bar-col b { font-size: 10px; font-weight: 450; color: #7C8A9D; }
+.text-link-btn { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--primary-deep); font-size: 13px; font-weight: 550; padding: 4px 2px; }
+.text-link-btn .icon { width: 15px; height: 15px; }
+.life-filter-row { display: flex; gap: 7px; flex-wrap: wrap; margin: 2px 0 14px; }
+.life-pill { border: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 999px; }
+.life-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+.resident-timeline { position: relative; padding-left: 18px; border-left: 2px solid var(--line); margin-left: 7px; display: flex; flex-direction: column; gap: 12px; }
+.resident-tl-item { position: relative; }
+.resident-tl-item::before { content: ""; position: absolute; left: -24px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary-mid); box-shadow: 0 0 0 3px var(--bg); }
+.resident-tl-item.tl-module::before { background: var(--green); }
+.resident-tl-item.tl-manual::before { background: #C88A4B; }
+.resident-tl-card { display: block; width: 100%; text-align: left; padding: 13px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-card); }
+button.resident-tl-card:active { transform: scale(.99); }
+.resident-tl-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.resident-tl-meta small { font-size: 11px; color: var(--faint); }
+.resident-tl-actions { display: inline-flex; align-items: center; gap: 6px; }
+.resident-tl-card h3 { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+.resident-tl-card p { font-size: 13px; color: #55677E; line-height: 1.65; margin-top: 5px; }
+.personal-del-btn { flex: none; border: 0; background: none; color: var(--faint); padding: 2px; border-radius: 8px; }
+.personal-del-btn:hover { color: #B5473C; }
+.personal-del-btn .icon { width: 15px; height: 15px; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.resident-sheet-form label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+.resident-sheet-form input, .resident-sheet-form select, .resident-sheet-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; background: var(--paper); color: var(--ink); font-family: inherit; }
+.insight-summary-card { padding: 18px 19px; border-radius: 20px; background: linear-gradient(180deg, #FBF6EF 0%, #F7EFE4 100%); border: 1px solid #E7D8C5; box-shadow: var(--shadow-card); }
+.insight-summary-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.insight-summary-head h2 { font-size: 16px; font-weight: 650; color: var(--primary-deep); }
+.insight-summary-head small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.insight-summary-text { font-size: 14px; line-height: 1.8; color: #3E332A; }
+.insight-alert-list { display: flex; flex-direction: column; gap: 10px; }
+.insight-alert-card { padding: 15px 16px; border-radius: 17px; background: #FFFBF4; border: 1px solid #EED9B7; box-shadow: var(--shadow-card); }
+.insight-alert-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.insight-alert-head strong { font-size: 14px; color: #4A3828; }
+.insight-alert-q, .insight-alert-a { font-size: 13px; line-height: 1.7; color: #5C4B3B; margin-top: 4px; }
+.insight-alert-a { color: #3F5A45; font-weight: 500; }
+.insight-sub-label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 8px; }
 
 /* ---------- 通用列表与按钮 ---------- */
 .list-card { padding: 3px 17px; background: var(--paper); border: 1px solid var(--line); border-radius: 19px; box-shadow: var(--shadow-card); }

@@ -21,14 +21,16 @@ const paths = {
  keyboard:'M3 6h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm4 4h.01M11 10h.01M15 10h.01M19 10h.01M7 14h10',
  swap:'M7 7h12m0 0-3-3m3 3-3 3M17 17H5m0 0 3-3m-3 3 3 3',
  chat:'M21 14a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z',
- search:'m21 21-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z'
+ search:'m21 21-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z',
+ edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',
+ trash:'M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14'
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.record}"/></svg>`;
 const badge = (s, type='') => `<span class="badge ${type}">${esc(s)}</span>`;
 const fmtDate = s => `${Number(s.slice(5,7))}月${Number(s.slice(8,10))}日`;
 const pct = v => Number.isFinite(v) ? `${Math.round(v * 100)}%` : '未记录';
 const defaultDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
-const S = {day:new URLSearchParams(location.search).get('as_of') || defaultDay, overview:null, activities:null, records:[], nursing:null, history:null, insights:null, memory:null, loop:null, rhythm:null, modules:null, agentSessions:null};
+const S = {day:new URLSearchParams(location.search).get('as_of') || defaultDay, overview:null, activities:null, records:[], nursing:null, history:null, insights:null, memory:null, loop:null, rhythm:null, modules:null, agentSessions:null, residentItems:[], residentTab:'basic', residentLifeFilter:'all'};
 let controller;
 function page() { return location.hash.slice(1) || 'records'; }
 function heading(title, sub) { return `<div class="page-heading"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><button class="date-button" data-action="scene">${icon('calendar')} ${fmtDate(S.day)}</button></div>`; }
@@ -59,13 +61,185 @@ function home() {
  ${entry('family','person','家属摘要','从已确认记录整理今日小记')}
  </section>`;
 }
+function residentBasicTab(r, d) {
+ const prefLang = r.locale_context?.preferred_spoken_language ? `${r.locale_context.preferred_spoken_language}优先` : '粤语优先';
+ const prefs = (r.preferences || []).map(x=>`<p>${icon('leaf')}<span>${esc(x)}</span></p>`).join('') || '<p class="form-help">暂未填写喜好，可点击右上角编辑补充</p>';
+ const conditions = (r.health_background?.known_conditions || []).map(esc).join('；') || '暂无记录';
+ return `<div class="profile-card">
+  <div class="profile-head-row">
+   <div class="profile-person"><div class="avatar">${esc((r.full_name || '王').slice(0,1))}</div><div><h2>${esc(r.full_name)} <small>${esc(r.display_name)}</small></h2><p>${r.age_on_2026_08_30}岁 · ${esc(r.sex)} · ${esc(r.room)} ${esc(r.bed)}</p></div></div>
+   <button type="button" class="profile-edit-btn" data-action="edit-profile">${icon('edit')}<span>编辑</span></button>
+  </div>
+  <div class="tag-row">${badge(r.care_level)}${badge(prefLang,'gray')}</div>
+  <dl class="info-grid"><dt>出生日期</dt><dd>${esc(r.birth_date)}</dd><dt>入院日期</dt><dd>${esc(r.admission_date)}</dd><dt>沟通习惯</dt><dd>${esc(r.locale_context?.secondary_language || '')}</dd><dt>家属联系</dt><dd>${esc(r.emergency_contact?.relationship || '')} · ${esc(r.emergency_contact?.display_name || '')}</dd></dl>
+  <div class="profile-quick-actions">
+   <button type="button" class="button secondary" data-action="add-resident-item">${icon('plus')} 补充一条记录</button>
+  </div>
+ </div>
+ <section class="section">${section('她喜欢的事')}<div class="preference">${prefs}</div></section>
+ <section class="section">${section('日常照护要点')}<div class="list-card"><div class="list-row"><span class="row-label">行动与转移</span><p>${esc(r.mobility?.usual || '')}</p></div><div class="list-row"><span class="row-label">既往档案</span><p>${conditions}</p></div><div class="list-row"><span class="row-label">饮食偏好</span><p>${esc(r.health_background?.dentition_diet || '')}</p></div><div class="list-row"><span class="row-label">当日血压</span><p>${d?`${d.morning_sbp}/${d.morning_dbp} mmHg（早） · ${d.evening_sbp}/${d.evening_dbp} mmHg（晚）`:'未记录'}</p></div></div></section>`;
+}
+function residentTimelineItems() {
+ const evCategories={activity:'活动',health:'健康观察',sleep:'睡眠',social:'社交',mood_signal:'情绪与参与',care_delivery:'照护记录',context:'环境情境'};
+ const list=[];
+ for (const e of (S.memory?.events || [])) {
+  const mods=(e.sources || []).map(s=>s.module).filter(Boolean);
+  let group='nursing', label=evCategories[e.category] || '护理观察', badgeType='gray';
+  if(mods.includes('plantcog')) { group='module'; label='园艺共护'; badgeType=''; }
+  else if(mods.includes('rhythm_hand_heal')) { group='module'; label='节奏手愈'; badgeType=''; }
+  const timeStr=String(e.occurred_at || '');
+  list.push({
+   kind:'memory',
+   id:e.memory_id,
+   group,
+   label,
+   badgeType,
+   sortKey:timeStr,
+   timeText:timeStr.length>=16?`${fmtDate(timeStr)} ${timeStr.slice(11,16)}`:fmtDate(timeStr),
+   title:e.predicate || label,
+   body:e.value || e.source_excerpt || '',
+  });
+ }
+ for (const it of (S.residentItems || [])) {
+  const dateStr=String(it.item_date || '');
+  const timePart=String(it.created_at || '').slice(11,16) || '00:00';
+  list.push({
+   kind:'manual',
+   id:it.item_id,
+   group:'manual',
+   label:`档案补充 · ${it.category_zh || '生活照料'}`,
+   badgeType:'amber',
+   sortKey:`${dateStr}T${timePart}`,
+   timeText:`${fmtDate(dateStr)}${it.created_by ? ' · ' + it.created_by : ''}`,
+   title:it.title || '',
+   body:it.note || '',
+  });
+ }
+ return list.sort((a,b)=>b.sortKey.localeCompare(a.sortKey));
+}
+function residentActivityTab() {
+ const rows=S.overview.recent_daily || [], max=Math.max(35,...rows.map(x=>x.activity_minutes));
+ const filter=S.residentLifeFilter || 'all';
+ const allItems=residentTimelineItems();
+ const items=filter==='all'?allItems:allItems.filter(x=>x.group===filter);
+ const filters=[['all','全部'],['module','模块活动'],['nursing','护理观察'],['manual','档案补充']];
+ const timelineHtml=items.map(it=>{
+  if(it.kind==='memory') {
+   return `<div class="resident-tl-item tl-${it.group}">
+    <button type="button" class="resident-tl-card" data-memory-event="${esc(it.id)}">
+     <div class="resident-tl-meta"><small>${esc(it.timeText)}</small>${badge(it.label, it.badgeType)}</div>
+     <h3>${esc(it.title)}</h3>
+     ${it.body?`<p>${esc(it.body)}</p>`:''}
+    </button>
+   </div>`;
+  }
+  return `<div class="resident-tl-item tl-manual">
+   <div class="resident-tl-card is-static">
+    <div class="resident-tl-meta">
+     <small>${esc(it.timeText)}</small>
+     <div class="resident-tl-actions">${badge(it.label, it.badgeType)}<button type="button" class="personal-del-btn" data-item-delete="${esc(it.id)}" aria-label="删除记录">${icon('trash')}</button></div>
+    </div>
+    <h3>${esc(it.title)}</h3>
+    ${it.body?`<p>${esc(it.body)}</p>`:''}
+   </div>
+  </div>`;
+ }).join('');
+ return `<section class="section" style="margin-top:0">${section('最近 7 天活动')}<div class="chart-card"><div class="bar-chart">${rows.map(x=>`<div class="bar-col"><b>${x.activity_minutes}</b><i style="height:${Math.max(3,x.activity_minutes/max*90)}px;${x.date===S.day?'background:var(--primary)':''}"></i><small>${Number(x.date.slice(8))}日</small></div>`).join('') || '<p class="form-help">最近7天暂无活动统计</p>'}</div><p class="source-note">每日活动总时长（分钟）</p></div></section>
+ <section class="section">
+  <div class="section-head"><h2>活动与记录时间线</h2><button type="button" class="text-link-btn" data-action="add-resident-item">${icon('plus')} 补充记录</button></div>
+  <div class="life-filter-row">${filters.map(([id,label])=>`<button type="button" class="life-pill ${filter===id?'active':''}" data-life-filter="${id}">${label}</button>`).join('')}</div>
+  ${items.length?`<div class="resident-timeline">${timelineHtml}</div>`:`<div class="empty">${icon('record')}<p>${filter==='all'?'还没有活动或生活记录，完成护理确认、开展活动或点击右上角补充记录后会显示在这里。':'当前分类下暂无记录。'}</p></div>`}
+ </section>
+ ${entry('memory','memory','照护记忆','查看全部已确认事件与原始依据')}`;
+}
+function residentInsightsTab() {
+ const ins=S.insights || {};
+ const summary=ins.summary || '近期整体状态平稳，暂未发现明显异常波动。';
+ const activeFollowUps=(ins.follow_ups || []).filter(fu=>!['done','closed','completed'].includes(String(fu.status || 'open').toLowerCase()));
+ const pendingFacts=ins.pending_facts || [];
+ const trends=ins.trends || [];
+ const confirmedFacts=ins.confirmed_facts || [];
+ const detailCount=trends.length + confirmedFacts.length;
+ const followUpHtml=activeFollowUps.length?`<section class="section">${section('当班建议留意')}<div class="insight-alert-list">${activeFollowUps.map(fu=>`<article class="insight-alert-card">
+  <div class="insight-alert-head"><strong>${esc(fu.title)}</strong>${badge(fu.priority_zh || '建议留意', fu.priority==='high'?'amber':'gray')}</div>
+  ${fu.question_to_confirm?`<p class="insight-alert-q">关注点：${esc(fu.question_to_confirm)}</p>`:''}
+  ${fu.suggested_action?`<p class="insight-alert-a">建议做法：${esc(fu.suggested_action)}</p>`:''}
+ </article>`).join('')}</div></section>`:'';
+ const pendingHtml=pendingFacts.length?`<section class="section fact-section">
+  <div class="section-head"><h2>待确认的新发现</h2>${badge(pendingFacts.length+' 条','amber')}</div>
+  ${pendingFacts.map(f=>NursingUI.pendingFactCard ? NursingUI.pendingFactCard(f) : '').join('')}
+ </section>`:'';
+ const trendRows=trends.map(t=>`<div class="list-row"><span class="row-label">${esc(t.dimension_zh || t.dimension)} · ${esc(t.window_start || '')}～${esc(t.window_end || '')} ${badge(t.severity_zh || '建议留意', t.severity==='high'?'amber':'gray')}</span><p>${esc(t.content || '')}</p></div>`).join('');
+ const factRows=confirmedFacts.map(f=>`<div class="list-row"><span class="row-label">${esc(f.predicate)}</span><p>${esc(f.value)}</p></div>`).join('');
+ const detailsHtml=detailCount?`<details class="disclosure section"><summary>查看变化趋势与长期记录（${detailCount} 条）</summary>
+  ${trendRows?`<div class="insight-sub-label">近期变化趋势</div><div class="list-card">${trendRows}</div>`:''}
+  ${factRows?`<div class="insight-sub-label">已确认的长期习惯与事实</div><div class="list-card">${factRows}</div>`:''}
+ </details>`:'';
+ return `<div class="insight-summary-card">
+  <div class="insight-summary-head"><span class="tile-icon">${icon('spark')}</span><div><h2>近况观察与建议</h2><small>截至 ${fmtDate(S.day)} 的持续记录整理</small></div></div>
+  <p class="insight-summary-text">${esc(summary)}</p>
+ </div>
+ ${followUpHtml}
+ ${pendingHtml}
+ ${detailsHtml}
+ ${entry('memory','memory','查看照护记忆','核对已确认事件与原始依据')}`;
+}
 function resident() {
  const r=S.overview.resident, d=S.overview.daily;
- const rows=S.overview.recent_daily || [], max=Math.max(35,...rows.map(x=>x.activity_minutes));
- return heading('老人档案','')+`<div class="profile-card"><div class="profile-person"><div class="avatar">王</div><div><h2>${esc(r.full_name)} <small>${esc(r.display_name)}</small></h2><p>${r.age_on_2026_08_30}岁 · ${esc(r.sex)} · ${esc(r.room)} ${esc(r.bed)}</p></div></div><div class="tag-row">${badge(r.care_level)}${badge('粤语优先','gray')}</div><dl class="info-grid"><dt>出生日期</dt><dd>${esc(r.birth_date)}</dd><dt>入院日期</dt><dd>${esc(r.admission_date)}</dd><dt>沟通习惯</dt><dd>${esc(r.locale_context.secondary_language)}</dd><dt>家属联系</dt><dd>${esc(r.emergency_contact.relationship)} · ${esc(r.emergency_contact.display_name)}</dd></dl></div>
- <section class="section">${section('她喜欢的事')}<div class="preference">${r.preferences.map(x=>`<p>${icon('leaf')}<span>${esc(x)}</span></p>`).join('')}</div></section>
- <section class="section">${section('最近 7 天活动')}<div class="chart-card"><div class="bar-chart">${rows.map(x=>`<div class="bar-col"><b>${x.activity_minutes}</b><i style="height:${Math.max(3,x.activity_minutes/max*90)}px;${x.date===S.day?'background:var(--primary)':''}"></i><small>${Number(x.date.slice(8))}日</small></div>`).join('') || '<p class="form-help">最近7天暂无活动统计</p>'}</div><p class="source-note">每日活动总时长（分钟）</p></div></section>
- <section class="section">${section('日常照护要点')}<div class="list-card"><div class="list-row"><span class="row-label">行动与转移</span><p>${esc(r.mobility.usual)}</p></div><div class="list-row"><span class="row-label">既往档案</span><p>${r.health_background.known_conditions.map(esc).join('；')}</p></div><div class="list-row"><span class="row-label">饮食偏好</span><p>${esc(r.health_background.dentition_diet)}</p></div><div class="list-row"><span class="row-label">当日血压</span><p>${d?`${d.morning_sbp}/${d.morning_dbp} mmHg（早） · ${d.evening_sbp}/${d.evening_dbp} mmHg（晚）`:'未记录'}</p></div></div></section><button class="button secondary" data-action="timeline">${icon('clock')} 查看近期照护时间线</button>${entry('memory','memory','照护记忆','查看已确认事件与原始依据')}`;
+ const tab=S.residentTab || 'basic';
+ const pendingInsightCount=(S.insights?.pending_facts || []).length + (S.insights?.follow_ups || []).filter(fu=>!['done','closed','completed'].includes(String(fu.status || 'open').toLowerCase())).length;
+ const tabs=[
+  ['basic', '基本档案', 0],
+  ['activity', '活动与记录', 0],
+  ['insights', 'AI 建议', pendingInsightCount],
+ ];
+ const tabBar=`<div class="resident-tabs" role="tablist">${tabs.map(([id,label,count])=>`<button type="button" role="tab" aria-selected="${tab===id?'true':'false'}" class="${tab===id?'active':''}" data-resident-tab="${id}"><span>${label}</span>${count?`<em class="tab-count">${count}</em>`:''}</button>`).join('')}</div>`;
+ const body=tab==='activity'?residentActivityTab():tab==='insights'?residentInsightsTab():residentBasicTab(r, d);
+ return heading('老人档案','') + tabBar + body;
+}
+function openProfileEditSheet() {
+ const r=S.overview.resident;
+ const prefsText=(r.preferences || []).join('\n');
+ const condText=(r.health_background?.known_conditions || []).join('\n');
+ detail('编辑基本档案', `<form id="resident-profile-form" class="nursing-form resident-sheet-form">
+  <div class="form-row-2">
+   <label>房间<input name="room" value="${esc(r.room || '')}" maxlength="60" required></label>
+   <label>床位<input name="bed" value="${esc(r.bed || '')}" maxlength="40" required></label>
+  </div>
+  <div class="form-row-2">
+   <label>护理等级<input name="care_level" value="${esc(r.care_level || '')}" maxlength="40" required></label>
+   <label>常用语言<input name="preferred_spoken_language" value="${esc(r.locale_context?.preferred_spoken_language || '粤语')}" maxlength="40" required></label>
+  </div>
+  <label>沟通习惯<input name="secondary_language" value="${esc(r.locale_context?.secondary_language || '')}" maxlength="80" required></label>
+  <div class="form-row-2">
+   <label>家属关系<input name="emergency_relationship" value="${esc(r.emergency_contact?.relationship || '')}" maxlength="40" required></label>
+   <label>家属称呼<input name="emergency_display_name" value="${esc(r.emergency_contact?.display_name || '')}" maxlength="60" required></label>
+  </div>
+  <label>她喜欢的事（每行一条）<textarea name="preferences" rows="4" maxlength="1000">${esc(prefsText)}</textarea></label>
+  <label>行动与转移<textarea name="mobility_usual" rows="2" maxlength="300" required>${esc(r.mobility?.usual || '')}</textarea></label>
+  <label>既往档案（每行一条）<textarea name="known_conditions" rows="3" maxlength="1000">${esc(condText)}</textarea></label>
+  <label>饮食偏好<textarea name="dentition_diet" rows="2" maxlength="200" required>${esc(r.health_background?.dentition_diet || '')}</textarea></label>
+  <p class="form-error" id="resident-form-error" role="alert"></p>
+  <button class="button" type="submit">保存修改</button>
+ </form>`);
+}
+function openAddItemSheet() {
+ detail('补充一条记录', `<form id="resident-item-form" class="nursing-form resident-sheet-form">
+  <label>记录内容<input name="title" placeholder="例如：女儿下午来探视，一起听了粤曲" maxlength="80" required></label>
+  <div class="form-row-2">
+   <label>记录分类<select name="category">
+    <option value="life">生活照料</option>
+    <option value="visit">家属探视</option>
+    <option value="medication">用药记录</option>
+    <option value="followup">复诊随访</option>
+    <option value="other">其他记录</option>
+   </select></label>
+   <label>发生日期<input name="item_date" type="date" value="${esc(S.day)}" required></label>
+  </div>
+  <label>补充说明（选填）<textarea name="note" rows="3" maxlength="300" placeholder="可补充具体细节、时间点或现场反应…"></textarea></label>
+  <p class="form-error" id="resident-form-error" role="alert"></p>
+  <button class="button" type="submit">保存记录</button>
+ </form>`);
 }
 function plans() {
  const p=S.overview.plan;
@@ -124,17 +298,25 @@ function render() {
  if(route==='connections' && !S.modules) refreshModules();
 }
 async function request(path, signal) { const r=await fetch(path,{signal}); const d=await r.json(); if(!r.ok) throw Error(d.error || '数据暂时无法读取'); return d; }
+async function sendJson(path, method, body) {
+ const opts={method, headers:{}};
+ if(body!==undefined) { opts.headers['Content-Type']='application/json'; opts.body=JSON.stringify(body); }
+ const r=await fetch(path, opts);
+ const d=await r.json();
+ if(!r.ok) throw Error(d.error || '操作暂时无法完成');
+ return d;
+}
 async function load() {
  controller?.abort(); controller=new AbortController();
  try {
  const q=`?as_of=${encodeURIComponent(S.day)}`;
- const [o,a,r,n,m,l,rh,h,ins,ag]=await Promise.all([
+ const [o,a,r,n,m,l,rh,h,ins,it,ag]=await Promise.all([
   ...['/api/v0/overview','/api/v0/activities','/api/v0/records','/api/v0/nursing',
-   '/api/v0/memory','/api/v0/loop','/api/v0/rhythm','/api/v0/nursing/history','/api/v0/memory/insights'
+   '/api/v0/memory','/api/v0/loop','/api/v0/rhythm','/api/v0/nursing/history','/api/v0/memory/insights','/api/v0/resident/items'
   ].map(p=>request(p+q,controller.signal)),
   request('/api/v0/nursing/agent/sessions',controller.signal)
  ]);
- S.overview=o; S.activities=a; S.records=r.items; S.nursing=n; S.memory=m; S.loop=l; S.rhythm=rh; S.history=h; S.insights=ins; S.agentSessions=ag;
+ S.overview=o; S.activities=a; S.records=r.items; S.nursing=n; S.memory=m; S.loop=l; S.rhythm=rh; S.history=h; S.insights=ins; S.residentItems=it.items || []; S.agentSessions=ag;
  if(NursingUI.syncAgent) await NursingUI.syncAgent(ag);
  render();
  } catch(e) { if(e.name!=='AbortError') $('#app').innerHTML=`<div class="empty"><h2>暂时无法读取数据</h2><p>${esc(e.message)}</p><a class="button" href="/">返回首页</a></div>`; }
@@ -173,10 +355,23 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button,a'); if(!b)return;
  if(b.dataset.close) return $(`#${b.dataset.close}`).close();
  if(b.dataset.date) return changeDate(b.dataset.date);
+ if(b.dataset.residentTab) { S.residentTab=b.dataset.residentTab; render(); return; }
+ if(b.dataset.lifeFilter) { S.residentLifeFilter=b.dataset.lifeFilter; render(); return; }
+ if(b.dataset.itemDelete) {
+  b.disabled=true;
+  try {
+   await sendJson(`/api/v0/resident/items/${encodeURIComponent(b.dataset.itemDelete)}?as_of=${encodeURIComponent(S.day)}`, 'DELETE');
+   await load();
+   toast('已删除该条记录');
+  } catch(err) { toast(err.message); b.disabled=false; }
+  return;
+ }
  const action=b.dataset.action;
  if(action==='scene')scene();
  if(action==='custom-date')changeDate($('#custom-date').value);
  if(action==='refresh-modules')refreshModules();
+ if(action==='edit-profile') return openProfileEditSheet();
+ if(action==='add-resident-item') return openAddItemSheet();
  if(action==='timeline') {
   try { const d=await request(`/api/v0/residents/${S.overview.resident.resident_id}/timeline?as_of=${S.day}`); const names={night_reposition:'夜间体位照护',vitals:'生命体征',meal:'进食记录',activity:'日常活动',social:'社交互动',garden_guided_activity:'园艺共护',medication_administration:'用药记录',rhythm_hand_heal:'节奏手愈',family_interaction:'家属互动',care_incident:'照护事件',reviewed_nursing:'本次护理观察 · 已确认'};
   detail('近期照护时间线',`<div class="timeline">${d.items.slice().reverse().map(x=>`<div class="timeline-item"><small>${esc(x.occurred_at.slice(0,16).replace('T',' '))}</small><h3>${esc(names[x.event_type] || '照护观察')}</h3><p>${esc(eventSummary(x))}</p></div>`).join('')}</div>`);
@@ -186,6 +381,32 @@ document.addEventListener('click',async e=>{
  if(b.dataset.garden) {const s=S.activities.garden.find(x=>x.activity_id===b.dataset.garden),o=s.output;detail(`${s.input.garden_context.plant_name} · 园艺记录`,block('老人确认的选择',esc(o.activity_record.elder_confirmed_decision))+block('本次活动观察',o.activity_record.confirmed_activity_facts.map(x=>`<p>${esc(x)}</p>`).join(''))+block('下次接续',esc(o.next_session_hook.opening_prompt))+block('确认状态',o.activity_record.confirmation.status==='confirmed'?'老人及护工已确认':'待确认'));}
  if(b.dataset.rhythm) {const s=S.activities.rhythm.find(x=>x.session_id===b.dataset.rhythm),o=s.output;detail('节奏训练 · 历史记录',block(fmtDate(s.started_at),`<dl class="info-grid"><dt>左手准确率</dt><dd>${pct(o.left_hand_accuracy)}</dd><dt>右手准确率</dt><dd>${pct(o.right_hand_accuracy)}</dd><dt>总体准确率</dt><dd>${pct(o.overall_accuracy)}</dd><dt>异步任务准确率</dt><dd>${pct(o.async_task_accuracy)}</dd><dt>平均节奏偏差</dt><dd>${o.average_rhythm_deviation_ms} ms</dd><dt>实际训练时长</dt><dd>${o.training_duration_s} 秒</dd></dl>`)+block('护理观察',esc(s.care_context.note))+``);}
  if(b.dataset.record) {const {raw:r,draft:d}=S.records.find(x=>x.raw.input_id===b.dataset.record);detail('护理记录详情',block('原始观察',esc(r.content))+block('整理状态',review(d))+block('结构化结果',friendlyObject(d?.structured_record))+``);}
+});
+document.addEventListener('submit', async e=>{
+ if(e.target.id==='resident-profile-form') {
+  e.preventDefault();
+  const errBox=$('#resident-form-error'); if(errBox) errBox.textContent='';
+  const fd=Object.fromEntries(new FormData(e.target));
+  try {
+   await sendJson(`/api/v0/resident/profile?as_of=${encodeURIComponent(S.day)}`, 'PATCH', fd);
+   $('#detail-dialog')?.close();
+   await load();
+   toast('基本档案已更新');
+  } catch(err) { if(errBox) errBox.textContent=err.message; else toast(err.message); }
+ }
+ if(e.target.id==='resident-item-form') {
+  e.preventDefault();
+  const errBox=$('#resident-form-error'); if(errBox) errBox.textContent='';
+  const fd=Object.fromEntries(new FormData(e.target));
+  try {
+   await sendJson(`/api/v0/resident/items?as_of=${encodeURIComponent(S.day)}`, 'POST', fd);
+   $('#detail-dialog')?.close();
+   S.residentTab='activity';
+   S.residentLifeFilter='all';
+   await load();
+   toast('已补充到活动与记录时间线');
+  } catch(err) { if(errBox) errBox.textContent=err.message; else toast(err.message); }
+ }
 });
 $('#connection-button').addEventListener('click',()=>{location.hash='connections';});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);});

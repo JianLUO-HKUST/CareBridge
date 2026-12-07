@@ -256,12 +256,14 @@ class NursingTests(unittest.TestCase):
         ins_before = self.service.insights('2026-08-28')
         self.assertEqual(len(ins_before['pending_facts']), 1)
         self.assertEqual(len(ins_before['confirmed_facts']), 0)
+        self.assertIn('等待护工核对确认', ins_before['summary'])
         res = self.service.review_fact(fact_id, 'confirm')
         self.assertTrue(res['ok'])
         self.assertEqual(res['status'], 'confirmed')
         ins_after = self.service.insights('2026-08-28')
         self.assertEqual(len(ins_after['pending_facts']), 0)
         self.assertEqual(len(ins_after['confirmed_facts']), 1)
+        self.assertTrue(bool(ins_after['summary']))
 
 
 if __name__ == '__main__': unittest.main()
