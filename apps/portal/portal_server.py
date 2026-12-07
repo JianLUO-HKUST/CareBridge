@@ -212,21 +212,30 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                 raise WorkflowError('提交内容格式不正确')
             return payload
 
-        def resident_route(self, path, day):
+        def resident_route(self, path, day, query=None):
             data.valid_day(day)
+            query = query or {}
+            resident_id = query.get('resident_id', [None])[0]
             parts = path.strip('/').split('/')
+            if path == '/api/v0/residents':
+                if self.command in {'GET', 'HEAD'}:
+                    return self.json(200, {'items': nursing.list_residents(data.master)})
+                if self.command == 'POST':
+                    payload = self.read_payload()
+                    return self.json(201, {'resident': nursing.create_resident(payload)})
+                return self.json(405, {'error': '不支持此操作'})
             if path == '/api/v0/resident/profile':
                 if self.command != 'PATCH':
                     return self.json(405, {'error': '不支持此操作'})
                 payload = self.read_payload()
-                updated = nursing.update_profile_overrides(payload, data.master)
+                updated = nursing.update_profile_overrides(payload, data.master, resident_id=resident_id)
                 return self.json(200, {'resident': updated})
             if path == '/api/v0/resident/items':
                 if self.command in {'GET', 'HEAD'}:
-                    return self.json(200, nursing.list_personal_items(day))
+                    return self.json(200, nursing.list_personal_items(day, resident_id=resident_id))
                 if self.command == 'POST':
                     payload = self.read_payload()
-                    return self.json(201, nursing.create_personal_item(payload, default_date=day))
+                    return self.json(201, nursing.create_personal_item(payload, default_date=day, resident_id=resident_id))
                 return self.json(405, {'error': '不支持此操作'})
             if len(parts) == 5 and parts[:4] == ['api', 'v0', 'resident', 'items']:
                 item_id = parts[4]
@@ -235,7 +244,7 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                     return self.json(200, nursing.update_personal_item(item_id, payload))
                 if self.command == 'DELETE':
                     self.check_origin()
-                    return self.json(200, nursing.delete_personal_item(item_id))
+                    return self.json(200, nursing.delete_personal_item(item_id, resident_id=resident_id))
                 return self.json(405, {'error': '不支持此操作'})
             return self.json(404, {'error': '未找到对应档案接口'})
 
@@ -415,8 +424,8 @@ def create_server(port=8760, health_port=8761, garden_port=8762, host='127.0.0.1
                                 if action=='confirm': return self.json(200,loop.confirm_activity(record_id,payload))
                                 if action=='sync': return self.json(200,loop.sync(record_id))
                         return self.json(404,{'error':'不支持此操作'})
-                    if path.startswith('/api/v0/resident/'):
-                        return self.resident_route(path, day)
+                    if path == '/api/v0/residents' or path.startswith('/api/v0/resident/'):
+                        return self.resident_route(path, day, query)
                     if path.startswith('/api/v0/nursing') or path == '/api/v0/memory' or path.startswith('/api/v0/memory/'):
                         return self.nursing_route(path, day, query)
                     if self.command not in {'GET', 'HEAD'}:

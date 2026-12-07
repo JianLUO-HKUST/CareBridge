@@ -265,5 +265,82 @@ class NursingTests(unittest.TestCase):
         self.assertEqual(len(ins_after['confirmed_facts']), 1)
         self.assertTrue(bool(ins_after['summary']))
 
+    def test_insights_sanitization_freshness_and_dedup(self):
+        cleaned = self.service._sanitize_insight_text(
+            '单次时长由9分18秒（270730ac）降至8分39秒（事件 92d5ef9c-7a7f-5384-b83d-e1bba99db251），情绪平稳。'
+        )
+        self.assertEqual(cleaned, '单次时长由9分18秒降至8分39秒，情绪平稳。')
+        with self.service.store() as store:
+            store.upsert_event({
+                'memory_id': 'ev_latest_test',
+                'resident_id': RESIDENT_ID,
+                'occurred_at': '2026-08-30T12:10:00+08:00',
+                'category': 'health',
+                'predicate': '午饭进食',
+                'value': '偏少',
+                'source_excerpt': '王奶奶今天午饭吃得偏少',
+                'source_observation_ids': [],
+                'confidence': 0.95,
+                'status': 'human_confirmed',
+            })
+            store.upsert_trend({
+                'memory_id': 'tr_old',
+                'resident_id': RESIDENT_ID,
+                'dimension': 'activity',
+                'direction': 'declining',
+                'window_start': '2026-06-02',
+                'window_end': '2026-06-06',
+                'detected_on': '2026-06-06',
+                'severity': 'low',
+                'status': 'active',
+                'content': '6月初训练时长略降（270730ac）。',
+            })
+            store.upsert_trend({
+                'memory_id': 'tr_new',
+                'resident_id': RESIDENT_ID,
+                'dimension': 'health',
+                'direction': 'stable',
+                'window_start': '2026-08-25',
+                'window_end': '2026-08-30',
+                'detected_on': '2026-08-30',
+                'severity': 'low',
+                'status': 'active',
+                'content': '8月下旬整体进食平稳（事件 92d5ef9c-7a7f-5384-b83d-e1bba99db251）。建议继续留意午饭摄入。',
+            })
+            for idx, (fid, title, ts) in enumerate([
+                ('fu_1', '核实夜间体位检查记录完整性', '2026-08-29T10:00:00+08:00'),
+                ('fu_2', '跟进轻度活动分段安排', '2026-08-28T10:00:00+08:00'),
+                ('fu_3', '跟进轻度活动分段安排', '2026-08-30T10:00:00+08:00'),
+            ]):
+                store.upsert_follow_up({
+                    'follow_up_id': fid,
+                    'resident_id': RESIDENT_ID,
+                    'title': title,
+                    'priority': 'low',
+                    'question_to_confirm': f'关注点{idx}（270730ac）',
+                    'suggested_action': f'建议做法{idx}',
+                    'due_date': '2026-08-31',
+                    'status': 'pending_review',
+                    'created_at': ts,
+                })
+            store.commit()
+        ins = self.service.insights('2026-08-30')
+        self.assertIn('8月30日', ins['summary'])
+        self.assertIn('午饭进食偏少', ins['summary'])
+        self.assertNotIn('270730ac', ins['summary'])
+        self.assertNotIn('92d5ef9c', ins['summary'])
+        self.assertEqual(ins['trends'][0]['memory_id'], 'tr_new')
+        self.assertNotIn('92d5ef9c', ins['trends'][0]['content'])
+        self.assertEqual(len(ins['follow_ups']), 2)
+        self.assertEqual(ins['follow_ups'][0]['title'], '跟进轻度活动分段安排')
+        self.assertEqual(ins['follow_ups'][0]['follow_up_id'], 'fu_3')
+        self.assertFalse(ins['follow_ups'][0]['is_audit'])
+        self.assertTrue(ins['follow_ups'][1]['is_audit'])
+        self.assertTrue(bool(ins['follow_ups'][0]['action_brief']))
+        self.assertEqual(ins['latest_highlight']['date_zh'], '8月30日')
+        self.assertIn('午饭进食', ins['latest_highlight']['text'])
+        self.assertTrue(bool(ins['trend_brief']))
+        self.assertNotIn('270730ac', ins['follow_ups'][0]['question_to_confirm'])
+
 
 if __name__ == '__main__': unittest.main()

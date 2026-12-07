@@ -61,7 +61,7 @@ const NursingUI = (() => {
  }
 
  async function sendAgent(path, payload) {
-  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const response=await fetch(path+q(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const body=await response.json();
   if(!response.ok)throw Error(body.error || '对话请求未完成，请重试');
   return body;
@@ -117,7 +117,7 @@ const NursingUI = (() => {
     ingestSession(agPayload.active_session,list);
    } else {
     try {
-     const full=await request(`${agentBase}/${encodeURIComponent(ws.sessionId)}`);
+     const full=await request(`${agentBase}/${encodeURIComponent(ws.sessionId)}${q()}`);
      ingestSession(full,list);
     } catch {
      ingestSession(agPayload.active_session,list);
@@ -160,7 +160,7 @@ const NursingUI = (() => {
  async function switchSession(sessionId) {
   if(!sessionId || ws.submitting) return;
   try {
-   const full=await request(`${agentBase}/${encodeURIComponent(sessionId)}`);
+   const full=await request(`${agentBase}/${encodeURIComponent(sessionId)}${q()}`);
    ws.bundle=null;
    ws.mediaNotes={};
    ws.editingObsId=null;

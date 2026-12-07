@@ -183,6 +183,77 @@ class PortalHTTPTests(unittest.TestCase):
         after_day = next(x for x in json.loads(after_raw)['recent_daily'] if x['date'] == '2026-08-28')
         self.assertEqual(after_day['activity_minutes'], base_mins + 12)
 
+    def test_residents_create_edit_and_items_isolation(self):
+        status, raw, _ = self.get('/api/v0/residents?as_of=2026-08-28')
+        self.assertEqual(status, 200)
+        initial = json.loads(raw)['items']
+        self.assertEqual(len(initial), 1)
+        self.assertEqual(initial[0]['full_name'], '王桂芳')
+
+        st, created_body = self.send_json('/api/v0/residents?as_of=2026-08-28', 'POST', {
+            'full_name': '李建国',
+            'sex': '男',
+            'birth_date': '1945-03-12',
+            'admission_date': '2026-08-28',
+            'room': '2号楼 208室',
+            'bed': 'B床',
+            'care_level': '二级护理',
+            'preferred_spoken_language': '普通话',
+            'emergency_relationship': '儿子',
+            'emergency_display_name': '李先生',
+            'preferences': '下象棋\n听京剧',
+        })
+        self.assertEqual(st, 201)
+        new_res = created_body['resident']
+        new_id = new_res['resident_id']
+        self.assertEqual(new_res['full_name'], '李建国')
+        self.assertEqual(new_res['preferences'], ['下象棋', '听京剧'])
+
+        _, list_raw, _ = self.get('/api/v0/residents?as_of=2026-08-28')
+        roster = json.loads(list_raw)['items']
+        self.assertEqual(len(roster), 2)
+        self.assertTrue(any(x['resident_id'] == new_id and x['full_name'] == '李建国' for x in roster))
+
+        # Edit new resident without affecting primary resident
+        st, upd = self.send_json(f'/api/v0/resident/profile?as_of=2026-08-28&resident_id={new_id}', 'PATCH', {
+            'room': '2号楼 209室',
+            'care_level': '一级护理',
+        })
+        self.assertEqual(st, 200)
+        self.assertEqual(upd['resident']['room'], '2号楼 209室')
+        self.assertEqual(upd['resident']['care_level'], '一级护理')
+
+        # Items are isolated per resident_id
+        st, item = self.send_json(f'/api/v0/resident/items?as_of=2026-08-28&resident_id={new_id}', 'POST', {
+            'title': '上午完成入院体检',
+            'category': 'followup',
+            'item_date': '2026-08-28',
+        })
+        self.assertEqual(st, 201)
+        _, new_items_raw, _ = self.get(f'/api/v0/resident/items?as_of=2026-08-28&resident_id={new_id}')
+        _, primary_items_raw, _ = self.get('/api/v0/resident/items?as_of=2026-08-28')
+        self.assertTrue(any(x['item_id'] == item['item_id'] for x in json.loads(new_items_raw)['items']))
+        self.assertFalse(any(x['item_id'] == item['item_id'] for x in json.loads(primary_items_raw)['items']))
+
+        st, deleted = self.send_json(f"/api/v0/resident/items/{item['item_id']}?as_of=2026-08-28&resident_id={new_id}", 'DELETE')
+        self.assertEqual(st, 200)
+        self.assertTrue(deleted['deleted'])
+
+    def test_profile_modules_patch_independently(self):
+        _, raw, _ = self.get('/api/v0/overview?as_of=2026-08-28')
+        before = json.loads(raw)['resident']
+        st, upd = self.send_json('/api/v0/resident/profile?as_of=2026-08-28', 'PATCH', {'dentition_diet': '软烂少盐'})
+        self.assertEqual(st, 200)
+        after = upd['resident']
+        self.assertEqual(after['health_background']['dentition_diet'], '软烂少盐')
+        self.assertEqual(after['room'], before['room'])
+        self.assertEqual(after['preferences'], before['preferences'])
+        self.assertEqual(after['mobility']['usual'], before['mobility']['usual'])
+        st, upd = self.send_json('/api/v0/resident/profile?as_of=2026-08-28', 'PATCH', {'preferences': ''})
+        self.assertEqual(st, 200)
+        self.assertEqual(upd['resident']['preferences'], [])
+        self.assertEqual(upd['resident']['health_background']['dentition_diet'], '软烂少盐')
+
 
 if __name__ == '__main__':
     unittest.main()
