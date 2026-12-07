@@ -138,7 +138,7 @@ Mock 结果的 `provider` 是 `mock`，没有 `visual_findings`。候选说明�
 
 ## 接手时注意
 
-- Supabase 连不上只影响云端备份和公开图片 URL。识图读本机文件，失败不会改成 mock。
+- 2026-12-07 起，根目录 `.env` 里 `SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY` 都有值时，启动器只把这两项传给园艺进程。缺任何一项仍用本机 JSON。云端连不上时，识图仍读本机文件，不会改成 mock。密钥不要提交。照片桶是公开读。12 月 5 日那次实测时启动器还在清空 Supabase，所以上表写的是未调用。
 - 没配 `AI_API_KEY` 或 `AI_API_BASE_URL` 时，整合版继续 mock。这是故意保留的离线路径。
 - 讯飞三项缺任一，园艺语音保持关闭。前端在健康检查看到未配置时，会退回浏览器自带识别。
 - 多模态护理入口里的照片识别仍是本机 OCR（RapidOCR）。那条链路不走 PlantCog 的植物对比接口。

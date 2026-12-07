@@ -76,7 +76,7 @@ Windows 可以双击 `scripts/prepare.cmd` 安装依赖，再双击 `scripts/sta
 
 只使用仓库根目录的 `.env`。这个文件被 git 忽略，每台电脑都要自己放一份，不能提交。
 
-整合启动会把 Supabase 相关变量清空。即使有人在 `.env` 里写了 `SUPABASE_URL`，这次启动的园艺模块也不会去连它。
+Supabase 是可选镜像。`SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY` 两项都填时，启动器只把它们传给园艺进程。缺任何一项时，这两项保持为空，园艺只写本机 JSON。云端连不上时，本机文件仍然先写好，启动不会因此失败。
 
 | 变量 | 是否要手填 | 作用 |
 |---|---|---|
@@ -89,6 +89,8 @@ Windows 可以双击 `scripts/prepare.cmd` 安装依赖，再双击 `scripts/sta
 | `AI_MODEL` | 有默认值 `gpt-6.2-sol` | 文本模型名 |
 | `AI_VISION_MODEL` | 有默认值 `gpt-6.2-sol` | 看图模型名 |
 | `DEEPSEEK_API_KEY` | 园艺可以留空 | 只给护理对话、交班摘要和健康计划 |
+| `SUPABASE_URL` | 可选，和下面一项一起填 | 新项目地址。缺一项就不连云端 |
+| `SUPABASE_SERVICE_ROLE_KEY` | 可选，和上面一项一起填 | 服务端密钥。不要提交到 git |
 
 改完 `.env` 必须关掉启动窗口再开一次。可以用下面这条确认园艺已经接到真实接口，而不是 mock：
 
@@ -96,7 +98,7 @@ Windows 可以双击 `scripts/prepare.cmd` 安装依赖，再双击 `scripts/sta
 curl -s http://127.0.0.1:8762/api/v1/garden/meta/health
 ```
 
-期望里有 `"ai_provider": "openai_compatible"`、`"ai_model": "gpt-6.2-sol"`、`"xfyun_iat_configured": true`、`"supabase_configured": false`。
+期望里有 `"ai_provider": "openai_compatible"`、`"ai_model": "gpt-6.2-sol"`、`"xfyun_iat_configured": true`。没填 Supabase 时 `"supabase_configured": false`；两项都填上并且进程已经重启时为 `true`。
 
 ## 不接 Supabase 时数据放在哪里
 

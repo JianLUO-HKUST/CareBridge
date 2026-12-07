@@ -69,13 +69,16 @@ def find_node():
 
 
 def apply_plantcog_vision_env(child_env, source=None):
-    """Pass PlantCog vision and Xunfei speech settings into the garden process.
+    """Pass PlantCog vision, Xunfei speech, and optional Supabase into the garden process.
 
-    launch strips AI_* and XFYUN_* so unrelated keys are not copied into every
-    module, then forces AI_PROVIDER=mock. PlantCog reads those names directly.
-    loadEnv will not replace a provider or credential that is already set.
-    Vision stays on mock unless both the API key and base URL are present.
-    Speech is enabled only when all three Xunfei values are present.
+    launch strips AI_*, XFYUN_*, and SUPABASE_* so unrelated keys are not copied
+    into every module, then forces AI_PROVIDER=mock and clears Supabase.
+    PlantCog reads those names directly. loadEnv will not replace a provider or
+    credential that is already set. Vision stays on mock unless both the API key
+    and base URL are present. Speech is enabled only when all three Xunfei values
+    are present. Supabase is passed only when both the URL and service role key
+    are present; otherwise the garden process keeps the empty values and uses
+    local JSON.
     """
     source = os.environ if source is None else source
 
@@ -97,6 +100,12 @@ def apply_plantcog_vision_env(child_env, source=None):
     speech = {name: val(name) for name in ('XFYUN_APP_ID', 'XFYUN_API_KEY', 'XFYUN_API_SECRET')}
     if all(speech.values()):
         child_env.update(speech)
+
+    supabase_url = val('SUPABASE_URL')
+    supabase_key = val('SUPABASE_SERVICE_ROLE_KEY')
+    if supabase_url and supabase_key:
+        child_env['SUPABASE_URL'] = supabase_url
+        child_env['SUPABASE_SERVICE_ROLE_KEY'] = supabase_key
     return child_env
 
 

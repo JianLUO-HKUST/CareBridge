@@ -55,6 +55,22 @@ class PlantCogVisionEnvTests(unittest.TestCase):
         self.assertEqual(child['XFYUN_API_KEY'], 'key')
         self.assertEqual(child['XFYUN_API_SECRET'], 'secret')
 
+    def test_supabase_requires_both_values(self):
+        child = {'SUPABASE_URL': '', 'SUPABASE_SERVICE_ROLE_KEY': ''}
+        apply_plantcog_vision_env(child, {'SUPABASE_URL': 'https://example.supabase.co'})
+        self.assertEqual(child['SUPABASE_URL'], '')
+        self.assertEqual(child['SUPABASE_SERVICE_ROLE_KEY'], '')
+
+    def test_supabase_is_passed_when_both_values_exist(self):
+        child = {'SUPABASE_URL': '', 'SUPABASE_SERVICE_ROLE_KEY': '', 'AI_PROVIDER': 'mock'}
+        apply_plantcog_vision_env(child, {
+            'SUPABASE_URL': 'https://example.supabase.co',
+            'SUPABASE_SERVICE_ROLE_KEY': 'service-role',
+        })
+        self.assertEqual(child['SUPABASE_URL'], 'https://example.supabase.co')
+        self.assertEqual(child['SUPABASE_SERVICE_ROLE_KEY'], 'service-role')
+        self.assertEqual(child['AI_PROVIDER'], 'mock')
+
 
 if __name__ == '__main__':
     unittest.main()
